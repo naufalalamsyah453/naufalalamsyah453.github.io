@@ -107,6 +107,7 @@
       sec.style.setProperty("--sp", p.toFixed(3));
     }
     updatePinnedProjects();
+    updatePinnedSections();
   }
   window.PortfolioParallax = {
     refresh: function () {
@@ -210,6 +211,168 @@
   }
   window.PortfolioProjectsPin = { refresh: refreshPinnedProjects };
 
+  /* ---------- pinned story sections (scroll progress drives inner motion) ---------- */
+  var pinItems = [];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pin-section]"), function (sec) {
+    var stage = sec.querySelector(".pin-stage");
+    var inner = stage ? stage.querySelector(".container") : null;
+    if (!stage || !inner) return;
+    var entries = sec.hasAttribute("data-pin-steps")
+      ? Array.prototype.slice.call(inner.querySelectorAll(".timeline-track .entry"))
+      : [];
+    pinItems.push({
+      sec: sec,
+      stage: stage,
+      inner: inner,
+      entries: entries,
+      offsets: [],
+      travel: 0,
+      stepBar: inner.querySelector("[data-pin-step-bar]"),
+      stepIndex: inner.querySelector("[data-pin-step-index]"),
+      stepTotal: inner.querySelector("[data-pin-step-total]")
+    });
+  });
+
+  function disablePinnedSection(it) {
+    it.travel = 0;
+    it.offsets = [];
+    it.sec.classList.remove("is-pinned");
+    it.sec.style.removeProperty("height");
+    it.sec.style.removeProperty("--pin-top");
+    it.sec.style.removeProperty("--pin-p");
+    it.sec.style.removeProperty("--pin-step-h");
+    it.sec.style.removeProperty("--pin-step-y");
+    if (it.stepBar) it.stepBar.style.transform = "scaleX(0)";
+    if (it.stepIndex) it.stepIndex.textContent = "01";
+  }
+
+  function pinStepPosition(p, count) {
+    if (count <= 1) return 0;
+    var transitions = count - 1;
+    var holdStart = 0.05;
+    var holdBetween = 0.08;
+    var holdEnd = 0.04;
+    var usable = 1 - holdStart - holdEnd - holdBetween * (count - 2);
+    if (usable <= 0) usable = 1;
+    var trans = usable / transitions;
+    var t = Math.max(0, Math.min(1, p));
+    if (t <= holdStart) return 0;
+    t -= holdStart;
+    for (var i = 0; i < transitions; i++) {
+      if (t <= trans) {
+        var f = trans > 0 ? Math.max(0, Math.min(1, t / trans)) : 1;
+        f = f * f * (3 - 2 * f);
+        return i + f;
+      }
+      t -= trans;
+      if (i < transitions - 1) {
+        if (t <= holdBetween) return i + 1;
+        t -= holdBetween;
+      } else {
+        return transitions;
+      }
+    }
+    return transitions;
+  }
+
+  function refreshPinnedSections() {
+    if (!pinItems.length) return;
+    var siteHeader = document.querySelector(".site-header");
+    pinTop = siteHeader && siteHeader.offsetHeight ? siteHeader.offsetHeight : pinTop;
+    var allow = !!(pinQuery && pinQuery.matches) && !reduceMotion;
+    var vh = window.innerHeight || 1;
+    var stageHeight = Math.max(0, vh - pinTop);
+    /* matches the stage's clamp(1rem, 2.4vh, 1.9rem) vertical padding */
+    var pad = Math.min(Math.max(vh * 0.024, 16), 30.4) * 2;
+    var i;
+    for (i = 0; i < pinItems.length; i++) {
+      var it = pinItems[i];
+      var sec = it.sec;
+      if (it.stepTotal) it.stepTotal.textContent = String(it.entries.length).padStart(2, "0");
+      /* reset pinned layout so natural content heights can be re-measured */
+      sec.classList.remove("is-pinned");
+      sec.style.removeProperty("height");
+      sec.style.removeProperty("--pin-step-h");
+      if (!allow) {
+        disablePinnedSection(it);
+        continue;
+      }
+      if (it.entries.length) {
+        var maxH = 0;
+        for (var m = 0; m < it.entries.length; m++) {
+          maxH = Math.max(maxH, it.entries[m].offsetHeight);
+        }
+        sec.style.setProperty("--pin-step-h", maxH + "px");
+      }
+      sec.style.setProperty("--pin-top", pinTop + "px");
+      sec.classList.add("is-pinned");
+      if (it.inner.offsetHeight + pad + 8 > stageHeight) {
+        disablePinnedSection(it);
+        continue;
+      }
+      var factor = parseFloat(sec.getAttribute("data-pin-travel") || "0.5");
+      if (!isFinite(factor) || factor <= 0) factor = 0.5;
+      it.travel = Math.max(180, Math.round(vh * factor));
+      sec.style.height = stageHeight + it.travel + "px";
+      if (it.entries.length) {
+        it.offsets = it.entries.map(function (entry) {
+          return entry.offsetTop;
+        });
+      } else {
+        it.offsets = [];
+      }
+    }
+    updatePinnedSections();
+  }
+
+  function updatePinnedSections() {
+    if (!pinItems || !pinItems.length) return;
+    /* read every section before writing any custom property (avoids layout thrash) */
+    var states = [];
+    var k;
+    for (k = 0; k < pinItems.length; k++) {
+      var it = pinItems[k];
+      if (!it.sec.classList.contains("is-pinned")) continue;
+      var rect = it.sec.getBoundingClientRect();
+      var p = it.travel > 0 ? (pinTop - rect.top) / it.travel : 0;
+      p = Math.max(0, Math.min(1, p));
+      var state = { it: it, p: p };
+      if (it.entries.length > 1) {
+        var s = pinStepPosition(p, it.entries.length);
+        var lo = Math.floor(s);
+        if (lo > it.entries.length - 1) lo = it.entries.length - 1;
+        var hi = Math.min(lo + 1, it.entries.length - 1);
+        var frac = s - lo;
+        state.y = (it.offsets[lo] || 0) * (1 - frac) + (it.offsets[hi] || 0) * frac;
+        state.active = Math.max(0, Math.min(it.entries.length - 1, Math.round(s)));
+      }
+      states.push(state);
+    }
+    for (k = 0; k < states.length; k++) {
+      var st = states[k];
+      st.it.sec.style.setProperty("--pin-p", st.p.toFixed(4));
+      st.it.sec.style.setProperty("--sp", st.p.toFixed(3));
+      if (st.y !== undefined) {
+        st.it.sec.style.setProperty("--pin-step-y", st.y.toFixed(2) + "px");
+        if (st.it.stepBar) st.it.stepBar.style.transform = "scaleX(" + st.p.toFixed(4) + ")";
+        if (st.it.stepIndex) {
+          var label = String(st.active + 1).padStart(2, "0");
+          if (st.it.stepIndex.textContent !== label) st.it.stepIndex.textContent = label;
+        }
+      }
+    }
+  }
+
+  window.PortfolioSectionsPin = { refresh: refreshPinnedSections };
+  window.addEventListener("load", refreshPinnedSections);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(refreshPinnedSections, function () {});
+  }
+  if (pinQuery && pinQuery.addEventListener) {
+    pinQuery.addEventListener("change", refreshPinnedSections);
+  }
+  refreshPinnedSections();
+
   /* ---------- scroll progress / header / to-top ---------- */
   var progress = document.querySelector(".scroll-progress span");
   var header = document.querySelector(".site-header");
@@ -282,6 +445,8 @@
       }
     });
     refreshCursorLabel();
+    refreshPinnedSections();
+    if (!initial) refreshScrollbars();
     if (!initial) startTypewriter();
   }
 
@@ -429,6 +594,7 @@
   );
   window.addEventListener("resize", function () {
     refreshPinnedProjects();
+    refreshPinnedSections();
     if (!scroller.running) scroller.target = Math.min(scroller.target, maxScroll());
     onScroll();
   });
@@ -692,8 +858,8 @@
     var offset = 84;
     function anchorScrollY(el) {
       if (!el || !el.hasAttribute) return offset;
-      /* the pinned projects stage sits directly under the sticky header */
-      if (el.hasAttribute("data-projects-pin")) {
+      /* pinned stages sit directly under the sticky header */
+      if (el.hasAttribute("data-projects-pin") || el.hasAttribute("data-pin-section")) {
         return el.getBoundingClientRect().top + window.scrollY -
           (header && header.offsetHeight ? header.offsetHeight : pinTop);
       }
@@ -761,7 +927,7 @@
         } catch (err) {}
         if (el) {
           var head = document.querySelector(".site-header");
-          var offset = el.hasAttribute("data-projects-pin")
+          var offset = el.hasAttribute("data-projects-pin") || el.hasAttribute("data-pin-section")
             ? (head && head.offsetHeight ? head.offsetHeight : pinTop)
             : 84;
           animateTo(el.getBoundingClientRect().top + window.scrollY - offset);
@@ -825,6 +991,7 @@
     if (!scope) return;
     applyStagger(staggerGroups(scope));
     refreshPinnedProjects();
+    refreshPinnedSections();
     observeReveal(scope.querySelectorAll ? scope.querySelectorAll("[data-reveal]") : []);
     bindProjectTilt(scope);
     if (window.PortfolioParallax) window.PortfolioParallax.refresh();

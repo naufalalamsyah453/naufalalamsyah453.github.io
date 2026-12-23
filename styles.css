@@ -1311,9 +1311,13 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
    -------------------------------------------------------------------------- */
 .timeline {
   position: relative;
+  padding-left: 1.9rem;
+}
+
+.timeline-track {
+  position: relative;
   display: grid;
   gap: clamp(1rem, 1.6vw, 1.3rem);
-  padding-left: 1.9rem;
 }
 
 .timeline::before {
@@ -1796,7 +1800,7 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   flex-wrap: nowrap;
   width: max-content;
   gap: clamp(0.9rem, 1.5vw, 1.2rem);
-  padding: 0 max(var(--gutter), calc((100vw - var(--max)) / 2));
+  padding: 0 var(--gutter) 0 max(var(--gutter), calc((100vw - var(--max)) / 2));
   transform: translate3d(var(--pin-x, 0px), 0, 0);
   will-change: transform;
 }
@@ -1987,6 +1991,218 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
 
 .contact-list a:hover {
   text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   Pinned story sections (About, Skills, Experience, Organization, ...)
+   The stage sticks under the header while scroll progress animates content.
+   -------------------------------------------------------------------------- */
+.pin-step-meta {
+  display: none;
+}
+
+.pin-section.is-pinned {
+  padding-block: 0;
+}
+
+.pin-section.is-pinned .pin-stage {
+  position: sticky;
+  top: var(--pin-top, 69px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(100vh - var(--pin-top, 69px));
+  padding-block: clamp(1rem, 2.4vh, 1.9rem);
+  overflow: hidden;
+}
+
+.pin-section.is-pinned .pin-stage > .container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pin-section.is-pinned .section-title {
+  margin-bottom: clamp(0.85rem, 1.9vh, 1.35rem);
+}
+
+.pin-section.is-pinned .section-ghost {
+  translate: 0 calc((0.5 - var(--pin-p, 0)) * 48px);
+}
+
+/* keep the giant numeral's top edge inside the clipped stage */
+.pin-section.is-pinned .pin-stage > .section-ghost {
+  top: 0;
+}
+
+.pin-section.is-pinned .will-reveal {
+  animation: none !important;
+  opacity: 1;
+}
+
+/* About --------------------------------------------------------------- */
+#about.is-pinned .prose p {
+  --pin-t: clamp(0, calc(var(--pin-p, 1) * 1.85), 1);
+  opacity: calc(0.38 + var(--pin-t) * 0.62);
+  translate: calc((1 - var(--pin-t)) * -34px) 0;
+}
+
+#about.is-pinned .prose p:nth-child(2) {
+  --pin-t: clamp(0, calc((var(--pin-p, 1) - 0.36) * 1.5625), 1);
+  translate: calc((1 - var(--pin-t)) * 34px) 0;
+}
+
+/* Skills -------------------------------------------------------------- */
+#skills.is-pinned .panel {
+  --pin-t: clamp(0, calc(var(--pin-p, 1) * 2.5), 1);
+  opacity: calc(0.42 + var(--pin-t) * 0.58);
+  translate: 0 calc((1 - var(--pin-t)) * 28px);
+  scale: calc(0.94 + var(--pin-t) * 0.06);
+}
+
+#skills.is-pinned .panel:nth-child(2) {
+  --pin-t: clamp(0, calc((var(--pin-p, 1) - 0.2) * 2.5), 1);
+}
+
+#skills.is-pinned .panel:nth-child(3) {
+  --pin-t: clamp(0, calc((var(--pin-p, 1) - 0.4) * 2.5), 1);
+}
+
+#skills.is-pinned .panel:nth-child(4) {
+  --pin-t: clamp(0, calc((var(--pin-p, 1) - 0.6) * 2.5), 1);
+}
+
+/* Experience: vertical step-through of roles -------------------------- */
+#experience.is-pinned .timeline {
+  height: var(--pin-step-h, auto);
+  overflow: hidden;
+}
+
+#experience.is-pinned .timeline-track {
+  transform: translate3d(0, calc(-1 * var(--pin-step-y, 0px)), 0);
+  will-change: transform;
+}
+
+#experience.is-pinned .timeline-track .entry {
+  min-height: var(--pin-step-h, 0px);
+  height: auto;
+}
+
+#experience.is-pinned .pin-step-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: clamp(0.85rem, 1.8vh, 1.25rem);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pin-step-label {
+  flex: none;
+}
+
+.pin-step-rail {
+  position: relative;
+  flex: 1 1 auto;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.pin-step-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.pin-step-count {
+  flex: none;
+  color: var(--muted);
+}
+
+.pin-step-count [data-pin-step-index] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Organization & Education -------------------------------------------- */
+#organization.is-pinned .entry,
+#education.is-pinned .entry {
+  --pin-t: clamp(0, var(--pin-p, 1), 1);
+  opacity: calc(0.42 + var(--pin-t) * 0.58);
+  translate: 0 calc((1 - var(--pin-t)) * 30px);
+}
+
+#organization.is-pinned .bullets li,
+#education.is-pinned .bullets li {
+  --pin-bi: 0;
+  --pin-bt: clamp(0, calc((var(--pin-p, 1) - var(--pin-bi)) * 1.5625), 1);
+  translate: 0 calc((1 - var(--pin-bt)) * 12px);
+}
+
+#organization.is-pinned .bullets li:nth-child(2) {
+  --pin-bi: 0.12;
+}
+
+#organization.is-pinned .bullets li:nth-child(3) {
+  --pin-bi: 0.24;
+}
+
+#organization.is-pinned .bullets li:nth-child(4) {
+  --pin-bi: 0.36;
+}
+
+#education.is-pinned .bullets li {
+  --pin-bt: var(--pin-t);
+}
+
+/* Contact ------------------------------------------------------------- */
+#contact.is-pinned .contact-card {
+  translate: 0 calc((1 - var(--pin-p, 1)) * 16px);
+  scale: calc(0.975 + var(--pin-p, 1) * 0.025);
+}
+
+#contact.is-pinned .contact-card::before {
+  translate: calc(var(--pin-p, 0) * 26px) calc(var(--pin-p, 0) * -18px);
+}
+
+#contact.is-pinned .contact-card::after {
+  translate: calc(var(--pin-p, 0) * -22px) calc(var(--pin-p, 0) * 16px);
+}
+
+#contact.is-pinned .contact-card .lead {
+  --pin-t: clamp(0, calc(var(--pin-p, 1) * 2.2), 1);
+  opacity: calc(0.45 + var(--pin-t) * 0.55);
+  translate: 0 calc((1 - var(--pin-t)) * 18px);
+}
+
+#contact.is-pinned .contact-list li {
+  --pin-bi: 0;
+  --pin-bt: clamp(0, calc((var(--pin-p, 1) - var(--pin-bi)) * 1.5625), 1);
+  opacity: calc(0.4 + var(--pin-bt) * 0.6);
+  translate: 0 calc((1 - var(--pin-bt)) * 20px);
+}
+
+#contact.is-pinned .contact-list li:nth-child(2) {
+  --pin-bi: 0.12;
+}
+
+#contact.is-pinned .contact-list li:nth-child(3) {
+  --pin-bi: 0.24;
+}
+
+#contact.is-pinned .contact-list li:nth-child(4) {
+  --pin-bi: 0.36;
 }
 
 /* --------------------------------------------------------------------------
