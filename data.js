@@ -1,6 +1,7 @@
-/* Portfolio project data — 6 latest public repositories (Totk recomp excluded).
-   Every entry carries bilingual copy (en / id) and a workflow definition that
-   project.js renders as an SVG flowchart. */
+/* Portfolio project data — featured projects.
+   Every entry carries bilingual copy (en / id), a universal workflow definition
+   (start, input, process, decision, output, end) that project.js renders as an
+   animated SVG flowchart, plus use cases and step-by-step notes. */
 (function () {
   "use strict";
 
@@ -18,7 +19,6 @@
       license: "MIT | Apache-2.0",
       pushed: "2026-12-23",
       badge: { en: "Fork · Active", id: "Fork · Aktif" },
-      accent: "#f59e0b",
       blurb: {
         en: "Modular Windows 10/11 shell in Rust — taskbar, Start launcher, Explorer, NTFS search, task manager, disk cleaner and Settings, shipped as one installer exe.",
         id: "Shell Windows 10/11 modular dalam Rust — taskbar, Start launcher, Explorer, pencarian NTFS, task manager, pembersih disk, dan Settings, dikemas dalam satu installer exe."
@@ -90,47 +90,61 @@
         ]
       },
       workflow: {
-        title: { en: "Install & update lifecycle", id: "Siklus install & update" },
+        title: { en: "Install, run and update", id: "Instal, jalankan, dan update" },
         intro: {
-          en: "How a single installer exe sets up the selected plugins and how the signed updater keeps them current.",
-          id: "Bagaimana satu installer exe memasang plugin terpilih dan bagaimana updater bertanda tangan menjaganya tetap terbaru."
+          en: "A universal desktop-shell flow: install, choose what to replace, run it, then keep it current through verified updates.",
+          id: "Alur umum shell desktop: pasang, pilih yang ingin diganti, jalankan, lalu jaga tetap terbaru lewat update terverifikasi."
         },
         nodes: [
-          { id: "n1", type: "start", col: 0, row: 0, label: { en: "Installer launched", id: "Installer dijalankan" } },
-          { id: "n2", type: "process", col: 0, row: 1, label: { en: "Choose shell components & install path", id: "Pilih komponen shell & lokasi install" } },
-          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Create restore point, deploy payload", id: "Buat restore point, deploy payload" } },
-          { id: "n4", type: "process", col: 0, row: 3, label: { en: "plugin-launcher loads selected plugins", id: "plugin-launcher memuat plugin terpilih" } },
-          { id: "n5", type: "end", col: 0, row: 4, label: { en: "Custom shell is active", id: "Shell kustom aktif" } },
-          { id: "n6", type: "process", col: 1, row: 1, label: { en: "Check update manifest (Ed25519)", id: "Cek manifest update (Ed25519)" } },
-          { id: "n7", type: "decision", col: 1, row: 2, label: { en: "Signature & hash valid?", id: "Tanda tangan & hash valid?" } },
-          { id: "n8", type: "process", col: 1, row: 3, label: { en: "Swap binaries, then restart", id: "Swap binary, lalu restart" } },
-          { id: "n9", type: "process", col: 1, row: 4, label: { en: "Stay on current version", id: "Tetap di versi sekarang" } }
+          { id: "n1", type: "start", col: 0, row: 0, label: { en: "User runs the installer", id: "Pengguna menjalankan installer" } },
+          { id: "n2", type: "input", col: 0, row: 1, label: { en: "Pick shell components & install folder", id: "Pilih komponen shell & folder instalasi" } },
+          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Back up, deploy files & register components", id: "Backup, salin file & daftarkan komponen" } },
+          { id: "n4", type: "output", col: 0, row: 3, label: { en: "Selected components load as the shell", id: "Komponen terpilih aktif sebagai shell" } },
+          { id: "n5", type: "end", col: 0, row: 4, label: { en: "Desktop is ready to use", id: "Desktop siap dipakai" } },
+          { id: "n6", type: "process", col: 1, row: 1, label: { en: "Check signed update manifest", id: "Cek manifest update bertanda tangan" } },
+          { id: "n7", type: "decision", col: 1, row: 2, label: { en: "Update valid?", id: "Update valid?" } },
+          { id: "n8", type: "process", col: 1, row: 3, label: { en: "Install update & reload components", id: "Pasang update & muat ulang komponen" } },
+          { id: "n9", type: "end", col: 1, row: 4, label: { en: "Keep current version running", id: "Versi sekarang tetap berjalan" } }
         ],
         edges: [
           { from: "n1", to: "n2" },
           { from: "n2", to: "n3" },
           { from: "n3", to: "n4" },
           { from: "n4", to: "n5" },
-          { from: "n4", to: "n6", fromPort: "right", toPort: "left" },
+          { from: "n4", to: "n6", label: { en: "update check", id: "cek update" } },
           { from: "n6", to: "n7" },
           { from: "n7", to: "n8", label: { en: "yes", id: "ya" } },
           { from: "n7", to: "n9", fromPort: "right", toPort: "right", via: "outerRight", label: { en: "no", id: "tidak" } },
-          { from: "n8", to: "n4", fromPort: "left", toPort: "right", label: { en: "restart", id: "restart" } }
+          { from: "n8", to: "n4", fromPort: "left", toPort: "right", label: { en: "reload", id: "muat ulang" } }
         ],
+        usecases: {
+          en: [
+            "Replace the Windows taskbar with a fast, keyboard-friendly shell.",
+            "Swap only the Start launcher, Explorer, search or task manager.",
+            "Try a custom shell safely while Windows restore points stay available.",
+            "Roll back to Windows Explorer at any time."
+          ],
+          id: [
+            "Mengganti taskbar Windows dengan shell cepat yang ramah keyboard.",
+            "Hanya mengganti Start launcher, Explorer, pencarian, atau task manager.",
+            "Mencoba shell kustom dengan aman selama restore point Windows tetap tersedia.",
+            "Kembali ke Windows Explorer kapan saja."
+          ]
+        },
         steps: {
           en: [
             "The installer starts and asks which shell components (topbar, Start, Explorer, search, ...) to replace and where to install them.",
-            "It creates a restore point when System Protection is available, then deploys the payload and registers the selected plugins.",
-            "plugin-launcher starts the chosen plugins; the custom shell takes over while Windows recovery paths stay available.",
-            "On an update check, the updater reads a manifest signed with Ed25519 and verifies the payload with SHA-256.",
-            "Only when both checks pass does it swap the binaries and restart; otherwise the current version keeps running."
+            "When System Protection is available it creates a restore point, then deploys the files and registers the selected components.",
+            "The chosen components load and take over as the custom shell; Windows Explorer can remain available as a fallback.",
+            "An update check reads a manifest signed with Ed25519 and verifies the payload with SHA-256.",
+            "Only when both checks pass are the binaries replaced and components reloaded; otherwise the current version keeps running."
           ],
           id: [
-            "Installer dijalankan dan menanyakan komponen shell mana (topbar, Start, Explorer, search, ...) yang akan diganti serta lokasi instalasinya.",
-            "Installer membuat restore point bila System Protection aktif, lalu men-deploy payload dan mendaftarkan plugin yang dipilih.",
-            "plugin-launcher menjalankan plugin terpilih; shell kustom mengambil alih sementara jalur pemulihan Windows tetap tersedia.",
-            "Saat cek update, updater membaca manifest yang ditandatangani Ed25519 dan memverifikasi payload dengan SHA-256.",
-            "Hanya jika kedua pemeriksaan lolos, binary ditukar dan di-restart; jika tidak, versi sekarang tetap berjalan."
+            "Installer dijalankan dan menanyakan komponen shell mana (topbar, Start, Explorer, search, ...) yang diganti serta lokasi instalasinya.",
+            "Bila System Protection aktif, installer membuat restore point, lalu men-deploy file dan mendaftarkan komponen yang dipilih.",
+            "Komponen terpilih dimuat dan mengambil alih sebagai shell kustom; Windows Explorer tetap bisa dipakai sebagai cadangan.",
+            "Saat cek update, updater membaca manifest bertanda tangan Ed25519 dan memverifikasi payload dengan SHA-256.",
+            "Hanya jika kedua pemeriksaan lolos binary diganti dan komponen dimuat ulang; jika tidak, versi sekarang tetap berjalan."
           ]
         }
       },
@@ -143,282 +157,156 @@
     ,
     /* ------------------------------------------------------------------ 2 */
     {
-      slug: "libretube-fork",
-      name: "LibreTube (fork)",
-      repo: "libretube-fork",
-      repoUrl: "https://github.com/naufalalamsyah453/libretube-fork",
-      parent: "libre-tube/LibreTube",
-      parentUrl: "https://github.com/libre-tube/LibreTube",
-      liveUrl: null,
-      language: "Kotlin",
-      license: "GPL-3.0",
-      pushed: "2026-12-15",
-      badge: { en: "Fork · Android", id: "Fork · Android" },
-      accent: "#22c55e",
+      slug: "kodequest",
+      name: "KodeQuest",
+      repo: "kodequest.github.io",
+      repoUrl: "https://github.com/KodeQuest/KodeQuest.github.io",
+      parent: null,
+      parentUrl: null,
+      liveUrl: "https://kodequest.github.io",
+      language: "TypeScript",
+      license: null,
+      pushed: "2026-11-13",
+      badge: { en: "Org project · Live", id: "Proyek org · Live" },
       blurb: {
-        en: "Privacy-friendly YouTube frontend for Android in Kotlin — Piped API, local subscriptions and playlists, Room database and a Media3 player pipeline.",
-        id: "Frontend YouTube ramah privasi untuk Android dengan Kotlin — API Piped, langganan dan playlist lokal, database Room, dan pipeline pemutar Media3."
+        en: "Gamified programming-fundamentals platform — 9 languages, 30 lessons and 240 questions with XP, streaks, per-language explainers and a browser sandbox for HTML/CSS/JS, Python, C++ and MySQL.",
+        id: "Platform dasar pemrograman bergamifikasi — 9 bahasa, 30 pelajaran, dan 240 soal dengan XP, streak, penjelasan tiap bahasa, serta sandbox browser untuk HTML/CSS/JS, Python, C++, dan MySQL."
       },
       tagline: {
-        en: "A privacy-friendly YouTube frontend for Android, built in Kotlin — a personal fork of LibreTube tracking upstream v32.1.",
-        id: "Frontend YouTube ramah privasi untuk Android, dibangun dengan Kotlin — fork pribadi LibreTube yang mengikuti upstream v32.1."
+        en: "Learn to code like playing a game: bite-sized lessons with XP and streaks, a built-in sandbox that runs Python, C++ and MySQL in the browser, and an explainer for every language.",
+        id: "Belajar koding seperti bermain: pelajaran singkat dengan XP dan streak, sandbox bawaan yang menjalankan Python, C++ dan MySQL di browser, plus penjelasan untuk setiap bahasa."
       },
       facts: [
-        { value: "32.1", label: { en: "app version", id: "versi app" } },
-        { value: "minSdk 26", label: { en: "Android range", id: "jangkauan Android" } },
-        { value: "Java 17", label: { en: "toolchain", id: "toolchain" } },
-        { value: "GPL-3.0", label: { en: "license", id: "lisensi" } }
+        { value: "9", label: { en: "languages", id: "bahasa" } },
+        { value: "30", label: { en: "lessons", id: "pelajaran" } },
+        { value: "240", label: { en: "questions", id: "soal" } },
+        { value: "4", label: { en: "question formats", id: "format soal" } }
       ],
       about: {
         en: [
-          "This repository is a personal fork of LibreTube, an Android client that plays YouTube through Piped-style APIs without ads or tracking. It is a modern Kotlin application (version 32.1, versionCode 72, compileSdk 36, minSdk 26) with local subscriptions, user playlists, watch history and a customizable player.",
-          "The fork stays close to upstream and currently carries a small UI fix for the Shorts layout — restoring the missing shape appearance style. The codebase itself is a solid picture of a production Android app: feature packages, Room persistence, WorkManager jobs, protobuf, Baseline Profiles and Fastlane release metadata."
+          "KodeQuest is a gamified platform for learning programming fundamentals, live at kodequest.github.io. It covers nine languages — HTML, CSS, JavaScript, React, PHP, MySQL, Python, Java and C++ — through 30 lessons and 240 questions with multiple-choice, code-ordering, fill-in-the-blank and typed-answer formats. XP, streaks, sound effects and local progress turn daily practice into play.",
+          "The repository is a Next.js 16 static-export app (React 19, TypeScript, Tailwind CSS v4) deployed to GitHub Pages by a workflow. Alongside the lesson path it ships language explainers, a scoreboard, JSON progress export/import and a /sandbox page where HTML/CSS/JS previews live and Python (Pyodide), C++ (JSCPP) and MySQL (sql.js) run entirely in the browser tab."
         ],
         id: [
-          "Repositori ini adalah fork pribadi LibreTube, klien Android yang memutar YouTube lewat API bergaya Piped tanpa iklan atau pelacakan. Aplikasinya ditulis dengan Kotlin modern (versi 32.1, versionCode 72, compileSdk 36, minSdk 26) dengan langganan lokal, playlist pengguna, riwayat tontonan, dan pemutar yang bisa disesuaikan.",
-          "Fork ini menjaga jarak minimal dari upstream dan saat ini membawa perbaikan UI kecil untuk layout Shorts — mengembalikan style tampilan bentuk yang hilang. Kodenya sendiri adalah gambaran nyata aplikasi Android produksi: package per fitur, persistensi Room, job WorkManager, protobuf, Baseline Profile, dan metadata rilis Fastlane."
+          "KodeQuest adalah platform bergamifikasi untuk belajar dasar-dasar pemrograman yang sudah live di kodequest.github.io. Cakupannya sembilan bahasa — HTML, CSS, JavaScript, React, PHP, MySQL, Python, Java, dan C++ — lewat 30 pelajaran dan 240 soal dengan format pilihan ganda, urutan kode, isi rumpang, dan ketik jawaban. XP, streak, efek suara, dan progres lokal membuat latihan harian terasa seperti bermain.",
+          "Repositorinya adalah aplikasi static export Next.js 16 (React 19, TypeScript, Tailwind CSS v4) yang di-deploy ke GitHub Pages lewat workflow. Selain jalur belajar, ada penjelasan tiap bahasa, scoreboard, ekspor/impor progres JSON, dan halaman /sandbox tempat pratinjau HTML/CSS/JS berjalan langsung serta Python (Pyodide), C++ (JSCPP), dan MySQL (sql.js) berjalan sepenuhnya di dalam tab browser."
         ]
       },
       analysis: {
         en: [
           {
-            title: "Feature packages",
-            text: "com.github.libretube is split into api (including ltsync and poToken), db (Room entities + DAOs), repo, player (manifest + parser), services, ui, workers, receivers and util. Navigation uses SafeArgs and views use ViewBinding."
+            title: "JSON question bank with typed loaders",
+            text: "data/languages/<bahasa>.json stores every lesson and its questions as data; lib/data.ts defines the question types (mc, order, fill, type), exposes LANGUAGES/ALL_LESSONS and helpers such as getQuestionsByType. Adding a language means adding one JSON file and registering it in the list."
           },
           {
-            title: "Local-first persistence",
-            text: "Room with KSP exports its schemas (app/schemas) and stores subscriptions, playlists, watch history and playback positions. Workers handle background sync and feed refresh, so the library stays useful even on a flaky connection."
+            title: "Gamified progress in lib/store.tsx",
+            text: "A React store tracks XP, streaks and completed lessons, persists them to localStorage and can export/import progress as JSON. lib/sound.ts generates effects with the Web Audio API, while ScoreBoard and LessonComplete visualise progress without a backend."
           },
           {
-            title: "Playback pipeline",
-            text: "player/manifest and player/parser turn stream responses into playable media for Media3/ExoPlayer, while api/poToken helps authenticate playback and api/ltsync talks to LocalTube/Piped sync endpoints."
+            title: "Explainer track for each language",
+            text: "components/explainers/ holds dedicated explainer content for HTML, CSS, JS, React, PHP, MySQL, Python, Java and C++ plus a shared kit. ExplainerModal and ExplainerPlayer step through cards on demand, so learners can look up syntax while answering questions."
           },
           {
-            title: "Build setup",
-            text: "Gradle Kotlin DSL with a version catalog, KSP, protobuf plugin and a baselineprofile module for startup performance. The release build enables minify and resource shrinking; Paging 3, Coil 3 and Retrofit 3 round out the stack."
+            title: "Sandbox runtimes inside Web Workers",
+            text: "/sandbox combines an HTML/CSS/JS live preview with Python via Pyodide and C++ via JSCPP, each compiled to public/vendor workers and orchestrated by lib/useRuntime.ts. Environments download lazily when their tab is opened, the interactive console feeds stdin lines, and runaway code is stopped after a time limit."
           },
           {
-            title: "Fork delta",
-            text: "The latest commit on this fork fixes the missing shape appearance styling in the Shorts layout, keeping the fork current with upstream v32.1 instead of drifting away from it."
+            title: "MySQL tab, persistent DB and static export",
+            text: "A third runtime runs MySQL statements through sql.js in a worker, with a database that persists in browser storage and a Reset database button. Recent commits also added fullscreen preview, #namawarna colour names in CSS and an interactive console; next.config.mjs uses output: 'export' with basePath filled by the GitHub Actions deploy workflow."
           }
         ],
         id: [
           {
-            title: "Package per fitur",
-            text: "com.github.libretube dibagi menjadi api (termasuk ltsync dan poToken), db (entitas + DAO Room), repo, player (manifest + parser), services, ui, workers, receivers, dan util. Navigasi memakai SafeArgs dan view memakai ViewBinding."
+            title: "Bank soal JSON dengan loader bertipe",
+            text: "data/languages/<bahasa>.json menyimpan semua pelajaran dan soal sebagai data; lib/data.ts mendefinisikan tipe soal (mc, order, fill, type), mengekspor LANGUAGES/ALL_LESSONS, dan helper seperti getQuestionsByType. Menambah bahasa berarti menambah satu file JSON lalu mendaftarkannya di daftar."
           },
           {
-            title: "Persistensi local-first",
-            text: "Room dengan KSP mengekspor skemanya (app/schemas) dan menyimpan langganan, playlist, riwayat tontonan, serta posisi pemutaran. Worker menangani sinkronisasi latar dan refresh feed, jadi pustaka tetap berguna walau koneksi tidak stabil."
+            title: "Progres bergamifikasi di lib/store.tsx",
+            text: "Store React melacak XP, streak, dan pelajaran yang selesai, menyimpannya ke localStorage, serta bisa ekspor/impor progres sebagai JSON. lib/sound.ts menghasilkan efek suara dengan Web Audio API, sementara ScoreBoard dan LessonComplete memvisualkan progres tanpa backend."
           },
           {
-            title: "Pipeline pemutaran",
-            text: "player/manifest dan player/parser mengubah respons stream menjadi media yang bisa diputar Media3/ExoPlayer, sementara api/poToken membantu autentikasi pemutaran dan api/ltsync terhubung ke endpoint sinkronisasi LocalTube/Piped."
+            title: "Jalur penjelasan untuk tiap bahasa",
+            text: "components/explainers/ berisi materi penjelasan khusus HTML, CSS, JS, React, PHP, MySQL, Python, Java, dan C++ plus kit bersama. ExplainerModal dan ExplainerPlayer menelusuri kartu sesuai permintaan, jadi pelajar bisa mengecek sintaks saat menjawab soal."
           },
           {
-            title: "Konfigurasi build",
-            text: "Gradle Kotlin DSL dengan version catalog, KSP, plugin protobuf, dan modul baselineprofile untuk performa startup. Build rilis mengaktifkan minify dan resource shrinking; Paging 3, Coil 3, dan Retrofit 3 melengkapi stack."
+            title: "Runtime sandbox di dalam Web Worker",
+            text: "/sandbox menggabungkan pratinjau live HTML/CSS/JS dengan Python lewat Pyodide dan C++ lewat JSCPP, masing-masing dikompilasi ke worker public/vendor dan diatur lib/useRuntime.ts. Environment diunduh lazy saat tab-nya dibuka, konsol interaktif mengirim baris stdin, dan kode yang macet dihentikan setelah batas waktu."
           },
           {
-            title: "Perubahan fork",
-            text: "Commit terbaru di fork ini memperbaiki style tampilan bentuk yang hilang di layout Shorts, menjaga fork tetap mengikuti upstream v32.1 alih-alih menyimpang jauh."
+            title: "Tab MySQL, DB persisten, dan static export",
+            text: "Runtime ketiga menjalankan perintah MySQL lewat sql.js di worker, dengan database yang tersimpan di penyimpanan browser dan tombol Reset database. Commit terbaru juga menambah pratinjau fullscreen, nama warna #namawarna di CSS, dan konsol interaktif; next.config.mjs memakai output: 'export' dengan basePath yang diisi workflow deploy GitHub Actions."
           }
         ]
       },
       workflow: {
-        title: { en: "Playback flow", id: "Alur pemutaran" },
+        title: { en: "One lesson loop", id: "Satu loop pelajaran" },
         intro: {
-          en: "From opening the app to resuming a video — including the fallback path when a stream cannot be resolved.",
-          id: "Dari membuka aplikasi sampai melanjutkan video — termasuk jalur cadangan saat stream tidak bisa diselesaikan."
+          en: "A universal learning loop: pick a language and lesson, study the material or try the sandbox, answer questions, get XP and a saved streak — or review the explanation and retry.",
+          id: "Loop belajar universal: pilih bahasa dan pelajaran, pelajari materi atau coba sandbox, jawab soal, dapatkan XP dan streak tersimpan — atau pelajari penjelasan lalu coba lagi."
         },
         nodes: [
-          { id: "n1", type: "start", col: 0, row: 0, label: { en: "Open LibreTube", id: "Buka LibreTube" } },
-          { id: "n2", type: "process", col: 0, row: 1, label: { en: "Pick Piped instance / account", id: "Pilih instance Piped / akun" } },
-          { id: "n3", type: "process", col: 0, row: 2, label: { en: "API request: feed, video, comments", id: "Request API: feed, video, komentar" } },
-          { id: "n4", type: "decision", col: 0, row: 3, label: { en: "Stream found?", id: "Stream ditemukan?" } },
-          { id: "n5", type: "process", col: 0, row: 4, label: { en: "Parse manifest + poToken", id: "Parser manifest + poToken" } },
-          { id: "n6", type: "process", col: 0, row: 5, label: { en: "Media3/ExoPlayer plays the video", id: "Media3/ExoPlayer memutar video" } },
-          { id: "n7", type: "process", col: 0, row: 6, label: { en: "Save history & position to Room", id: "Simpan riwayat & posisi ke Room" } },
-          { id: "n8", type: "end", col: 0, row: 7, label: { en: "Resume watching anytime", id: "Lanjut menonton kapan saja" } },
-          { id: "n9", type: "process", col: 1, row: 3, label: { en: "Show error, switch instance", id: "Tampilkan error, ganti instance" } }
-        ],
-        edges: [
-          { from: "n1", to: "n2" },
-          { from: "n2", to: "n3" },
-          { from: "n3", to: "n4" },
-          { from: "n4", to: "n5", label: { en: "yes", id: "ya" } },
-          { from: "n5", to: "n6" },
-          { from: "n6", to: "n7" },
-          { from: "n7", to: "n8" },
-          { from: "n4", to: "n9", fromPort: "right", toPort: "left", label: { en: "no", id: "tidak" } },
-          { from: "n9", to: "n2", fromPort: "right", toPort: "right", via: "outerRight", label: { en: "retry", id: "coba lagi" } }
-        ],
-        steps: {
-          en: [
-            "The user opens LibreTube; the app loads local subscriptions, playlists and history from Room.",
-            "Requests go to the selected Piped instance (or the LocalTube sync account) for feed, video details and comments.",
-            "If a playable stream is found, the parser builds the manifest and attaches a poToken; Media3/ExoPlayer starts playback.",
-            "Watch history and the playback position are written back to Room, so watching can resume later.",
-            "When no stream is resolved, the app surfaces the error and lets the user switch instance and retry."
-          ],
-          id: [
-            "Pengguna membuka LibreTube; aplikasi memuat langganan, playlist, dan riwayat lokal dari Room.",
-            "Request dikirim ke instance Piped yang dipilih (atau akun sinkronisasi LocalTube) untuk feed, detail video, dan komentar.",
-            "Jika stream yang bisa diputar ditemukan, parser menyusun manifest dan melampirkan poToken; Media3/ExoPlayer mulai memutar.",
-            "Riwayat tontonan dan posisi pemutaran ditulis kembali ke Room, sehingga bisa dilanjutkan nanti.",
-            "Jika stream tidak ditemukan, aplikasi menampilkan error dan pengguna bisa mengganti instance lalu mencoba lagi."
-          ]
-        }
-      },
-      tech: ["Kotlin", "Android", "Media3 / ExoPlayer", "Room", "Retrofit 3", "Paging 3", "Coil 3", "KSP", "Baseline Profiles"],
-      links: [
-        { label: { en: "View repository", id: "Lihat repositori" }, url: "https://github.com/naufalalamsyah453/libretube-fork", primary: true },
-        { label: { en: "Upstream: LibreTube", id: "Upstream: LibreTube" }, url: "https://github.com/libre-tube/LibreTube" }
-      ]
-    }
-    ,
-    /* ------------------------------------------------------------------ 3 */
-    {
-      slug: "zapfast",
-      name: "ZapFast",
-      repo: "zapfast",
-      repoUrl: "https://github.com/naufalalamsyah453/zapfast",
-      parent: "crmne/zapfast",
-      parentUrl: "https://github.com/crmne/zapfast",
-      liveUrl: null,
-      language: "Rust",
-      license: "MIT",
-      pushed: "2026-12-14",
-      badge: { en: "Fork · Desktop", id: "Fork · Desktop" },
-      accent: "#34d399",
-      blurb: {
-        en: "Native WhatsApp desktop client in Rust + egui + fastframe — companion-device linking via whatsapp-rust, no browser engine, encrypted local archive and multi-account support.",
-        id: "Klien WhatsApp desktop native dengan Rust + egui + fastframe — tertaut sebagai perangkat pendamping lewat whatsapp-rust, tanpa browser engine, arsip lokal terenkripsi, dan multi-akun."
-      },
-      tagline: {
-        en: "WhatsApp, native and fast — a Rust desktop client with no browser engine, built on egui, fastframe and whatsapp-rust.",
-        id: "WhatsApp, native dan cepat — klien desktop Rust tanpa browser engine, dibangun di atas egui, fastframe, dan whatsapp-rust."
-      },
-      facts: [
-        { value: "< 1 s", label: { en: "open time", id: "waktu buka" } },
-        { value: "~200 MB", label: { en: "idle RAM", id: "RAM idle" } },
-        { value: "0", label: { en: "browser engines", id: "browser engine" } },
-        { value: "MIT", label: { en: "license", id: "lisensi" } }
-      ],
-      about: {
-        en: [
-          "ZapFast is a lightweight native WhatsApp client for Linux, macOS and Windows written in Rust. It links to your phone as a companion device through whatsapp-rust, keeps chats in an encrypted archive on the computer, and reports a sub-second launch with roughly 200 MB idle RAM against 1.13 GB for WhatsApp Web. This repository is a personal fork of crmne/zapfast.",
-          "The codebase is organised around a strict boundary between the egui interface and an async backend, with per-account storage isolation, native notifications, tray behaviour and themes for every platform."
-        ],
-        id: [
-          "ZapFast adalah klien WhatsApp native yang ringan untuk Linux, macOS, dan Windows, ditulis dalam Rust. Aplikasi ini tertaut ke ponsel sebagai perangkat pendamping lewat whatsapp-rust, menyimpan chat di arsip terenkripsi di komputer, dan mengklaim buka dalam waktu di bawah satu detik dengan sekitar 200 MB RAM idle dibanding 1,13 GB untuk WhatsApp Web. Repositori ini adalah fork pribadi dari crmne/zapfast.",
-          "Kodenya disusun dengan batas tegas antara antarmuka egui dan backend async, ditambah isolasi penyimpanan per akun, notifikasi native, perilaku tray, dan tema untuk setiap platform."
-        ]
-      },
-      analysis: {
-        en: [
-          {
-            title: "Views emit actions, app applies them",
-            text: "Everything under src/ui/ only draws views and pushes model::Action values; src/app.rs applies those actions after the frame. Views never mutate application state beyond their own fields (composer text, search text, flags)."
-          },
-          {
-            title: "Backend on its own thread",
-            text: "src/backend.rs owns a tokio runtime on a dedicated thread. Each account gets a Backend/Worker that holds the whatsapp-rust Bot, archive, downloads and avatars; the two sides communicate only through Command and Event messages, and every event wakes the egui window through a Waker."
-          },
-          {
-            title: "Per-account isolation",
-            text: "Every linked number has its own state/accounts/<id>/ folder (session.db, archive.db, stickers) and cache/accounts/<id>/ (media, avatars). Notifications, tray clicks and search hits always carry an AccountId, so SQLCipher keys and files never mix."
-          },
-          {
-            title: "Encrypted local archive",
-            text: "Chat history is written to an encrypted archive and older messages are fetched from the phone as you scroll up. The archive can be exported locally as text or a ZIP with attachments; nothing is sent to a ZapFast-operated server."
-          },
-          {
-            title: "Cross-platform shell",
-            text: "One codebase ships on Linux, macOS and Windows: notifications, tray behaviour, window chrome and themes follow each platform's own mechanism with a sensible fallback. A demo mode (cargo run --features demo -- --demo) runs the UI without a WhatsApp account."
-          }
-        ],
-        id: [
-          {
-            title: "View mengirim action, app yang menerapkan",
-            text: "Semua isi src/ui/ hanya menggambar tampilan dan mengirim model::Action; src/app.rs menerapkan action tersebut setelah frame selesai. View tidak pernah mengubah state aplikasi di luar field miliknya sendiri (teks composer, teks pencarian, flag)."
-          },
-          {
-            title: "Backend di thread tersendiri",
-            text: "src/backend.rs memiliki runtime tokio di thread khusus. Tiap akun mendapat Backend/Worker yang memegang Bot whatsapp-rust, arsip, unduhan, dan avatar; kedua sisi hanya berkomunikasi lewat pesan Command dan Event, dan setiap event membangunkan jendela egui lewat Waker."
-          },
-          {
-            title: "Isolasi per akun",
-            text: "Setiap nomor yang tertaut punya folder state/accounts/<id>/ sendiri (session.db, archive.db, stiker) dan cache/accounts/<id>/ (media, avatar). Notifikasi, klik tray, dan hasil pencarian selalu membawa AccountId, jadi kunci SQLCipher dan file tidak pernah tercampur."
-          },
-          {
-            title: "Arsip lokal terenkripsi",
-            text: "Riwayat chat ditulis ke arsip terenkripsi dan pesan lama diambil dari ponsel saat pengguna menggulir ke atas. Arsip bisa diekspor lokal sebagai teks atau ZIP beserta lampiran; tidak ada data yang dikirim ke server milik ZapFast."
-          },
-          {
-            title: "Shell lintas platform",
-            text: "Satu basis kode yang sama berjalan di Linux, macOS, dan Windows: notifikasi, tray, window chrome, dan tema mengikuti mekanisme masing-masing platform dengan fallback yang wajar. Mode demo (cargo run --features demo -- --demo) menjalankan UI tanpa akun WhatsApp."
-          }
-        ]
-      },
-      workflow: {
-        title: { en: "Startup and message flow", id: "Alur startup dan pengiriman pesan" },
-        intro: {
-          en: "The UI and the backend run on separate threads and only meet through Action, Command and Event messages.",
-          id: "UI dan backend berjalan di thread terpisah dan hanya bertemu lewat pesan Action, Command, dan Event."
-        },
-        nodes: [
-          { id: "n1", type: "start", col: 0, row: 0, label: { en: "Open ZapFast", id: "Buka ZapFast" } },
-          { id: "n2", type: "process", col: 0, row: 1, label: { en: "Load accounts & local state", id: "Muat akun & state lokal" } },
-          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Pair via QR / 8-digit code", id: "Pairing QR / kode 8 digit" } },
-          { id: "n4", type: "process", col: 0, row: 3, label: { en: "whatsapp-rust syncs history", id: "whatsapp-rust sinkron riwayat" } },
-          { id: "n5", type: "process", col: 0, row: 4, label: { en: "Write archive.db (SQLCipher)", id: "Tulis archive.db (SQLCipher)" } },
-          { id: "n6", type: "process", col: 0, row: 5, label: { en: "Chats rendered in egui UI", id: "Chat tampil di UI egui" } },
-          { id: "n7", type: "process", col: 1, row: 5, label: { en: "User sends a message in a view", id: "User kirim pesan di view" } },
-          { id: "n8", type: "process", col: 1, row: 4, label: { en: "View -> model::Action", id: "View -> model::Action" } },
-          { id: "n9", type: "process", col: 1, row: 3, label: { en: "app.rs -> Command -> Backend", id: "app.rs -> Command -> Backend" } },
-          { id: "n10", type: "process", col: 1, row: 2, label: { en: "Tokio worker -> whatsapp-rust", id: "Worker tokio -> whatsapp-rust" } },
-          { id: "n11", type: "process", col: 1, row: 1, label: { en: "Event -> Waker -> UI repaint", id: "Event -> Waker -> UI repaint" } },
-          { id: "n12", type: "end", col: 1, row: 0, label: { en: "Message sent, UI updated", id: "Pesan terkirim, UI diperbarui" } }
+          { id: "n1", type: "start", col: 0, row: 0, label: { en: "Open KodeQuest", id: "Buka KodeQuest" } },
+          { id: "n2", type: "input", col: 0, row: 1, label: { en: "Pick a language & lesson", id: "Pilih bahasa & pelajaran" } },
+          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Read the explainer or practice in Sandbox", id: "Baca penjelasan atau latihan di Sandbox" } },
+          { id: "n4", type: "input", col: 0, row: 3, label: { en: "Answer the lesson questions", id: "Jawab soal pelajaran" } },
+          { id: "n5", type: "decision", col: 0, row: 4, label: { en: "All answers correct?", id: "Semua jawaban benar?" } },
+          { id: "n6", type: "process", col: 0, row: 5, label: { en: "Award XP, extend streak & play sound", id: "Beri XP, tambah streak & mainkan suara" } },
+          { id: "n7", type: "output", col: 0, row: 6, label: { en: "Save progress in the browser", id: "Simpan progres di browser" } },
+          { id: "n8", type: "end", col: 0, row: 7, label: { en: "Lesson complete, next lesson unlocked", id: "Pelajaran selesai, pelajaran berikutnya terbuka" } },
+          { id: "n9", type: "process", col: 1, row: 5, label: { en: "Highlight the answer & show explainer", id: "Tandai jawaban & tampilkan penjelasan" } },
+          { id: "n10", type: "process", col: 1, row: 6, label: { en: "Review material, learner retries", id: "Pelajari ulang materi, pelajar mencoba lagi" } }
         ],
         edges: [
           { from: "n1", to: "n2" },
           { from: "n2", to: "n3" },
           { from: "n3", to: "n4" },
           { from: "n4", to: "n5" },
-          { from: "n5", to: "n6" },
-          { from: "n6", to: "n7", fromPort: "right", toPort: "left" },
-          { from: "n7", to: "n8", fromPort: "top", toPort: "bottom" },
-          { from: "n8", to: "n9", fromPort: "top", toPort: "bottom" },
-          { from: "n9", to: "n10", fromPort: "top", toPort: "bottom" },
-          { from: "n10", to: "n11", fromPort: "top", toPort: "bottom" },
-          { from: "n11", to: "n12", fromPort: "top", toPort: "bottom" }
+          { from: "n5", to: "n6", label: { en: "yes", id: "ya" } },
+          { from: "n6", to: "n7" },
+          { from: "n7", to: "n8" },
+          { from: "n5", to: "n9", label: { en: "no", id: "tidak" } },
+          { from: "n9", to: "n10" },
+          { from: "n10", to: "n4", fromPort: "right", toPort: "right", via: "outerRight", label: { en: "retry", id: "coba lagi" } }
         ],
-        steps: {
+        usecases: {
           en: [
-            "ZapFast starts, loads saved accounts from state/accounts/<id>/ and brings up the egui interface on the main thread.",
-            "A new number is linked by scanning the QR code or entering the eight-character code; whatsapp-rust performs the companion-device handshake.",
-            "Recent chats arrive from the phone, older messages are fetched on scroll, and everything is persisted to the encrypted archive.db per account.",
-            "When the user sends a message, a view only emits a model::Action; app.rs turns it into a Command sent to the account's backend worker on the tokio thread.",
-            "The worker calls whatsapp-rust, events come back as Event messages that wake the window through a Waker, and the UI repaints with the new message."
+            "Self-paced study of programming fundamentals across nine languages.",
+            "Classroom warm-ups and quizzes backed by XP and streaks.",
+            "Practising HTML/CSS/JS, Python, C++ or MySQL in a browser sandbox with nothing to install.",
+            "Building a daily coding habit with streaks and progress that stays on the device."
           ],
           id: [
-            "ZapFast mulai, memuat akun tersimpan dari state/accounts/<id>/ dan menampilkan antarmuka egui di main thread.",
-            "Nomor baru ditautkan dengan memindai QR atau memasukkan kode delapan karakter; whatsapp-rust melakukan handshake perangkat pendamping.",
-            "Chat terbaru datang dari ponsel, pesan lama diambil saat menggulir, dan semuanya disimpan ke archive.db terenkripsi per akun.",
-            "Saat pengguna mengirim pesan, view hanya mengirim model::Action; app.rs mengubahnya menjadi Command yang dikirim ke worker backend akun di thread tokio.",
-            "Worker memanggil whatsapp-rust, event kembali sebagai pesan Event yang membangunkan jendela lewat Waker, lalu UI menggambar ulang dengan pesan baru."
+            "Belajar mandiri dasar pemrograman di sembilan bahasa sesuai kecepatan sendiri.",
+            "Pemanasan kelas dan kuis yang didukung XP serta streak.",
+            "Latihan HTML/CSS/JS, Python, C++, atau MySQL di sandbox browser tanpa perlu instalasi.",
+            "Membangun kebiasaan ngoding harian lewat streak dan progres yang tersimpan di perangkat."
+          ]
+        },
+        steps: {
+          en: [
+            "The learner opens kodequest.github.io and picks one of nine language paths — HTML, CSS, JavaScript, React, PHP, MySQL, Python, Java or C++.",
+            "Each lesson opens with its material or explainer cards; a sandbox tab is one click away for trying HTML/CSS/JS, Python, C++ or MySQL directly in the browser.",
+            "Questions come from the language's JSON bank in four formats: multiple choice, code ordering, fill in the blank and typed answers checked against accepted variants.",
+            "A fully correct lesson awards XP, extends the daily streak, plays a Web Audio effect and saves progress to localStorage, unlocking the next lesson.",
+            "Wrong answers are highlighted with an explanation; the learner can reopen the explainer, review the material and retry the lesson until it is complete."
+          ],
+          id: [
+            "Pelajar membuka kodequest.github.io lalu memilih satu dari sembilan jalur bahasa — HTML, CSS, JavaScript, React, PHP, MySQL, Python, Java, atau C++.",
+            "Setiap pelajaran dibuka dengan materi atau kartu penjelasan; tab sandbox hanya berjarak satu klik untuk mencoba HTML/CSS/JS, Python, C++, atau MySQL langsung di browser.",
+            "Soal diambil dari bank JSON bahasa dalam empat format: pilihan ganda, urutan kode, isi rumpang, dan jawaban ketik yang dicek terhadap variasi yang diterima.",
+            "Pelajaran yang semua jawabannya benar memberi XP, menambah streak harian, memainkan efek Web Audio, dan menyimpan progres ke localStorage lalu membuka pelajaran berikutnya.",
+            "Jawaban salah ditandai beserta penjelasannya; pelajar bisa membuka lagi penjelasan, mempelajari ulang materi, dan mencoba pelajaran lagi sampai selesai."
           ]
         }
       },
-      tech: ["Rust", "egui", "fastframe", "whatsapp-rust", "Tokio", "SQLCipher", "Waker / event loop"],
+      tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Pyodide", "JSCPP", "sql.js", "Web Audio API", "GitHub Pages"],
       links: [
-        { label: { en: "View repository", id: "Lihat repositori" }, url: "https://github.com/naufalalamsyah453/zapfast", primary: true },
-        { label: { en: "Upstream: zapfast", id: "Upstream: zapfast" }, url: "https://github.com/crmne/zapfast" }
+        { label: { en: "Open KodeQuest", id: "Buka KodeQuest" }, url: "https://kodequest.github.io", primary: true },
+        { label: { en: "View repository", id: "Lihat repositori" }, url: "https://github.com/KodeQuest/KodeQuest.github.io", primary: false }
       ]
     }
     ,
-    /* ------------------------------------------------------------------ 4 */
+    /* ------------------------------------------------------------------ 3 */
     {
       slug: "appimage-manager",
       name: "appimage-manager",
@@ -431,7 +319,6 @@
       license: "MIT",
       pushed: "2026-11-30",
       badge: { en: "Original", id: "Original" },
-      accent: "#38bdf8",
       blurb: {
         en: "Simple Bash tools to install, update and uninstall AppImages on any Linux system — drag & drop, clean short names, auto StartupWMClass and icon extraction.",
         id: "Perangkat Bash sederhana untuk install, update, dan uninstall AppImage di Linux apa pun — drag & drop, nama pendek rapi, StartupWMClass otomatis, dan ekstraksi ikon."
@@ -503,30 +390,30 @@
         ]
       },
       workflow: {
-        title: { en: "Three tools, one lifecycle", id: "Tiga tool, satu siklus hidup" },
+        title: { en: "One lifecycle, three commands", id: "Satu siklus hidup, tiga perintah" },
         intro: {
-          en: "Each command is its own small pipeline: install, update and uninstall all follow the same XDG layout.",
-          id: "Tiap perintah punya alur kecilnya sendiri: install, update, dan uninstall mengikuti tata letak XDG yang sama."
+          en: "The same universal install → update → remove lifecycle, one column per command, each following the same XDG layout.",
+          id: "Siklus hidup universal yang sama — pasang → update → hapus — satu kolom per perintah, semuanya mengikuti tata letak XDG yang sama."
         },
         nodes: [
-          { id: "i1", type: "start", col: 0, row: 0, label: { en: "install-appimage runs", id: "install-appimage dijalankan" } },
-          { id: "i2", type: "process", col: 0, row: 1, label: { en: "File argument / drag & drop", id: "Argumen file / drag & drop" } },
-          { id: "i3", type: "process", col: 0, row: 2, label: { en: "Read metadata: name, WMClass, icon", id: "Baca metadata: nama, WMClass, ikon" } },
-          { id: "i4", type: "process", col: 0, row: 3, label: { en: "Copy binary + symlink + icon", id: "Copy binary + symlink + ikon" } },
-          { id: "i5", type: "process", col: 0, row: 4, label: { en: "Write .desktop + refresh cache", id: "Tulis .desktop + refresh cache" } },
-          { id: "i6", type: "end", col: 0, row: 5, label: { en: "Ready in menu & dock", id: "Siap di menu & dock" } },
-          { id: "u1", type: "start", col: 1, row: 0, label: { en: "update-appimage runs", id: "update-appimage dijalankan" } },
-          { id: "u2", type: "process", col: 1, row: 1, label: { en: "Match the installed app", id: "Cocokkan app terpasang" } },
+          { id: "i1", type: "start", col: 0, row: 0, label: { en: "Run install-appimage", id: "Jalankan install-appimage" } },
+          { id: "i2", type: "input", col: 0, row: 1, label: { en: "Drop or pass an .AppImage file", id: "Letakkan atau beri file .AppImage" } },
+          { id: "i3", type: "process", col: 0, row: 2, label: { en: "Read name, icon & metadata", id: "Baca nama, ikon & metadata" } },
+          { id: "i4", type: "process", col: 0, row: 3, label: { en: "Copy file, link command, write launcher", id: "Salin file, link perintah, tulis launcher" } },
+          { id: "i5", type: "output", col: 0, row: 4, label: { en: "App appears in menu & dock", id: "App muncul di menu & dock" } },
+          { id: "i6", type: "end", col: 0, row: 5, label: { en: "Open it like any other app", id: "Buka seperti aplikasi biasa" } },
+          { id: "u1", type: "start", col: 1, row: 0, label: { en: "Run update-appimage", id: "Jalankan update-appimage" } },
+          { id: "u2", type: "input", col: 1, row: 1, label: { en: "Choose installed app & update source", id: "Pilih app terpasang & sumber update" } },
           { id: "u3", type: "decision", col: 1, row: 2, label: { en: "Update source valid?", id: "Sumber update valid?" } },
-          { id: "u4", type: "process", col: 1, row: 3, label: { en: "Replace binary (optional .bak)", id: "Ganti binary (opsional .bak)" } },
-          { id: "u5", type: "process", col: 1, row: 4, label: { en: "Refresh icon & .desktop", id: "Segarkan ikon & .desktop" } },
-          { id: "u6", type: "end", col: 1, row: 5, label: { en: "New version active", id: "Versi baru aktif" } },
-          { id: "x1", type: "start", col: 2, row: 0, label: { en: "uninstall-appimage runs", id: "uninstall-appimage dijalankan" } },
-          { id: "x2", type: "process", col: 2, row: 1, label: { en: "Pick app from list / prefix", id: "Pilih app dari daftar / prefix" } },
-          { id: "x3", type: "process", col: 2, row: 2, label: { en: "Remove AppImage + symlink", id: "Hapus AppImage + symlink" } },
-          { id: "x4", type: "process", col: 2, row: 3, label: { en: "Remove icon, .desktop, .bak", id: "Hapus ikon, .desktop, .bak" } },
-          { id: "x5", type: "process", col: 2, row: 4, label: { en: "Refresh desktop cache", id: "Refresh cache desktop" } },
-          { id: "x6", type: "end", col: 2, row: 5, label: { en: "Clean, nothing left behind", id: "Bersih tanpa sisa" } }
+          { id: "u4", type: "process", col: 1, row: 3, label: { en: "Replace binary, keep optional backup", id: "Ganti binary, simpan backup opsional" } },
+          { id: "u5", type: "output", col: 1, row: 4, label: { en: "New version registered", id: "Versi baru terdaftar" } },
+          { id: "u6", type: "end", col: 1, row: 5, label: { en: "Launch the updated app", id: "Jalankan app versi baru" } },
+          { id: "x1", type: "start", col: 2, row: 0, label: { en: "Run uninstall-appimage", id: "Jalankan uninstall-appimage" } },
+          { id: "x2", type: "input", col: 2, row: 1, label: { en: "Pick app from list or match name", id: "Pilih app dari daftar atau cocokkan nama" } },
+          { id: "x3", type: "process", col: 2, row: 2, label: { en: "Remove binary, link, icon & launcher", id: "Hapus binary, link, ikon & launcher" } },
+          { id: "x4", type: "process", col: 2, row: 3, label: { en: "Refresh desktop menu cache", id: "Segarkan cache menu desktop" } },
+          { id: "x5", type: "output", col: 2, row: 4, label: { en: "App is fully removed", id: "App terhapus sepenuhnya" } },
+          { id: "x6", type: "end", col: 2, row: 5, label: { en: "No leftover files", id: "Tidak ada file tersisa" } }
         ],
         edges: [
           { from: "i1", to: "i2" },
@@ -546,20 +433,34 @@
           { from: "x4", to: "x5" },
           { from: "x5", to: "x6" }
         ],
-        steps: {
+        usecases: {
           en: [
-            "install-appimage takes a local .AppImage (argument or interactive drag & drop), reads its embedded metadata and decides the clean short name, StartupWMClass and icon.",
-            "It copies the binary to the AppImage store, links it into ~/.local/bin, extracts the icon and writes a .desktop entry before refreshing desktop/icon caches.",
-            "update-appimage matches the installed app, validates the update source (dropped file, embedded update info or URL) and replaces the binary, optionally keeping a .bak.",
-            "After replacing, it refreshes the icon, WMClass and .desktop entry and migrates legacy long-named installs; an invalid source loops back to the matching step.",
-            "uninstall-appimage lets the user pick an app by menu or prefix, removes the AppImage plus its symlink, icons, desktop file and .bak copies, then refreshes the cache."
+            "Turn a downloaded AppImage into a normal menu entry on any distro.",
+            "Update an AppImage without hunting for its original download folder.",
+            "Keep app names, icons and dock matching clean across desktop environments.",
+            "Remove an AppImage cleanly, including launchers and leftover backups."
           ],
           id: [
-            "install-appimage menerima .AppImage lokal (argumen atau drag & drop interaktif), membaca metadata tertanamnya, lalu menentukan nama pendek, StartupWMClass, dan ikon.",
-            "Binary disalin ke penyimpanan AppImage, di-symlink ke ~/.local/bin, ikon diekstrak, dan entri .desktop ditulis sebelum cache desktop/ikon disegarkan.",
-            "update-appimage mencocokkan aplikasi terpasang, memvalidasi sumber update (file yang di-drop, info update tertanam, atau URL), lalu mengganti binary dengan opsi menyimpan .bak.",
-            "Setelah penggantian, ikon, WMClass, dan entri .desktop disegarkan dan instalasi lama bernama panjang dimigrasikan; sumber tidak valid akan kembali ke langkah pencocokan.",
-            "uninstall-appimage meminta pengguna memilih aplikasi lewat menu atau prefix, menghapus AppImage beserta symlink, ikon, file desktop, dan salinan .bak, lalu menyegarkan cache."
+            "Mengubah AppImage yang diunduh menjadi entri menu biasa di distro apa pun.",
+            "Memperbarui AppImage tanpa mencari ulang folder unduhan aslinya.",
+            "Menjaga nama aplikasi, ikon, dan kecocokan dock tetap rapi di berbagai desktop.",
+            "Menghapus AppImage bersih total, termasuk launcher dan sisa backup."
+          ]
+        },
+        steps: {
+          en: [
+            "install-appimage takes a local .AppImage (argument or drag & drop), reads its embedded metadata and derives a clean short name, StartupWMClass and icon.",
+            "It copies the binary into the AppImage store, links the command into ~/.local/bin, writes a .desktop entry and refreshes desktop/icon caches.",
+            "update-appimage matches the installed app and validates the update source (dropped file, embedded update info or URL); an invalid source loops back to matching.",
+            "A valid source replaces the binary with an optional .bak, then refreshes the icon, WMClass and .desktop entry, migrating legacy long-named installs.",
+            "uninstall-appimage lets the user pick an app by list or prefix, removes the binary, symlink, icons, desktop file and .bak copies, then refreshes the cache."
+          ],
+          id: [
+            "install-appimage menerima .AppImage lokal (argumen atau drag & drop), membaca metadata tertanamnya, lalu menentukan nama pendek, StartupWMClass, dan ikon.",
+            "Binary disalin ke penyimpanan AppImage, perintah di-symlink ke ~/.local/bin, entri .desktop ditulis, dan cache desktop/ikon disegarkan.",
+            "update-appimage mencocokkan aplikasi terpasang dan memvalidasi sumber update (file yang di-drop, info update tertanam, atau URL); sumber tidak valid kembali ke langkah pencocokan.",
+            "Sumber yang valid mengganti binary dengan opsi .bak, lalu menyegarkan ikon, WMClass, dan entri .desktop sekaligus memigrasikan instalasi lama bernama panjang.",
+            "uninstall-appimage meminta pengguna memilih aplikasi lewat daftar atau prefix, menghapus binary, symlink, ikon, file desktop, dan .bak, lalu menyegarkan cache."
           ]
         }
       },
@@ -569,7 +470,7 @@
       ]
     }
     ,
-    /* ------------------------------------------------------------------ 5 */
+    /* ------------------------------------------------------------------ 4 */
     {
       slug: "material3",
       name: "Material 3 for GNOME",
@@ -582,7 +483,6 @@
       license: null,
       pushed: "2026-11-30",
       badge: { en: "Original", id: "Original" },
-      accent: "#a78bfa",
       blurb: {
         en: "Material 3 (Material You) component suite for GNOME Shell 51 — a 1:1 Quick Settings replica with live system backends, plus dock, app menu, OSD, date menu and a GTK 4 Settings replacement.",
         id: "Suite komponen Material 3 (Material You) untuk GNOME Shell 51 — replika Quick Settings 1:1 dengan backend sistem live, plus dock, app menu, OSD, date menu, dan pengganti Settings berbasis GTK 4."
@@ -654,48 +554,59 @@
         ]
       },
       workflow: {
-        title: { en: "Quick Settings interaction loop", id: "Loop interaksi Quick Settings" },
+        title: { en: "Everyday Quick Settings journey", id: "Alur pemakaian Quick Settings sehari-hari" },
         intro: {
-          en: "Activation down the left column, then one interaction goes up the right column from animation to live system state and back.",
-          id: "Aktivasi menurun di kolom kiri, lalu satu interaksi naik di kolom kanan dari animasi ke state sistem dan kembali."
+          en: "The universal user flow: open the panel, change a control, let the system accept it, and see the tile update live — with a graceful fallback if a backend is unavailable.",
+          id: "Alur pengguna universal: buka panel, ubah kontrol, biarkan sistem menerapkannya, dan lihat tile diperbarui live — dengan fallback yang aman bila backend tidak tersedia."
         },
         nodes: [
-          { id: "n1", type: "start", col: 0, row: 0, label: { en: "Extension is enabled", id: "Extension diaktifkan" } },
-          { id: "n2", type: "process", col: 0, row: 1, label: { en: "Load feature modules (quickSettings, dock, OSD)", id: "Muat modul fitur (quickSettings, dock, OSD)" } },
-          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Start backends; failed ones become inert", id: "Mulai backend; yang gagal jadi inert" } },
-          { id: "n4", type: "process", col: 0, row: 3, label: { en: "Render panel: sliders, tiles, media card", id: "Render panel: slider, tile, kartu media" } },
-          { id: "n5", type: "process", col: 0, row: 4, label: { en: "Interaction: drag slider / tap tile", id: "Interaksi: geser slider / tap tile" } },
-          { id: "n6", type: "process", col: 1, row: 4, label: { en: "Spring/bounce animation (animation.js)", id: "Animasi spring/bounce (animation.js)" } },
-          { id: "n7", type: "process", col: 1, row: 3, label: { en: "Write GSettings / call D-Bus", id: "Tulis GSettings / panggil D-Bus" } },
-          { id: "n8", type: "process", col: 1, row: 2, label: { en: "System backend applies the change", id: "Backend sistem menerapkan perubahan" } },
-          { id: "n9", type: "process", col: 1, row: 1, label: { en: "GObject / D-Bus signal arrives", id: "Sinyal GObject / D-Bus masuk" } },
-          { id: "n10", type: "end", col: 1, row: 0, label: { en: "UI re-renders live", id: "UI di-render ulang secara live" } }
+          { id: "n1", type: "start", col: 0, row: 0, label: { en: "Enable the extension", id: "Aktifkan extension" } },
+          { id: "n2", type: "input", col: 0, row: 1, label: { en: "Open Quick Settings from the top bar", id: "Buka Quick Settings dari top bar" } },
+          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Load live system controls", id: "Muat kontrol sistem secara live" } },
+          { id: "n4", type: "input", col: 0, row: 3, label: { en: "Tap a tile or drag a slider", id: "Ketuk tile atau geser slider" } },
+          { id: "n5", type: "process", col: 0, row: 4, label: { en: "Apply change with smooth animation", id: "Terapkan perubahan dengan animasi halus" } },
+          { id: "n6", type: "decision", col: 0, row: 5, label: { en: "Change accepted?", id: "Perubahan diterima?" } },
+          { id: "n7", type: "end", col: 0, row: 6, label: { en: "Tile updates live, keep working", id: "Tile diperbarui live, lanjut bekerja" } },
+          { id: "n8", type: "output", col: 1, row: 5, label: { en: "Dim tile & show fallback state", id: "Redupkan tile & tampilkan status fallback" } }
         ],
         edges: [
           { from: "n1", to: "n2" },
           { from: "n2", to: "n3" },
           { from: "n3", to: "n4" },
           { from: "n4", to: "n5" },
-          { from: "n5", to: "n6", fromPort: "right", toPort: "left" },
-          { from: "n6", to: "n7", fromPort: "top", toPort: "bottom" },
-          { from: "n7", to: "n8", fromPort: "top", toPort: "bottom" },
-          { from: "n8", to: "n9", fromPort: "top", toPort: "bottom" },
-          { from: "n9", to: "n10", fromPort: "top", toPort: "bottom" }
+          { from: "n5", to: "n6" },
+          { from: "n6", to: "n7", label: { en: "yes", id: "ya" } },
+          { from: "n6", to: "n8", label: { en: "no", id: "tidak" } },
+          { from: "n8", to: "n4", fromPort: "right", toPort: "right", via: "outerRight", label: { en: "try again", id: "coba lagi" } }
         ],
-        steps: {
+        usecases: {
           en: [
-            "GNOME Shell enables the extension; extension.js loads the enabled feature modules such as quickSettings, dock, OSD, date menu, display confirmation and settings.",
-            "Each Quick Settings control starts its backend. Backends that fail are replaced with an inert implementation and the tile is dimmed, so the panel still renders.",
-            "The panel renders capsule sliders, expressive tiles and the media card using the current GSettings state and MPRIS metadata.",
-            "When the user drags a slider or taps a tile, animation.js evaluates the spring/bounce curves while quickSettings/ripple.js handles press feedback.",
-            "The interaction writes GSettings or calls D-Bus; the system backend applies the change and emits a GObject/D-Bus signal, which re-renders the UI live."
+            "Adjust Wi-Fi, Bluetooth, sound and brightness from one panel.",
+            "Control media playback without opening a separate app.",
+            "Switch system dark/light appearance instantly.",
+            "Replace GNOME Settings pages with a consistent Material You look."
           ],
           id: [
-            "GNOME Shell mengaktifkan extension; extension.js memuat modul fitur yang aktif seperti quickSettings, dock, OSD, date menu, display confirmation, dan settings.",
-            "Setiap kontrol Quick Settings memulai backend-nya. Backend yang gagal diganti implementasi inert dan tile-nya diredupkan, sehingga panel tetap dirender.",
-            "Panel merender slider kapsul, tile ekspresif, dan kartu media memakai state GSettings serta metadata MPRIS saat ini.",
-            "Saat pengguna menggeser slider atau menekan tile, animation.js mengevaluasi kurva spring/bounce sementara quickSettings/ripple.js menangani umpan balik tekan.",
-            "Interaksi menulis GSettings atau memanggil D-Bus; backend sistem menerapkan perubahan dan memancarkan sinyal GObject/D-Bus yang langsung menggambar ulang UI secara live."
+            "Mengatur Wi-Fi, Bluetooth, suara, dan kecerahan dari satu panel.",
+            "Mengontrol pemutaran media tanpa membuka aplikasi terpisah.",
+            "Mengganti mode terang/gelap sistem secara instan.",
+            "Mengganti halaman Settings GNOME dengan tampilan Material You yang konsisten."
+          ]
+        },
+        steps: {
+          en: [
+            "GNOME Shell enables the extension and loads the enabled feature modules such as quickSettings, dock, OSD, date menu and settings.",
+            "The user opens Quick Settings; each control connects to its system backend, and any backend that fails becomes inert while its tile is dimmed.",
+            "The panel renders capsule sliders, expressive tiles and the media card using live GSettings, UPower, NetworkManager, Bluetooth and MPRIS state.",
+            "When the user taps a tile or drags a slider, spring/bounce curves animate the change as the backend applies it.",
+            "A GObject/D-Bus signal confirms the new state so the tile updates live; if the change is rejected the tile stays dimmed and the user can try another control."
+          ],
+          id: [
+            "GNOME Shell mengaktifkan extension dan memuat modul fitur yang aktif seperti quickSettings, dock, OSD, date menu, dan settings.",
+            "Pengguna membuka Quick Settings; setiap kontrol terhubung ke backend sistemnya, dan backend yang gagal menjadi inert sementara tile-nya diredupkan.",
+            "Panel merender slider kapsul, tile ekspresif, dan kartu media memakai state live dari GSettings, UPower, NetworkManager, Bluetooth, dan MPRIS.",
+            "Saat pengguna mengetuk tile atau menggeser slider, kurva spring/bounce menganimasikan perubahan sembari backend menerapkannya.",
+            "Sinyal GObject/D-Bus mengonfirmasi state baru sehingga tile diperbarui live; bila perubahan ditolak, tile tetap redup dan pengguna bisa mencoba kontrol lain."
           ]
         }
       },
@@ -705,7 +616,7 @@
       ]
     }
     ,
-    /* ------------------------------------------------------------------ 6 */
+    /* ------------------------------------------------------------------ 5 */
     {
       slug: "dokulens",
       name: "DokuLens",
@@ -718,7 +629,6 @@
       license: null,
       pushed: "2026-11-16",
       badge: { en: "Fork preview · PWA", id: "Fork preview · PWA" },
-      accent: "#60a5fa",
       blurb: {
         en: "Client-side document & image studio with 21 tools — PDF, Word, spreadsheet and image pipelines that run fully in the browser: no uploads, no accounts, offline-ready PWA.",
         id: "Studio dokumen & gambar client-side dengan 21 alat — pipeline PDF, Word, spreadsheet, dan gambar yang berjalan penuh di browser: tanpa unggah, tanpa akun, PWA siap offline."
@@ -792,44 +702,61 @@
       workflow: {
         title: { en: "Client-side processing flow", id: "Alur pemrosesan client-side" },
         intro: {
-          en: "A file goes from drop zone to download without ever leaving the browser, while the service worker keeps engines available offline.",
-          id: "File berjalan dari drop zone sampai unduhan tanpa pernah meninggalkan browser, sementara service worker menjaga engine tetap tersedia offline."
+          en: "A file goes from tool picker to download without ever leaving the browser: choose a tool, add files, process locally, check the result and save it — while the service worker keeps engines available offline.",
+          id: "File berjalan dari pemilih alat sampai unduhan tanpa pernah meninggalkan browser: pilih alat, tambahkan file, proses secara lokal, cek hasilnya, lalu simpan — sementara service worker menjaga engine tetap tersedia offline."
         },
         nodes: [
           { id: "n1", type: "start", col: 0, row: 0, label: { en: "Open DokuLens (PWA)", id: "Buka DokuLens (PWA)" } },
-          { id: "n2", type: "process", col: 0, row: 1, label: { en: "Pick one of 21 registry tools", id: "Pilih satu dari 21 tool registry" } },
-          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Drop file into DropZone, stays local", id: "Drop file ke DropZone, tetap lokal" } },
-          { id: "n4", type: "process", col: 0, row: 3, label: { en: "Tool page + engine load lazily", id: "Halaman tool + engine dimuat lazy" } },
-          { id: "n5", type: "process", col: 0, row: 4, label: { en: "Process in browser: pdf-lib, pdf.js, Tesseract", id: "Proses di browser: pdf-lib, pdf.js, Tesseract" } },
-          { id: "n6", type: "process", col: 0, row: 5, label: { en: "ResultCard previews the result", id: "ResultCard menampilkan pratinjau" } },
-          { id: "n7", type: "end", col: 0, row: 6, label: { en: "Download via Blob URL, no upload", id: "Unduh via Blob URL, tanpa upload" } },
-          { id: "n8", type: "process", col: 1, row: 1, label: { en: "Service Worker precaches app shell + WASM", id: "Service Worker precache app shell + WASM" } },
-          { id: "n9", type: "process", col: 1, row: 2, label: { en: "Engines & AI models run offline", id: "Engine & model AI berjalan offline" } }
+          { id: "n2", type: "input", col: 0, row: 1, label: { en: "Pick a tool & add files", id: "Pilih alat & tambahkan file" } },
+          { id: "n3", type: "process", col: 0, row: 2, label: { en: "Load only the engine the tool needs", id: "Muat hanya engine yang dibutuhkan alat" } },
+          { id: "n4", type: "process", col: 0, row: 3, label: { en: "Process the file inside the browser", id: "Proses file di dalam browser" } },
+          { id: "n5", type: "decision", col: 0, row: 4, label: { en: "Output looks right?", id: "Hasilnya sudah sesuai?" } },
+          { id: "n6", type: "output", col: 0, row: 5, label: { en: "Preview & download the result", id: "Pratinjau & unduh hasilnya" } },
+          { id: "n7", type: "end", col: 0, row: 6, label: { en: "Done — file never left the device", id: "Selesai — file tidak pernah keluar dari perangkat" } },
+          { id: "n8", type: "process", col: 1, row: 4, label: { en: "Adjust options & process again", id: "Ubah opsi & proses lagi" } },
+          { id: "n9", type: "output", col: 1, row: 1, label: { en: "Service Worker caches app & engines", id: "Service Worker cache app & engine" } },
+          { id: "n10", type: "process", col: 1, row: 2, label: { en: "Tools keep working offline", id: "Alat tetap berjalan offline" } }
         ],
         edges: [
           { from: "n1", to: "n2" },
           { from: "n2", to: "n3" },
           { from: "n3", to: "n4" },
           { from: "n4", to: "n5" },
-          { from: "n5", to: "n6" },
+          { from: "n5", to: "n6", label: { en: "yes", id: "ya" } },
           { from: "n6", to: "n7" },
-          { from: "n1", to: "n8", fromPort: "right", toPort: "left" },
-          { from: "n8", to: "n9" }
+          { from: "n5", to: "n8", label: { en: "no", id: "tidak" } },
+          { from: "n8", to: "n4", fromPort: "right", toPort: "right", via: "outerRight", label: { en: "reprocess", id: "proses ulang" } },
+          { from: "n1", to: "n9", fromPort: "right", toPort: "left" },
+          { from: "n9", to: "n10" }
         ],
-        steps: {
+        usecases: {
           en: [
-            "The user opens the installable PWA; the service worker precaches the app shell, WASM engines and model files.",
-            "A tool is chosen from the registry; React Router loads the matching page and vite's manual chunks load only the engine that page needs.",
-            "The file is dropped into DropZone; it is read with the browser File API and stays in memory on the device — nothing is sent to a server.",
-            "The tool page processes the file locally (pdf-lib/pdf.js, mammoth, Tesseract.js, xlsx helpers or ONNX/WASM models) and shows progress.",
-            "ResultCard renders a preview; the user downloads the output through a Blob URL, and offline the cached engines keep working."
+            "Merge, split, compress or password-protect a PDF without uploading it anywhere.",
+            "Convert Word documents to PDF or Markdown and add page numbers to a PDF.",
+            "Remove image backgrounds, upscale photos or build a collage straight from the browser.",
+            "Sign and prepare sensitive documents on a shared or offline device where files must stay local."
           ],
           id: [
-            "Pengguna membuka PWA yang bisa dipasang; service worker mem-precache app shell, engine WASM, dan file model.",
-            "Alat dipilih dari registry; React Router memuat halaman yang cocok dan manual chunk Vite hanya memuat engine yang dibutuhkan halaman itu.",
-            "File di-drop ke DropZone; file dibaca dengan File API browser dan tetap di memori perangkat — tidak ada yang dikirim ke server.",
-            "Halaman tool memproses file secara lokal (pdf-lib/pdf.js, mammoth, Tesseract.js, pembantu xlsx, atau model ONNX/WASM) dan menampilkan progres.",
-            "ResultCard menampilkan pratinjau; pengguna mengunduh hasil lewat Blob URL, dan saat offline engine yang ter-cache tetap bekerja."
+            "Gabung, pisah, kompres, atau beri password PDF tanpa mengunggahnya ke mana pun.",
+            "Konversi dokumen Word ke PDF atau Markdown dan tambahkan nomor halaman ke PDF.",
+            "Hapus background gambar, upscale foto, atau buat kolase langsung dari browser.",
+            "Tanda tangani dan siapkan dokumen sensitif di perangkat bersama atau offline yang filenya wajib tetap lokal."
+          ]
+        },
+        steps: {
+          en: [
+            "The user opens the installable PWA; the service worker precaches the app shell, WASM engines and model files so tools keep working offline.",
+            "A tool is chosen from the registry and files are added to DropZone; files are read with the browser File API and stay on the device — nothing is uploaded.",
+            "The tool page loads lazily along with only the engines it needs: pdf-lib/pdf.js, mammoth, Tesseract.js, spreadsheet helpers or ONNX/WASM models.",
+            "The file is processed locally in the tab; ResultCard previews the output and the user either downloads it via Blob URL or adjusts options and reprocesses.",
+            "The download finishes with the file still on the device, and cached engines keep offline tools working on later visits."
+          ],
+          id: [
+            "Pengguna membuka PWA yang bisa dipasang; service worker mem-precache app shell, engine WASM, dan file model agar alat tetap berjalan offline.",
+            "Alat dipilih dari registry dan file ditambahkan ke DropZone; file dibaca dengan File API browser dan tetap di perangkat — tidak ada yang diunggah.",
+            "Halaman alat dimuat lazy bersama hanya engine yang dibutuhkannya: pdf-lib/pdf.js, mammoth, Tesseract.js, pembantu spreadsheet, atau model ONNX/WASM.",
+            "File diproses lokal di tab; ResultCard menampilkan pratinjau hasil dan pengguna bisa mengunduhnya via Blob URL atau mengubah opsi lalu memproses ulang.",
+            "Unduhan selesai dengan file tetap di perangkat, dan engine yang ter-cache membuat alat offline tetap berjalan pada kunjungan berikutnya."
           ]
         }
       },

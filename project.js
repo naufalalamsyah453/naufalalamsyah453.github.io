@@ -32,13 +32,16 @@
     next: { en: "Next project", id: "Proyek berikutnya" },
     open: { en: "Open project", id: "Buka proyek" },
     start: { en: "Start", id: "Mulai" },
+    input: { en: "Input", id: "Masukan" },
     process: { en: "Process", id: "Proses" },
     decision: { en: "Decision", id: "Keputusan" },
+    output: { en: "Output", id: "Keluaran" },
     end: { en: "End", id: "Selesai" },
+    usecases: { en: "Use cases", id: "Contoh penggunaan" },
     notFoundTitle: { en: "Project not found", id: "Proyek tidak ditemukan" },
     notFoundBody: {
-      en: "This project link doesn't match any of the six featured repositories. Head back to the project list to pick one.",
-      id: "Tautan proyek ini tidak cocok dengan enam repositori unggulan. Kembali ke daftar proyek untuk memilih salah satunya."
+      en: "This project link doesn't match any of the five featured projects. Head back to the project list to pick one.",
+      id: "Tautan proyek ini tidak cocok dengan lima proyek unggulan. Kembali ke daftar proyek untuk memilih salah satunya."
     },
     backProjects: { en: "Back to projects", id: "Kembali ke proyek" },
     viewRepo: { en: "Open repository", id: "Buka repositori" }
@@ -101,6 +104,28 @@
     return lines.length ? lines : [""];
   }
 
+  /* Shape vocabulary shared by the SVG renderer and the legend:
+     start/end = pill, input/output = parallelogram, process = rounded
+     rectangle, decision = diamond. */
+  function shapeFor(type, boxW) {
+    if (type === "start" || type === "end") {
+      return { kind: "pill", wrapInset: 26, minH: 46, extra: 30, portInset: 0 };
+    }
+    if (type === "input" || type === "output") {
+      return { kind: "para", wrapInset: 22, minH: 52, extra: 23, portInset: 9 };
+    }
+    if (type === "decision") {
+      return {
+        kind: "diamond",
+        wrapInset: Math.round(boxW * 0.24),
+        minH: 86,
+        extra: 58,
+        portInset: 0
+      };
+    }
+    return { kind: "rounded", wrapInset: 14, minH: 52, extra: 23, portInset: 0 };
+  }
+
   function buildFlowchart(project) {
     var wf = project.workflow;
     var nodes = wf.nodes || [];
@@ -114,48 +139,73 @@
       rows = Math.max(rows, (n.row || 0) + 1);
     });
 
-    var colW = cols >= 3 ? 250 : cols === 2 ? 300 : 320;
+    var colW = cols >= 3 ? 258 : cols === 2 ? 300 : 320;
     var boxW = colW - 46;
-    var rowH = 92;
+    var skew = 18;
+    var rowGap = 36;
     var lineH = 16.5;
     var padTop = 18;
-    var padBottom = 18;
     var padLeft = 20;
     var padRight = 20;
     var hasOuter = edges.some(function (e) {
       return e.via === "outerRight";
     });
-    var outerPad = hasOuter ? 34 : 0;
+    var outerPad = hasOuter ? 56 : 0;
     var width = padLeft + (cols - 1) * colW + boxW + padRight + outerPad;
-    var height = padTop + (rows - 1) * rowH + rowH + padTop;
-    var xoutMax = padLeft + (cols - 1) * colW + boxW + 28;
-    var innerW = boxW - 24;
+    var xoutMax = padLeft + (cols - 1) * colW + boxW + 36;
 
+    /* Measure every node first: each shape has its own text inset and height. */
     var map = {};
+    var r;
     nodes.forEach(function (n) {
-      var lines = wrapLabel(t(n.label), innerW);
-      var h = Math.max(50, lines.length * lineH + 23);
-      var left = padLeft + (n.col || 0) * colW;
-      var top = padTop + (n.row || 0) * rowH + (rowH - h) / 2;
+      var type = n.type || "process";
+      var shape = shapeFor(type, boxW);
+      var lines = wrapLabel(t(n.label), boxW - shape.wrapInset * 2);
+      var h = Math.max(shape.minH, lines.length * lineH + shape.extra);
       map[n.id] = {
         id: n.id,
-        type: n.type || "process",
+        type: type,
+        shape: shape,
         lines: lines,
         h: h,
-        cx: left + boxW / 2,
-        cy: top + h / 2,
-        left: left,
-        right: left + boxW,
-        top: top,
-        bottom: top + h
+        col: n.col || 0,
+        row: n.row || 0
       };
     });
 
+    /* Row heights follow the tallest node in each row so nothing overlaps. */
+    var rowH = [];
+    for (r = 0; r < rows; r++) rowH[r] = 0;
+    nodes.forEach(function (n) {
+      var node = map[n.id];
+      rowH[node.row] = Math.max(rowH[node.row], node.h + rowGap);
+    });
+    var rowTop = [];
+    var yCursor = padTop;
+    for (r = 0; r < rows; r++) {
+      rowTop[r] = yCursor;
+      yCursor += rowH[r];
+    }
+    var height = yCursor - rowGap + padTop;
+
+    nodes.forEach(function (n) {
+      var node = map[n.id];
+      var left = padLeft + node.col * colW;
+      var top = rowTop[node.row] + (rowH[node.row] - rowGap - node.h) / 2;
+      node.cx = left + boxW / 2;
+      node.cy = top + node.h / 2;
+      node.left = left;
+      node.right = left + boxW;
+      node.top = top;
+      node.bottom = top + node.h;
+    });
+
     function port(node, name) {
+      var inset = node.shape.portInset || 0;
       if (name === "top") return { x: node.cx, y: node.top };
       if (name === "bottom") return { x: node.cx, y: node.bottom };
-      if (name === "left") return { x: node.left, y: node.cy };
-      return { x: node.right, y: node.cy };
+      if (name === "left") return { x: node.left + inset, y: node.cy };
+      return { x: node.right - inset, y: node.cy };
     }
 
     function pathFor(a, b, edge) {
@@ -234,11 +284,39 @@
       }
     });
 
+    function shapeMarkup(node) {
+      var x = node.left;
+      var y = node.top.toFixed(2);
+      var bottom = (node.top + node.h).toFixed(2);
+      var mid = node.cy.toFixed(2);
+      if (node.shape.kind === "pill") {
+        return (
+          '<rect class="fc-shape" x="' + x + '" y="' + y + '" width="' + boxW + '" height="' +
+          node.h.toFixed(2) + '" rx="' + (node.h / 2).toFixed(2) + '"/>'
+        );
+      }
+      if (node.shape.kind === "diamond") {
+        return (
+          '<path class="fc-shape" d="M ' + node.cx + " " + y + " L " + (x + boxW) + " " + mid +
+          " L " + node.cx + " " + bottom + " L " + x + " " + mid + ' Z"/>'
+        );
+      }
+      if (node.shape.kind === "para") {
+        return (
+          '<path class="fc-shape" d="M ' + (x + skew) + " " + y + " H " + (x + boxW) + " L " +
+          (x + boxW - skew) + " " + bottom + " H " + x + ' Z"/>'
+        );
+      }
+      return (
+        '<rect class="fc-shape" x="' + x + '" y="' + y + '" width="' + boxW + '" height="' +
+        node.h.toFixed(2) + '" rx="12"/>'
+      );
+    }
+
     /* nodes */
     nodes.forEach(function (n, i) {
       var node = map[n.id];
       if (!node) return;
-      var rx = node.type === "start" || node.type === "end" ? node.h / 2 : 13;
       var text =
         '<text class="fc-text" x="' + node.cx + '" text-anchor="middle">' +
         node.lines
@@ -250,8 +328,7 @@
         "</text>";
       parts.push(
         '<g class="fc-node is-' + node.type + '" style="--i:' + i + '">' +
-          '<rect x="' + node.left + '" y="' + node.top.toFixed(2) + '" width="' + boxW +
-            '" height="' + node.h.toFixed(2) + '" rx="' + rx + '"/>' +
+          shapeMarkup(node) +
           text +
         "</g>"
       );
@@ -288,7 +365,6 @@
   }
 
   function renderProject(project, index) {
-    var accent = project.accent || "#60a5fa";
     var n = projects.length;
     var prev = projects[(index - 1 + n) % n];
     var next = projects[(index + 1) % n];
@@ -330,7 +406,7 @@
     var analysis = (project.analysis[I18N.lang] || project.analysis.en || [])
       .map(function (point, i) {
         return (
-          '<article class="panel pd-point" data-reveal style="--reveal-delay:' + (i * 55) + 'ms">' +
+          '<article class="panel pd-point" data-reveal="' + (i % 2 ? "right" : "left") + '" style="--reveal-delay:' + (i * 55) + 'ms">' +
           '<span class="pd-point-num" aria-hidden="true">' + String(i + 1).padStart(2, "0") + "</span>" +
           "<h3>" + esc(point.title) + "</h3>" +
           "<p>" + esc(point.text) + "</p></article>"
@@ -344,18 +420,39 @@
       })
       .join("");
 
+    var usecases = ((wf.usecases && (wf.usecases[I18N.lang] || wf.usecases.en)) || [])
+      .map(function (item) {
+        return "<li>" + esc(item) + "</li>";
+      })
+      .join("");
+
     var tech = (project.tech || [])
       .map(function (item) {
         return '<li class="chip">' + esc(item) + "</li>";
       })
       .join("");
 
-    var legend = ["start", "process", "decision", "end"]
+    var presentTypes = {};
+    (wf.nodes || []).forEach(function (node) {
+      presentTypes[node.type || "process"] = true;
+    });
+    var legend = ["start", "input", "process", "decision", "output", "end"]
+      .filter(function (type) {
+        return presentTypes[type];
+      })
       .map(function (type) {
-        var rx = type === "start" || type === "end" ? "4.8" : "2.6";
+        var mark;
+        if (type === "start" || type === "end") {
+          mark = '<rect class="sw-' + type + '" x="1" y="1.2" width="16" height="9.6" rx="4.8"/>';
+        } else if (type === "input" || type === "output") {
+          mark = '<path class="sw-' + type + '" d="M5 1.2h13l-3 9.6H2Z"/>';
+        } else if (type === "decision") {
+          mark = '<path class="sw-' + type + '" d="M9 0.6 17.6 6 9 11.4 0.4 6Z"/>';
+        } else {
+          mark = '<rect class="sw-' + type + '" x="1" y="1.2" width="16" height="9.6" rx="2.4"/>';
+        }
         return (
-          '<li><svg class="fc-swatch" viewBox="0 0 18 12" aria-hidden="true">' +
-          '<rect class="sw-' + type + '" x="1" y="1.2" width="16" height="9.6" rx="' + rx + '"/></svg>' +
+          '<li><svg class="fc-swatch" viewBox="0 0 18 12" aria-hidden="true">' + mark + "</svg>" +
           esc(t(UI[type])) + "</li>"
         );
       })
@@ -387,27 +484,34 @@
       "</header>" +
 
       /* ---------- about ---------- */
-      '<section class="pd-section" data-reveal>' +
-      '<h2 class="pd-h2"><span class="section-num">01</span>' + esc(t(UI.about)) + "</h2>" +
-      '<div class="pd-about">' + about + "</div>" +
+      '<section class="pd-section">' +
+      '<span class="section-ghost pd-ghost" data-parallax data-speed="0.07" aria-hidden="true">01</span>' +
+      '<h2 class="pd-h2" data-reveal="left"><span class="section-num">01</span>' + esc(t(UI.about)) + "</h2>" +
+      '<div class="pd-about" data-reveal="right">' + about + "</div>" +
       "</section>" +
 
       /* ---------- analysis ---------- */
       '<section class="pd-section">' +
-      '<h2 class="pd-h2" data-reveal><span class="section-num">02</span>' + esc(t(UI.analysis)) + "</h2>" +
+      '<span class="section-ghost pd-ghost" data-parallax data-speed="0.065" aria-hidden="true">02</span>' +
+      '<h2 class="pd-h2" data-reveal="left"><span class="section-num">02</span>' + esc(t(UI.analysis)) + "</h2>" +
       '<div class="grid grid-2 pd-analysis">' + analysis + "</div>" +
       "</section>" +
 
       /* ---------- workflow flowchart ---------- */
       '<section class="pd-section" id="workflow">' +
-      '<h2 class="pd-h2" data-reveal><span class="section-num">03</span>' + esc(t(UI.workflow)) + "</h2>" +
+      '<span class="section-ghost pd-ghost" data-parallax data-speed="0.075" aria-hidden="true">03</span>' +
+      '<h2 class="pd-h2" data-reveal="left"><span class="section-num">03</span>' + esc(t(UI.workflow)) + "</h2>" +
       '<p class="pd-sub" data-reveal>' + esc(t(wf.intro)) + "</p>" +
-      '<div class="panel flow-panel" data-reveal>' +
+      '<div class="panel flow-panel" data-reveal="scale">' +
       '<div class="flow-head">' +
       "<h3>" + esc(t(wf.title)) + "</h3>" +
       '<ul class="flow-legend" aria-label="Legend">' + legend + "</ul>" +
       "</div>" +
       buildFlowchart(project) +
+      (usecases
+        ? '<div class="flow-usecases"><h4>' + esc(t(UI.usecases)) + '</h4><ul class="flow-use-list">' +
+          usecases + "</ul></div>"
+        : "") +
       '<div class="flow-steps-wrap"><h4>' + esc(t(UI.steps)) + "</h4>" +
       '<ol class="flow-steps">' + steps + "</ol></div>" +
       "</div>" +
@@ -415,17 +519,18 @@
 
       /* ---------- stack ---------- */
       '<section class="pd-section">' +
-      '<h2 class="pd-h2" data-reveal><span class="section-num">04</span>' + esc(t(UI.stack)) + "</h2>" +
-      '<ul class="chips pd-tech" data-reveal>' + tech + "</ul>" +
+      '<span class="section-ghost pd-ghost" data-parallax data-speed="0.07" aria-hidden="true">04</span>' +
+      '<h2 class="pd-h2" data-reveal="left"><span class="section-num">04</span>' + esc(t(UI.stack)) + "</h2>" +
+      '<ul class="chips pd-tech" data-reveal="scale">' + tech + "</ul>" +
       "</section>" +
 
       /* ---------- prev / next ---------- */
       '<nav class="pd-pager" aria-label="Project navigation">' +
-      '<a class="pd-pager-link is-prev" href="project.html?p=' + encodeURIComponent(prev.slug) +
+      '<a class="pd-pager-link is-prev" data-reveal="left" href="project.html?p=' + encodeURIComponent(prev.slug) +
       '" data-cursor-en="' + esc(t(UI.open)) + '" data-cursor-id="' + esc(t(UI.open)) + '">' +
       '<span class="pd-pager-label">' + ICONS.left + " " + esc(t(UI.previous)) + "</span>" +
       "<strong>" + esc(prev.name) + "</strong></a>" +
-      '<a class="pd-pager-link is-next" href="project.html?p=' + encodeURIComponent(next.slug) +
+      '<a class="pd-pager-link is-next" data-reveal="right" href="project.html?p=' + encodeURIComponent(next.slug) +
       '" data-cursor-en="' + esc(t(UI.open)) + '" data-cursor-id="' + esc(t(UI.open)) + '">' +
       '<span class="pd-pager-label">' + esc(t(UI.next)) + " " + ICONS.right + "</span>" +
       "<strong>" + esc(next.name) + "</strong></a>" +
@@ -494,6 +599,7 @@
     }
     activateReveal();
     if (window.PortfolioParallax) window.PortfolioParallax.refresh();
+    if (window.PortfolioScrollbar) window.PortfolioScrollbar.refresh();
   }
 
   render();

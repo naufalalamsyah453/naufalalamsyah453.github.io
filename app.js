@@ -45,15 +45,22 @@
     });
   }
 
-  /* ---------- parallax layers (scroll-linked, subtle) ---------- */
+  /* ---------- parallax layers + section progress (scroll-linked) ---------- */
   var parallaxEls = [];
+  var scrollTargets = [];
   function collectParallax() {
     parallaxEls = Array.prototype.slice.call(document.querySelectorAll("[data-parallax]"));
+  }
+  function collectScrollTargets() {
+    scrollTargets = Array.prototype.slice.call(
+      document.querySelectorAll(".section, .pd-section, .pd-hero")
+    );
   }
   function parallaxTick() {
     if (reduceMotion) return;
     var vh = window.innerHeight || 1;
-    for (var i = 0; i < parallaxEls.length; i++) {
+    var i;
+    for (i = 0; i < parallaxEls.length; i++) {
       var el = parallaxEls[i];
       var ref = el.parentElement || el;
       var rect = ref.getBoundingClientRect();
@@ -61,21 +68,40 @@
       var speed = parseFloat(el.getAttribute("data-speed") || "0");
       if (!speed) continue;
       var offset = rect.top + rect.height / 2 - vh / 2;
-      el.style.transform = "translate3d(0," + (-offset * speed).toFixed(2) + "px,0)";
+      var shift = -offset * speed;
+      /* background numerals stay inside their section's padding / margin zone */
+      if (el.classList.contains("section-ghost")) {
+        shift = Math.max(-30, Math.min(30, shift));
+      }
+      el.style.transform = "translate3d(0," + shift.toFixed(2) + "px,0)";
+    }
+    /* --sp runs 0 → 1 as a section crosses the viewport: it grows the
+       heading rules, drifts the ghost numerals and accents other details. */
+    for (i = 0; i < scrollTargets.length; i++) {
+      var sec = scrollTargets[i];
+      var r = sec.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) continue;
+      var span = r.height + vh;
+      var p = span > 0 ? (vh - r.top) / span : 1;
+      p = Math.max(0, Math.min(1, p));
+      sec.style.setProperty("--sp", p.toFixed(3));
     }
   }
   window.PortfolioParallax = {
     refresh: function () {
       collectParallax();
+      collectScrollTargets();
       parallaxTick();
     }
   };
   collectParallax();
+  collectScrollTargets();
 
   /* ---------- scroll progress / header / to-top ---------- */
   var progress = document.querySelector(".scroll-progress span");
   var header = document.querySelector(".site-header");
   var toTop = document.querySelector(".to-top");
+  var paintPageBar = function () {};
   function onScroll() {
     parallaxTick();
     var max = document.documentElement.scrollHeight - window.innerHeight;
@@ -83,6 +109,7 @@
     if (progress) progress.style.width = Math.min(100, Math.max(0, pct)) + "%";
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
     if (toTop) toTop.classList.toggle("is-visible", window.scrollY > 560);
+    paintPageBar(true);
   }
 
   /* ---------- language / i18n ---------- */
@@ -254,6 +281,13 @@
         if (e.ctrlKey || e.metaKey) return;
         var t = e.target;
         if (t && t.closest && t.closest("[data-native-scroll]")) return;
+        /* horizontal trackpad pan over a flowchart stays native */
+        if (
+          t && t.closest && t.closest(".flowchart-scroll") &&
+          Math.abs(e.deltaX) > Math.abs(e.deltaY)
+        ) {
+          return;
+        }
         e.preventDefault();
         var delta = e.deltaY;
         if (e.deltaMode === 1) delta *= 32;
@@ -285,6 +319,233 @@
     onScroll();
   });
   onScroll();
+
+  /* ---------- custom scrollbars (native ones are hidden in CSS) ---------- */
+  var pageBar = null;
+  var xBars = [];
+
+  function initPageScrollbar() {
+    if (!finePointer || pageBar) return;
+    pageBar = document.createElement("div");
+    pageBar.className = "cscroll cscroll-page";
+    pageBar.setAttribute("aria-hidden", "true");
+    var thumb = document.createElement("span");
+    thumb.className = "cscroll-thumb";
+    pageBar.appendChild(thumb);
+    body.appendChild(pageBar);
+
+    var drag = null;
+    var idleTimer = null;
+    var hot = false;
+
+    function metrics() {
+      var doc = document.documentElement;
+      var max = Math.max(0, doc.scrollHeight - window.innerHeight);
+      var track = pageBar.clientHeight || 1;
+      var thumbH =
+        max > 0
+          ? Math.max(34, Math.min(track, (window.innerHeight / doc.scrollHeight) * track))
+          : track;
+      return { max: max, track: track, thumb: thumbH };
+    }
+
+    paintPageBar = function (bump) {
+      if (!pageBar) return;
+      var m = metrics();
+      var y = Math.max(0, Math.min(m.max, window.scrollY || 0));
+      var pos = m.max > 0 ? (y / m.max) * (m.track - m.thumb) : 0;
+      thumb.style.height = m.thumb.toFixed(2) + "px";
+      thumb.style.transform = "translate3d(0," + pos.toFixed(2) + "px,0)";
+      if (bump) {
+        pageBar.classList.add("is-active");
+        hot = true;
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = window.setTimeout(function () {
+          hot = false;
+          if (!drag) pageBar.classList.remove("is-active");
+        }, 900);
+      }
+    };
+
+    pageBar.addEventListener("pointerdown", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      var m = metrics();
+      if (m.max <= 0) return;
+      var rect = pageBar.getBoundingClientRect();
+      var thumbTop = thumb.getBoundingClientRect().top - rect.top;
+      var onThumb = e.clientY >= thumbTop && e.clientY <= thumbTop + m.thumb;
+      if (onThumb) {
+        drag = {
+          startY: e.clientY,
+          startScroll: window.scrollY,
+          ratio: m.max / Math.max(1, m.track - m.thumb)
+        };
+        pageBar.classList.add("is-dragging", "is-active");
+        try {
+          pageBar.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      } else {
+        var frac = (e.clientY - rect.top - m.thumb / 2) / Math.max(1, m.track - m.thumb);
+        animateTo(Math.max(0, Math.min(1, frac)) * m.max);
+      }
+    });
+    pageBar.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      e.preventDefault();
+      var clamped = drag.startScroll + (e.clientY - drag.startY) * drag.ratio;
+      var top = Math.max(0, Math.min(metrics().max, clamped));
+      /* keep the lerped wheel scroller in sync while dragging */
+      scroller.current = top;
+      scroller.target = top;
+      scroller.running = false;
+      window.scrollTo(0, top);
+    });
+    function endDrag(e) {
+      if (!drag) return;
+      drag = null;
+      pageBar.classList.remove("is-dragging");
+      if (!hot) pageBar.classList.remove("is-active");
+      if (e && e.pointerId !== undefined) {
+        try {
+          pageBar.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+    }
+    pageBar.addEventListener("pointerup", endDrag);
+    pageBar.addEventListener("pointercancel", endDrag);
+
+    paintPageBar(false);
+  }
+
+  function initXBar(host) {
+    if (!host || host._cscroll || !host.parentNode) return;
+    var bar = document.createElement("div");
+    bar.className = "cscroll cscroll-x";
+    bar.setAttribute("aria-hidden", "true");
+    var thumb = document.createElement("span");
+    thumb.className = "cscroll-thumb";
+    bar.appendChild(thumb);
+    host.parentNode.insertBefore(bar, host.nextSibling);
+
+    var entry = { host: host, bar: bar, thumb: thumb, drag: null, timer: null };
+    host._cscroll = entry;
+    xBars.push(entry);
+
+    function metrics() {
+      var track = bar.clientWidth || 1;
+      var max = Math.max(0, host.scrollWidth - host.clientWidth);
+      var ratio = host.scrollWidth > 0 ? host.clientWidth / host.scrollWidth : 1;
+      var thumbW = max > 0 ? Math.max(30, Math.min(track, ratio * track)) : track;
+      return { max: max, track: track, thumbW: thumbW };
+    }
+
+    function paint(bump) {
+      var m = metrics();
+      bar.style.width = host.clientWidth + "px";
+      bar.classList.toggle("is-idle", m.max <= 1);
+      var left = m.max > 0 ? (host.scrollLeft / m.max) * (m.track - m.thumbW) : 0;
+      thumb.style.width = m.thumbW.toFixed(2) + "px";
+      thumb.style.transform = "translate3d(" + left.toFixed(2) + "px,0,0)";
+      if (bump) {
+        bar.classList.add("is-active");
+        if (entry.timer) clearTimeout(entry.timer);
+        entry.timer = window.setTimeout(function () {
+          if (!entry.drag) bar.classList.remove("is-active");
+        }, 900);
+      }
+    }
+    entry.paint = paint;
+
+    host.addEventListener(
+      "scroll",
+      function () {
+        paint(true);
+      },
+      { passive: true }
+    );
+    bar.addEventListener("pointerdown", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      var m = metrics();
+      if (m.max <= 1) return;
+      var rect = bar.getBoundingClientRect();
+      var left = thumb.getBoundingClientRect().left - rect.left;
+      var onThumb = e.clientX >= left && e.clientX <= left + m.thumbW;
+      if (onThumb) {
+        entry.drag = {
+          startX: e.clientX,
+          startLeft: host.scrollLeft,
+          ratio: m.max / Math.max(1, m.track - m.thumbW)
+        };
+        bar.classList.add("is-dragging", "is-active");
+        try {
+          bar.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      } else {
+        var frac = (e.clientX - rect.left - m.thumbW / 2) / Math.max(1, m.track - m.thumbW);
+        var target = Math.max(0, Math.min(1, frac)) * m.max;
+        try {
+          host.scrollTo({ left: target, behavior: reduceMotion ? "auto" : "smooth" });
+        } catch (err) {
+          host.scrollLeft = target;
+        }
+      }
+    });
+    bar.addEventListener("pointermove", function (e) {
+      if (!entry.drag) return;
+      e.preventDefault();
+      var max = metrics().max;
+      var target = entry.drag.startLeft + (e.clientX - entry.drag.startX) * entry.drag.ratio;
+      host.scrollLeft = Math.max(0, Math.min(max, target));
+    });
+    function endDrag(e) {
+      if (!entry.drag) return;
+      entry.drag = null;
+      bar.classList.remove("is-dragging");
+      if (e && e.pointerId !== undefined) {
+        try {
+          bar.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+      paint(false);
+      /* even a plain click on the thumb fades the active highlight back out */
+      if (entry.timer) clearTimeout(entry.timer);
+      entry.timer = window.setTimeout(function () {
+        if (!entry.drag) bar.classList.remove("is-active");
+      }, 900);
+    }
+    bar.addEventListener("pointerup", endDrag);
+    bar.addEventListener("pointercancel", endDrag);
+
+    paint(false);
+  }
+
+  function refreshScrollbars() {
+    if (!finePointer) return;
+    initPageScrollbar();
+    if (pageBar) paintPageBar(false);
+    var i;
+    for (i = xBars.length - 1; i >= 0; i--) {
+      if (!xBars[i].host.isConnected || !xBars[i].bar.isConnected) xBars.splice(i, 1);
+    }
+    var hosts = document.querySelectorAll(".flowchart-scroll");
+    for (i = 0; i < hosts.length; i++) initXBar(hosts[i]);
+    for (i = 0; i < xBars.length; i++) xBars[i].paint(false);
+  }
+  window.PortfolioScrollbar = { refresh: refreshScrollbars };
+
+  window.addEventListener("resize", function () {
+    if (!finePointer) return;
+    for (var i = 0; i < xBars.length; i++) xBars[i].paint(false);
+  });
+  window.addEventListener("load", refreshScrollbars);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(refreshScrollbars, function () {});
+  }
+  refreshScrollbars();
 
   /* ---------- page transitions (curtain) ---------- */
   var curtain = document.querySelector(".page-curtain");
