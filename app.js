@@ -106,6 +106,7 @@
       p = Math.max(0, Math.min(1, p));
       sec.style.setProperty("--sp", p.toFixed(3));
     }
+    updatePinnedProjects();
   }
   window.PortfolioParallax = {
     refresh: function () {
@@ -116,6 +117,98 @@
   };
   collectParallax();
   collectScrollTargets();
+
+  /* ---------- pinned projects showcase (vertical scroll drives horizontal cards) ---------- */
+  var pinSection = document.querySelector("[data-projects-pin]");
+  var pinStage = pinSection ? pinSection.querySelector(".projects-stage") : null;
+  var pinViewport = pinSection ? pinSection.querySelector(".projects-viewport") : null;
+  var pinTrack = pinSection ? pinSection.querySelector("[data-projects-grid]") : null;
+  var pinBar = pinSection ? pinSection.querySelector("[data-projects-pin-bar]") : null;
+  var pinIndex = pinSection ? pinSection.querySelector("[data-projects-pin-index]") : null;
+  var pinTotal = pinSection ? pinSection.querySelector("[data-projects-pin-total]") : null;
+  var pinTop = 68;
+  var pinTravel = 0;
+  var pinQuery = window.matchMedia
+    ? window.matchMedia(
+        "(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+      )
+    : null;
+
+  function pinEnabled() {
+    if (!pinSection || !pinStage || !pinViewport || !pinTrack || reduceMotion) return false;
+    if (!pinQuery || !pinQuery.matches) return false;
+    return pinTrack.querySelectorAll(".project").length > 1;
+  }
+
+  function updatePinnedProjects() {
+    if (!pinSection || !pinSection.classList.contains("is-pinned")) return;
+    var rect = pinSection.getBoundingClientRect();
+    var p = pinTravel > 0 ? (pinTop - rect.top) / pinTravel : 0;
+    p = Math.max(0, Math.min(1, p));
+    pinTrack.style.setProperty("--pin-x", (-p * pinTravel).toFixed(2) + "px");
+    pinSection.style.setProperty("--pin-progress", p.toFixed(4));
+    /* keep the growing heading rule tied to the pinned distance */
+    pinSection.style.setProperty("--sp", p.toFixed(3));
+    if (pinBar) pinBar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    if (pinIndex) {
+      var count = pinTrack.querySelectorAll(".project").length;
+      var current = count > 1 ? Math.round(p * (count - 1)) + 1 : 1;
+      var label = String(current).padStart(2, "0");
+      if (pinIndex.textContent !== label) pinIndex.textContent = label;
+    }
+  }
+
+  function refreshPinnedProjects() {
+    if (!pinSection) return;
+    var on = pinEnabled();
+    pinSection.classList.toggle("is-pinned", on);
+    if (!on) {
+      pinTravel = 0;
+      pinSection.style.removeProperty("height");
+      pinSection.style.removeProperty("--pin-top");
+      pinSection.style.removeProperty("--pin-progress");
+      if (pinTrack) pinTrack.style.removeProperty("--pin-x");
+      if (pinBar) pinBar.style.transform = "scaleX(0)";
+      if (pinIndex) pinIndex.textContent = "01";
+      return;
+    }
+    var siteHeader = document.querySelector(".site-header");
+    pinTop = siteHeader && siteHeader.offsetHeight ? siteHeader.offsetHeight : 68;
+    pinSection.style.setProperty("--pin-top", pinTop + "px");
+    pinTrack.style.setProperty("--pin-x", "0px");
+    pinTravel = Math.max(0, pinTrack.scrollWidth - pinViewport.clientWidth);
+    var count = pinTrack.querySelectorAll(".project").length;
+    if (pinTotal) pinTotal.textContent = String(count).padStart(2, "0");
+    var stageHeight = Math.max(0, window.innerHeight - pinTop);
+    pinSection.style.height = stageHeight + pinTravel + "px";
+    updatePinnedProjects();
+  }
+
+  if (pinTrack) {
+    pinTrack.addEventListener("focusin", function (e) {
+      if (!pinSection.classList.contains("is-pinned") || !pinTravel) return;
+      var target = e.target;
+      var card = target && target.closest ? target.closest(".project") : null;
+      if (!card) return;
+      var keyboard = false;
+      try {
+        keyboard = !!(target.matches && target.matches(":focus-visible"));
+      } catch (err) {}
+      if (!keyboard) return;
+      var first = pinTrack.querySelector(".project");
+      if (!first) return;
+      var p = Math.max(0, Math.min(1, (card.offsetLeft - first.offsetLeft) / pinTravel));
+      var targetY =
+        pinSection.getBoundingClientRect().top + window.scrollY - pinTop + p * pinTravel;
+      animateTo(targetY);
+    });
+  }
+  if (!pinSection) {
+    /* no pinned section on detail pages */
+  } else if (pinQuery && pinQuery.addEventListener) {
+    pinQuery.addEventListener("change", refreshPinnedProjects);
+  }
+  window.PortfolioProjectsPin = { refresh: refreshPinnedProjects };
 
   /* ---------- scroll progress / header / to-top ---------- */
   var progress = document.querySelector(".scroll-progress span");
@@ -335,6 +428,7 @@
     { passive: true }
   );
   window.addEventListener("resize", function () {
+    refreshPinnedProjects();
     if (!scroller.running) scroller.target = Math.min(scroller.target, maxScroll());
     onScroll();
   });
@@ -595,6 +689,16 @@
   }
 
   document.addEventListener("click", function (e) {
+    var offset = 84;
+    function anchorScrollY(el) {
+      if (!el || !el.hasAttribute) return offset;
+      /* the pinned projects stage sits directly under the sticky header */
+      if (el.hasAttribute("data-projects-pin")) {
+        return el.getBoundingClientRect().top + window.scrollY -
+          (header && header.offsetHeight ? header.offsetHeight : pinTop);
+      }
+      return el.getBoundingClientRect().top + window.scrollY - offset;
+    }
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!link) return;
@@ -612,7 +716,7 @@
         try {
           anchor = document.querySelector(href);
         } catch (err) {}
-        if (anchor) animateTo(anchor.getBoundingClientRect().top + window.scrollY - 84);
+        if (anchor) animateTo(anchorScrollY(anchor));
       }
       if (history.replaceState) history.replaceState(null, "", href);
       return;
@@ -630,7 +734,7 @@
       if (url.hash) {
         e.preventDefault();
         var selfAnchor = document.querySelector(url.hash);
-        if (selfAnchor) animateTo(selfAnchor.getBoundingClientRect().top + window.scrollY - 84);
+        if (selfAnchor) animateTo(anchorScrollY(selfAnchor));
         if (history.replaceState) history.replaceState(null, "", url.hash);
       }
       return;
@@ -656,7 +760,11 @@
           el = document.querySelector(pendingHash);
         } catch (err) {}
         if (el) {
-          animateTo(el.getBoundingClientRect().top + window.scrollY - 84);
+          var head = document.querySelector(".site-header");
+          var offset = el.hasAttribute("data-projects-pin")
+            ? (head && head.offsetHeight ? head.offsetHeight : pinTop)
+            : 84;
+          animateTo(el.getBoundingClientRect().top + window.scrollY - offset);
           if (history.replaceState) history.replaceState(null, "", pendingHash);
         }
       },
@@ -716,6 +824,7 @@
   function mountScope(scope) {
     if (!scope) return;
     applyStagger(staggerGroups(scope));
+    refreshPinnedProjects();
     observeReveal(scope.querySelectorAll ? scope.querySelectorAll("[data-reveal]") : []);
     bindProjectTilt(scope);
     if (window.PortfolioParallax) window.PortfolioParallax.refresh();

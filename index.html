@@ -382,37 +382,47 @@
       </section>
 
       <!-- ============================== PROJECTS ============================== -->
-      <section class="section projects-band" id="projects">
-        <span class="section-ghost" data-parallax data-speed="0.055" aria-hidden="true">04</span>
-        <div class="container">
-        <div class="section-head">
-          <h2 class="section-title" data-reveal="left">
-            <span class="section-num">04</span>
-            <span data-id="Proyek">Projects</span>
-          </h2>
-          <p class="section-sub" data-reveal="right" data-id="Lima proyek unggulan — klik kartu untuk melihat deskripsi, analisis source code, flowchart alur kerja, dan contoh penggunaannya.">
-            Five featured projects — click a card for the description, source-code analysis,
-            workflow flowchart and use cases.
-          </p>
-        </div>
+      <section class="section projects-band" id="projects" data-projects-pin>
+        <div class="projects-stage">
+          <span class="section-ghost" data-parallax data-speed="0.055" aria-hidden="true">04</span>
+          <div class="container">
+            <div class="section-head">
+              <h2 class="section-title" data-reveal="left">
+                <span class="section-num">04</span>
+                <span data-id="Proyek">Projects</span>
+              </h2>
+              <p class="section-sub" data-reveal="right" data-id="Lima proyek unggulan - gulir untuk menjelajah kartunya, lalu klik kartu untuk melihat deskripsi, analisis source code, flowchart alur kerja, dan contoh penggunaannya.">
+                Five featured projects - scroll to travel through the cards, then click one for the
+                description, source-code analysis, workflow flowchart and use cases.
+              </p>
+            </div>
 
-        <div class="grid grid-2 projects-grid" data-stagger data-projects-grid aria-busy="true">
-          <noscript>
-            <p class="projects-empty">Enable JavaScript to load the project cards, or view the repositories on GitHub.</p>
-          </noscript>
-        </div>
+            <div class="projects-viewport">
+              <div class="grid grid-2 projects-grid" data-stagger data-projects-grid aria-busy="true">
+                <noscript>
+                  <p class="projects-empty">Enable JavaScript to load the project cards, or view the repositories on GitHub.</p>
+                </noscript>
+              </div>
+            </div>
 
-        <div class="projects-more" data-reveal="scale">
-          <a
-            class="btn btn-ghost"
-            href="https://github.com/naufalalamsyah453?tab=repositories"
-            target="_blank"
-            rel="noopener"
-          >
-            <span data-id="Lihat semua repositori di GitHub">View all repositories on GitHub</span>
-            <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-          </a>
-        </div>
+            <div class="projects-pin-status" aria-hidden="true">
+              <span class="projects-pin-label" data-id="Gulir untuk menjelajah">Scroll to explore</span>
+              <span class="projects-pin-rail"><span class="projects-pin-bar" data-projects-pin-bar></span></span>
+              <span class="projects-pin-count"><span data-projects-pin-index>01</span> / <span data-projects-pin-total>05</span></span>
+            </div>
+
+            <div class="projects-more" data-reveal="scale">
+              <a
+                class="btn btn-ghost"
+                href="https://github.com/naufalalamsyah453?tab=repositories"
+                target="_blank"
+                rel="noopener"
+              >
+                <span data-id="Lihat semua repositori di GitHub">View all repositories on GitHub</span>
+                <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

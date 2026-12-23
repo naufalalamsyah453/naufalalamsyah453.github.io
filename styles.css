@@ -181,6 +181,14 @@ body {
   overflow-x: hidden;
 }
 
+/* `clip` prevents sideways overflow without creating a scroll container, so
+   the sticky pinned stage (and sticky header) keep working in modern engines. */
+@supports (overflow: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
+
 ::selection {
   background: var(--lime);
   color: #11130f;
@@ -1724,6 +1732,128 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   box-shadow: 4px 4px 0 rgba(200, 242, 90, 0.24);
 }
 
+/* Pinned projects: the stage sticks while vertical scroll slides the cards. */
+.projects-pin-status {
+  display: none;
+}
+
+.projects-band.is-pinned {
+  padding-block: 0;
+}
+
+.projects-band.is-pinned .projects-stage {
+  position: sticky;
+  top: var(--pin-top, 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(100vh - var(--pin-top, 68px));
+  padding-block: clamp(1rem, 2.4vh, 1.9rem);
+  overflow: hidden;
+}
+
+.projects-band.is-pinned .projects-stage > .container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: none;
+  padding-inline: 0;
+}
+
+.projects-band.is-pinned .projects-stage .section-head,
+.projects-band.is-pinned .projects-pin-status,
+.projects-band.is-pinned .projects-more {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.projects-band.is-pinned .section-ghost {
+  z-index: 0;
+}
+
+.projects-band.is-pinned .section-head {
+  margin-bottom: clamp(0.75rem, 1.8vh, 1.35rem);
+}
+
+.projects-band.is-pinned .section-head .section-title {
+  margin-bottom: 0.55rem;
+}
+
+.projects-band.is-pinned .projects-viewport {
+  width: 100%;
+  margin-block: -22px;
+  padding-block: 22px;
+  overflow: hidden;
+}
+
+.projects-band.is-pinned .projects-grid {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  gap: clamp(0.9rem, 1.5vw, 1.2rem);
+  padding: 0 max(var(--gutter), calc((100vw - var(--max)) / 2));
+  transform: translate3d(var(--pin-x, 0px), 0, 0);
+  will-change: transform;
+}
+
+.projects-band.is-pinned .project {
+  flex: 0 0 clamp(300px, 27vw, 440px);
+  height: auto;
+}
+
+.projects-band.is-pinned .projects-pin-status {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: clamp(0.85rem, 1.8vh, 1.3rem);
+  color: var(--band-muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.projects-pin-label {
+  flex: none;
+}
+
+.projects-pin-rail {
+  position: relative;
+  flex: 1 1 auto;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--band-line);
+}
+
+.projects-pin-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.projects-pin-count {
+  flex: none;
+  color: var(--band-muted);
+}
+
+.projects-pin-count [data-projects-pin-index] {
+  color: var(--lime);
+}
+
+.projects-band.is-pinned .projects-more {
+  margin-top: clamp(0.65rem, 1.5vh, 1.1rem);
+}
+
 /* --------------------------------------------------------------------------
    Contact — lime editorial panel + tiles
    -------------------------------------------------------------------------- */
@@ -3040,6 +3170,53 @@ body.konami {
   .hero {
     padding-top: clamp(2.3rem, 6vw, 3.8rem);
     padding-bottom: clamp(2.2rem, 6vw, 3.4rem);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 780px) {
+  .projects-band.is-pinned .project {
+    padding: 1.15rem 1.2rem 1rem;
+  }
+
+  .projects-band.is-pinned .project-title {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.2rem, 1.7vw, 1.38rem);
+  }
+
+  .projects-band.is-pinned .project-blurb {
+    margin-bottom: 0.8rem;
+    font-size: 0.84rem;
+    line-height: 1.58;
+  }
+
+  .projects-band.is-pinned .chips-sm {
+    margin-bottom: 0.85rem;
+  }
+
+  .projects-band.is-pinned .project-foot {
+    padding-top: 0.75rem;
+  }
+
+  .projects-band.is-pinned .section-head {
+    margin-bottom: 0.8rem;
+  }
+
+  .projects-band.is-pinned .projects-more {
+    margin-top: 0.55rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 680px) {
+  .projects-band.is-pinned .section-sub {
+    display: none;
+  }
+
+  .projects-band.is-pinned .projects-stage {
+    padding-block: 0.7rem;
+  }
+
+  .projects-band.is-pinned .projects-pin-status {
+    margin-top: 0.65rem;
   }
 }
 

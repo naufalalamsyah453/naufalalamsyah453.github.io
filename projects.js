@@ -109,6 +109,9 @@
       if (meta) meta.textContent = metaText(project);
       if (cta) cta.textContent = ctaText();
     });
+    if (window.PortfolioProjectsPin && window.PortfolioProjectsPin.refresh) {
+      window.PortfolioProjectsPin.refresh();
+    }
   }
 
   function renderError() {
@@ -118,6 +121,9 @@
     errorEl = grid.querySelector('[data-card="error"]');
     if (errorEl) errorEl.textContent = errorMessage();
     grid.removeAttribute("aria-busy");
+    if (window.PortfolioProjectsPin && window.PortfolioProjectsPin.refresh) {
+      window.PortfolioProjectsPin.refresh();
+    }
   }
 
   function render(projects) {
