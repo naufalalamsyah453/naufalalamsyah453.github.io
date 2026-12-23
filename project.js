@@ -16,7 +16,9 @@
     },
     on: function () {}
   };
-  var projects = window.PORTFOLIO_PROJECTS || [];
+  var projects = [];
+  var loaded = false;
+  var loadFailed = false;
   var FONT =
     '600 12.5px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
@@ -42,6 +44,11 @@
     notFoundBody: {
       en: "This project link doesn't match any of the five featured projects. Head back to the project list to pick one.",
       id: "Tautan proyek ini tidak cocok dengan lima proyek unggulan. Kembali ke daftar proyek untuk memilih salah satunya."
+    },
+    loadErrorTitle: { en: "Projects unavailable", id: "Proyek tidak tersedia" },
+    loadErrorBody: {
+      en: "The project data could not be loaded. Check your connection and refresh the page to try again.",
+      id: "Data proyek tidak dapat dimuat. Periksa koneksi lalu muat ulang halaman untuk mencoba lagi."
     },
     backProjects: { en: "Back to projects", id: "Kembali ke proyek" },
     viewRepo: { en: "Open repository", id: "Buka repositori" }
@@ -579,29 +586,64 @@
     }
   }
 
+  function renderLoadError() {
+    document.title = t(UI.loadErrorTitle) + " — Naufal Alamsyah";
+    root.innerHTML =
+      '<div class="pd">' +
+      '<div class="pd-notfound panel" data-reveal>' +
+      '<span class="badge">!</span>' +
+      "<h1>" + esc(t(UI.loadErrorTitle)) + "</h1>" +
+      "<p>" + esc(t(UI.loadErrorBody)) + "</p>" +
+      '<div class="pd-actions"><a class="btn btn-primary" href="index.html#projects">' + ICONS.left + " " +
+      esc(t(UI.backProjects)) + "</a></div>" +
+      "</div></div>";
+  }
+
   function render() {
-    var params = new URLSearchParams(window.location.search);
-    var slug = params.get("p") || "";
-    var index = -1;
-    for (var i = 0; i < projects.length; i++) {
-      if (projects[i].slug === slug) {
-        index = i;
-        break;
-      }
-    }
-    if (index === -1 && projects.length) {
-      /* No / unknown ?p= → show project 1 rather than a dead end? Keep an explicit 404 for bad slugs. */
-      renderNotFound();
-    } else if (index !== -1) {
-      renderProject(projects[index], index);
+    if (!loaded) return;
+    if (loadFailed) {
+      renderLoadError();
     } else {
-      renderNotFound();
+      var params = new URLSearchParams(window.location.search);
+      var slug = params.get("p") || "";
+      var index = -1;
+      for (var i = 0; i < projects.length; i++) {
+        if (projects[i].slug === slug) {
+          index = i;
+          break;
+        }
+      }
+      if (index !== -1) {
+        renderProject(projects[index], index);
+      } else {
+        /* Unknown or missing ?p= shows an explicit 404 for bad slugs. */
+        renderNotFound();
+      }
     }
     activateReveal();
     if (window.PortfolioParallax) window.PortfolioParallax.refresh();
     if (window.PortfolioScrollbar) window.PortfolioScrollbar.refresh();
   }
 
-  render();
   I18N.on(render);
+
+  var projectData = window.PortfolioData;
+  if (projectData && projectData.load) {
+    projectData
+      .load()
+      .then(function (list) {
+        projects = Array.isArray(list) ? list : [];
+        loaded = true;
+        render();
+      })
+      .catch(function () {
+        loadFailed = true;
+        loaded = true;
+        render();
+      });
+  } else {
+    loadFailed = true;
+    loaded = true;
+    render();
+  }
 })();

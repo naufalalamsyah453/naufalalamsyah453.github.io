@@ -1499,6 +1499,18 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   gap: clamp(0.9rem, 1.5vw, 1.2rem);
 }
 
+/* Shown if projects.json cannot be fetched (or when JS is disabled). */
+.projects-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1.05rem 1.2rem;
+  border: 1.5px dashed var(--band-line);
+  border-radius: 16px;
+  color: var(--band-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
 .project {
   position: relative;
   display: flex;

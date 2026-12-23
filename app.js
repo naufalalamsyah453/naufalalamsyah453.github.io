@@ -17,6 +17,26 @@
   var finePointer = mq("(pointer: fine)");
   var hasHover = mq("(hover: hover)");
 
+  /* ---------- shared project data (projects.json) ---------- */
+  var projectsPromise = null;
+  window.PortfolioData = {
+    projects: [],
+    load: function () {
+      if (projectsPromise) return projectsPromise;
+      projectsPromise = fetch("projects.json")
+        .then(function (response) {
+          if (!response.ok) throw new Error("projects.json: HTTP " + response.status);
+          return response.json();
+        })
+        .then(function (json) {
+          var list = Array.isArray(json) ? json : json && Array.isArray(json.projects) ? json.projects : [];
+          window.PortfolioData.projects = list;
+          return list;
+        });
+      return projectsPromise;
+    }
+  };
+
   /* ---------- year ---------- */
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -644,34 +664,66 @@
     );
   }
 
-  /* ---------- reveal on scroll ---------- */
-  var revealables = document.querySelectorAll("[data-reveal]");
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    revealables.forEach(function (el) {
-      el.classList.add("is-visible");
+  /* ---------- reveal on scroll (static + dynamically mounted cards) ---------- */
+  var revealObserver = null;
+  function observeReveal(nodes) {
+    var list = Array.prototype.slice.call(nodes || []).filter(function (el) {
+      return !el.classList.contains("will-reveal") && !el.classList.contains("is-visible");
     });
-  } else {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          io.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
-    );
-    revealables.forEach(function (el) {
+    if (!list.length) return;
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      list.forEach(function (el) {
+        el.classList.add("is-visible");
+      });
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+      );
+    }
+    list.forEach(function (el) {
       el.classList.add("will-reveal");
-      io.observe(el);
+      revealObserver.observe(el);
     });
   }
 
-  document.querySelectorAll("[data-stagger]").forEach(function (group) {
-    Array.prototype.forEach.call(group.children, function (child, i) {
-      child.style.setProperty("--reveal-delay", Math.min(i * 70, 360) + "ms");
+  function applyStagger(groups) {
+    Array.prototype.forEach.call(groups || [], function (group) {
+      Array.prototype.forEach.call(group.children, function (child, i) {
+        child.style.setProperty("--reveal-delay", Math.min(i * 70, 360) + "ms");
+      });
     });
-  });
+  }
+
+  function staggerGroups(scope) {
+    if (!scope) return [];
+    var groups = [];
+    if (scope.matches && scope.matches("[data-stagger]")) groups.push(scope);
+    if (scope.querySelectorAll) {
+      Array.prototype.push.apply(groups, scope.querySelectorAll("[data-stagger]"));
+    }
+    return groups;
+  }
+
+  function mountScope(scope) {
+    if (!scope) return;
+    applyStagger(staggerGroups(scope));
+    observeReveal(scope.querySelectorAll ? scope.querySelectorAll("[data-reveal]") : []);
+    bindProjectTilt(scope);
+    if (window.PortfolioParallax) window.PortfolioParallax.refresh();
+    refreshScrollbars();
+    refreshCursorLabel();
+  }
+  applyStagger(document.querySelectorAll("[data-stagger]"));
+  observeReveal(document.querySelectorAll("[data-reveal]"));
 
   /* ---------- active nav ---------- */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-links a[href^='#']"));
@@ -845,8 +897,13 @@
   initCursor();
 
   /* ---------- project card tilt (subtle) ---------- */
-  if (finePointer && !reduceMotion) {
-    document.querySelectorAll(".project").forEach(function (card) {
+  function bindProjectTilt(scope) {
+    if (!finePointer || reduceMotion) return;
+    var rootScope = scope || document;
+    if (!rootScope.querySelectorAll) return;
+    Array.prototype.forEach.call(rootScope.querySelectorAll(".project"), function (card) {
+      if (card._tiltBound) return;
+      card._tiltBound = true;
       card.addEventListener("pointermove", function (e) {
         if (e.pointerType && e.pointerType !== "mouse") return;
         var rect = card.getBoundingClientRect();
@@ -861,6 +918,10 @@
       });
     });
   }
+  bindProjectTilt();
+
+  /* Cards injected from projects.json call this once they are in the DOM. */
+  window.PortfolioApp = { mount: mountScope };
 
   /* ---------- konami easter egg ---------- */
   var konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
