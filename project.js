@@ -1,0 +1,477 @@
+/* Renders the per-project detail page (project.html?p=<slug>):
+   description, source-code analysis, an SVG software-workflow flowchart,
+   tech stack and prev/next navigation. Bilingual (EN / ID). */
+(function () {
+  "use strict";
+
+  var root = document.getElementById("project-root");
+  if (!root) return;
+
+  var I18N = window.PortfolioI18n || {
+    lang: "en",
+    t: function (obj) {
+      if (obj == null) return "";
+      if (typeof obj === "string") return obj;
+      return obj.en;
+    },
+    on: function () {}
+  };
+  var projects = window.PORTFOLIO_PROJECTS || [];
+  var FONT =
+    '600 12.5px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+  var UI = {
+    all: { en: "All projects", id: "Semua proyek" },
+    about: { en: "About this project", id: "Tentang proyek ini" },
+    analysis: { en: "Source-code analysis", id: "Analisis source code" },
+    workflow: { en: "Software workflow", id: "Alur kerja software" },
+    stack: { en: "Tech stack", id: "Tech stack" },
+    steps: { en: "How it flows, step by step", id: "Alurnya, langkah demi langkah" },
+    updated: { en: "Updated", id: "Diperbarui" },
+    previous: { en: "Previous project", id: "Proyek sebelumnya" },
+    next: { en: "Next project", id: "Proyek berikutnya" },
+    open: { en: "Open project", id: "Buka proyek" },
+    start: { en: "Start", id: "Mulai" },
+    process: { en: "Process", id: "Proses" },
+    decision: { en: "Decision", id: "Keputusan" },
+    end: { en: "End", id: "Selesai" },
+    notFoundTitle: { en: "Project not found", id: "Proyek tidak ditemukan" },
+    notFoundBody: {
+      en: "This project link doesn't match any of the six featured repositories. Head back to the project list to pick one.",
+      id: "Tautan proyek ini tidak cocok dengan enam repositori unggulan. Kembali ke daftar proyek untuk memilih salah satunya."
+    },
+    backProjects: { en: "Back to projects", id: "Kembali ke proyek" },
+    viewRepo: { en: "Open repository", id: "Buka repositori" }
+  };
+
+  function t(obj) {
+    return I18N.t(obj);
+  }
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function formatDate(iso) {
+    try {
+      var d = new Date(iso + "T00:00:00");
+      if (isNaN(d.getTime())) return iso;
+      return new Intl.DateTimeFormat(I18N.lang === "id" ? "id-ID" : "en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(d);
+    } catch (e) {
+      return iso;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Flowchart → SVG                                                     */
+  /* ------------------------------------------------------------------ */
+  var measure = null;
+  function measureText(text) {
+    if (!measure) {
+      var canvas = document.createElement("canvas");
+      measure = canvas.getContext && canvas.getContext("2d");
+      if (measure) measure.font = FONT;
+    }
+    if (!measure) return String(text).length * 6.9;
+    measure.font = FONT;
+    return measure.measureText(String(text)).width;
+  }
+
+  function wrapLabel(text, maxWidth) {
+    var words = String(text).split(/\s+/).filter(Boolean);
+    var lines = [];
+    var line = "";
+    words.forEach(function (word) {
+      var candidate = line ? line + " " + word : word;
+      if (line && measureText(candidate) > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [""];
+  }
+
+  function buildFlowchart(project) {
+    var wf = project.workflow;
+    var nodes = wf.nodes || [];
+    var edges = wf.edges || [];
+    if (!nodes.length) return "";
+
+    var cols = 1;
+    var rows = 1;
+    nodes.forEach(function (n) {
+      cols = Math.max(cols, (n.col || 0) + 1);
+      rows = Math.max(rows, (n.row || 0) + 1);
+    });
+
+    var colW = cols >= 3 ? 250 : cols === 2 ? 300 : 320;
+    var boxW = colW - 46;
+    var rowH = 92;
+    var lineH = 16.5;
+    var padTop = 18;
+    var padBottom = 18;
+    var padLeft = 20;
+    var padRight = 20;
+    var hasOuter = edges.some(function (e) {
+      return e.via === "outerRight";
+    });
+    var outerPad = hasOuter ? 34 : 0;
+    var width = padLeft + (cols - 1) * colW + boxW + padRight + outerPad;
+    var height = padTop + (rows - 1) * rowH + rowH + padTop;
+    var xoutMax = padLeft + (cols - 1) * colW + boxW + 28;
+    var innerW = boxW - 24;
+
+    var map = {};
+    nodes.forEach(function (n) {
+      var lines = wrapLabel(t(n.label), innerW);
+      var h = Math.max(50, lines.length * lineH + 23);
+      var left = padLeft + (n.col || 0) * colW;
+      var top = padTop + (n.row || 0) * rowH + (rowH - h) / 2;
+      map[n.id] = {
+        id: n.id,
+        type: n.type || "process",
+        lines: lines,
+        h: h,
+        cx: left + boxW / 2,
+        cy: top + h / 2,
+        left: left,
+        right: left + boxW,
+        top: top,
+        bottom: top + h
+      };
+    });
+
+    function port(node, name) {
+      if (name === "top") return { x: node.cx, y: node.top };
+      if (name === "bottom") return { x: node.cx, y: node.bottom };
+      if (name === "left") return { x: node.left, y: node.cy };
+      return { x: node.right, y: node.cy };
+    }
+
+    function pathFor(a, b, edge) {
+      var sameCol = a.cx === b.cx;
+      var fromPort = edge.fromPort || (sameCol ? "bottom" : "right");
+      var toPort = edge.toPort || (sameCol ? "top" : "left");
+      var p1 = port(a, fromPort);
+      var p2 = port(b, toPort);
+      var d;
+      var label = null;
+
+      if (edge.via === "outerRight") {
+        var xout = xoutMax;
+        var r = 12;
+        var down = p2.y >= p1.y;
+        d =
+          "M " + p1.x + " " + p1.y +
+          " H " + (xout - r) +
+          " Q " + xout + " " + p1.y + " " + xout + " " + (p1.y + (down ? r : -r)) +
+          " V " + (p2.y + (down ? -r : r)) +
+          " Q " + xout + " " + p2.y + " " + (xout - r) + " " + p2.y +
+          " H " + (p2.x + 3);
+        label = { x: xout, y: (p1.y + p2.y) / 2 + 3.5, anchor: "middle" };
+        return { d: d, label: label };
+      }
+
+      var horizontal = fromPort === "left" || fromPort === "right";
+      if (horizontal) {
+        var dx = Math.max(28, Math.abs(p2.x - p1.x) * 0.5);
+        d =
+          "M " + p1.x + " " + p1.y +
+          " C " + (p1.x + dx * (p2.x >= p1.x ? 1 : -1)) + " " + p1.y +
+          " " + (p2.x - dx * (p2.x >= p1.x ? 1 : -1)) + " " + p2.y +
+          " " + (p2.x - (p2.x >= p1.x ? 3 : -3)) + " " + p2.y;
+        label = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 - 7, anchor: "middle" };
+      } else if (Math.abs(p2.x - p1.x) < 1) {
+        d = "M " + p1.x + " " + p1.y + " L " + p2.x + " " + (p2.y - (p2.y > p1.y ? 3 : -3));
+        label = { x: p1.x + 9, y: (p1.y + p2.y) / 2 + 3.5, anchor: "start" };
+      } else {
+        var dy = (p2.y - p1.y) * 0.5;
+        d =
+          "M " + p1.x + " " + p1.y +
+          " C " + p1.x + " " + (p1.y + dy) +
+          " " + p2.x + " " + (p2.y - dy) +
+          " " + p2.x + " " + (p2.y - (p2.y > p1.y ? 3 : -3));
+        label = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 + 4, anchor: "middle" };
+      }
+      return { d: d, label: label };
+    }
+
+    var parts = [];
+    parts.push(
+      '<svg class="fc-svg" viewBox="0 0 ' + width + " " + height + '" width="' + width +
+        '" height="' + height + '" role="img" aria-label="' + esc(t(wf.title)) + '">'
+    );
+    parts.push(
+      '<defs><marker id="fc-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">' +
+        '<path d="M0 0 L10 5 L0 10 Z" fill="var(--flow-accent)"/></marker></defs>'
+    );
+
+    /* edges first so nodes sit on top */
+    edges.forEach(function (edge, i) {
+      var a = map[edge.from];
+      var b = map[edge.to];
+      if (!a || !b) return;
+      var res = pathFor(a, b, edge);
+      parts.push(
+        '<path class="fc-edge" style="--i:' + i + '" d="' + res.d + '" pathLength="1" marker-end="url(#fc-arrow)"/>'
+      );
+      if (edge.label) {
+        parts.push(
+          '<text class="fc-label" x="' + res.label.x + '" y="' + res.label.y +
+            '" text-anchor="' + res.label.anchor + '">' + esc(t(edge.label)) + "</text>"
+        );
+      }
+    });
+
+    /* nodes */
+    nodes.forEach(function (n, i) {
+      var node = map[n.id];
+      if (!node) return;
+      var rx = node.type === "start" || node.type === "end" ? node.h / 2 : 13;
+      var text =
+        '<text class="fc-text" x="' + node.cx + '" text-anchor="middle">' +
+        node.lines
+          .map(function (line, li) {
+            var y = node.cy - ((node.lines.length - 1) * lineH) / 2 + 4.4 + li * lineH;
+            return '<tspan x="' + node.cx + '" y="' + y.toFixed(2) + '">' + esc(line) + "</tspan>";
+          })
+          .join("") +
+        "</text>";
+      parts.push(
+        '<g class="fc-node is-' + node.type + '" style="--i:' + i + '">' +
+          '<rect x="' + node.left + '" y="' + node.top.toFixed(2) + '" width="' + boxW +
+            '" height="' + node.h.toFixed(2) + '" rx="' + rx + '"/>' +
+          text +
+        "</g>"
+      );
+    });
+
+    parts.push("</svg>");
+    return (
+      '<div class="flowchart-scroll" tabindex="0"><div class="flowchart" style="width:' + width + 'px">' +
+      parts.join("") +
+      "</div></div>"
+    );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Page views                                                          */
+  /* ------------------------------------------------------------------ */
+  function renderNotFound() {
+    document.title = t(UI.notFoundTitle) + " — Naufal Alamsyah";
+    root.innerHTML =
+      '<div class="pd" style="--card-accent:#60a5fa">' +
+      '<div class="pd-notfound panel" data-reveal>' +
+      '<span class="badge">404</span>' +
+      "<h1>" + esc(t(UI.notFoundTitle)) + "</h1>" +
+      "<p>" + esc(t(UI.notFoundBody)) + "</p>" +
+      '<div class="pd-actions"><a class="btn btn-primary" href="index.html#projects"><span aria-hidden="true">←</span> ' +
+      esc(t(UI.backProjects)) + "</a></div>" +
+      "</div></div>";
+  }
+
+  function renderProject(project, index) {
+    var accent = project.accent || "#60a5fa";
+    var n = projects.length;
+    var prev = projects[(index - 1 + n) % n];
+    var next = projects[(index + 1) % n];
+    var wf = project.workflow || { nodes: [], edges: [], steps: {} };
+
+    document.title = project.name + " — Naufal Alamsyah";
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", t(project.blurb));
+
+    var facts = (project.facts || [])
+      .map(function (f) {
+        return '<li><strong>' + esc(f.value) + "</strong><span>" + esc(t(f.label)) + "</span></li>";
+      })
+      .join("");
+
+    var metaBits = [project.language, project.license, t(UI.updated) + " " + formatDate(project.pushed)]
+      .filter(Boolean)
+      .map(function (bit, i) {
+        return (i ? '<span class="pd-dot" aria-hidden="true">·</span>' : "") + "<span>" + esc(bit) + "</span>";
+      })
+      .join("");
+
+    var actions = (project.links || [])
+      .map(function (link) {
+        return (
+          '<a class="btn ' + (link.primary ? "btn-primary" : "btn-ghost") + '" href="' + esc(link.url) +
+          '" target="_blank" rel="noopener">' + esc(t(link.label)) +
+          ' <span aria-hidden="true">↗</span></a>'
+        );
+      })
+      .join("");
+
+    var about = (project.about[I18N.lang] || project.about.en || [])
+      .map(function (p) {
+        return "<p>" + esc(p) + "</p>";
+      })
+      .join("");
+
+    var analysis = (project.analysis[I18N.lang] || project.analysis.en || [])
+      .map(function (point, i) {
+        return (
+          '<article class="panel pd-point" data-reveal style="--reveal-delay:' + (i * 55) + 'ms">' +
+          '<span class="pd-point-num" aria-hidden="true">' + String(i + 1).padStart(2, "0") + "</span>" +
+          "<h3>" + esc(point.title) + "</h3>" +
+          "<p>" + esc(point.text) + "</p></article>"
+        );
+      })
+      .join("");
+
+    var steps = (wf.steps[I18N.lang] || wf.steps.en || [])
+      .map(function (step) {
+        return "<li>" + esc(step) + "</li>";
+      })
+      .join("");
+
+    var tech = (project.tech || [])
+      .map(function (item) {
+        return '<li class="chip">' + esc(item) + "</li>";
+      })
+      .join("");
+
+    var legend = ["start", "process", "decision", "end"]
+      .map(function (type) {
+        return '<li><span class="fc-swatch is-' + type + '" aria-hidden="true"></span>' + esc(t(UI[type])) + "</li>";
+      })
+      .join("");
+
+    root.innerHTML =
+      '<div class="pd" style="--card-accent:' + esc(accent) + ';--flow-accent:' + esc(accent) + '">' +
+      /* ---------- hero ---------- */
+      '<header class="pd-hero">' +
+      '<nav class="pd-crumbs" aria-label="Breadcrumb"><a href="index.html#projects"><span aria-hidden="true">←</span> ' +
+      esc(t(UI.all)) + "</a></nav>" +
+      '<span class="badge" data-reveal>' + esc(t(project.badge)) + "</span>" +
+      '<h1 data-reveal style="--reveal-delay:60ms">' + esc(project.name) + "</h1>" +
+      '<p class="pd-tagline" data-reveal style="--reveal-delay:120ms">' + esc(t(project.tagline)) + "</p>" +
+      '<div class="pd-meta" data-reveal style="--reveal-delay:160ms">' + metaBits + "</div>" +
+      '<ul class="pd-facts" data-reveal style="--reveal-delay:200ms">' + facts + "</ul>" +
+      '<div class="pd-actions" data-reveal style="--reveal-delay:240ms">' + actions + "</div>" +
+      "</header>" +
+
+      /* ---------- about ---------- */
+      '<section class="pd-section" data-reveal>' +
+      '<h2 class="pd-h2"><span class="section-num">01</span>' + esc(t(UI.about)) + "</h2>" +
+      '<div class="pd-about">' + about + "</div>" +
+      "</section>" +
+
+      /* ---------- analysis ---------- */
+      '<section class="pd-section">' +
+      '<h2 class="pd-h2" data-reveal><span class="section-num">02</span>' + esc(t(UI.analysis)) + "</h2>" +
+      '<div class="grid grid-2 pd-analysis">' + analysis + "</div>" +
+      "</section>" +
+
+      /* ---------- workflow flowchart ---------- */
+      '<section class="pd-section" id="workflow">' +
+      '<h2 class="pd-h2" data-reveal><span class="section-num">03</span>' + esc(t(UI.workflow)) + "</h2>" +
+      '<p class="pd-sub" data-reveal>' + esc(t(wf.intro)) + "</p>" +
+      '<div class="panel flow-panel" data-reveal>' +
+      '<div class="flow-head">' +
+      "<h3>" + esc(t(wf.title)) + "</h3>" +
+      '<ul class="flow-legend" aria-label="Legend">' + legend + "</ul>" +
+      "</div>" +
+      buildFlowchart(project) +
+      '<div class="flow-steps-wrap"><h4>' + esc(t(UI.steps)) + "</h4>" +
+      '<ol class="flow-steps">' + steps + "</ol></div>" +
+      "</div>" +
+      "</section>" +
+
+      /* ---------- stack ---------- */
+      '<section class="pd-section">' +
+      '<h2 class="pd-h2" data-reveal><span class="section-num">04</span>' + esc(t(UI.stack)) + "</h2>" +
+      '<ul class="chips pd-tech" data-reveal>' + tech + "</ul>" +
+      "</section>" +
+
+      /* ---------- prev / next ---------- */
+      '<nav class="pd-pager" aria-label="Project navigation">' +
+      '<a class="pd-pager-link is-prev" href="project.html?p=' + encodeURIComponent(prev.slug) +
+      '" data-cursor-en="' + esc(t(UI.open)) + '" data-cursor-id="' + esc(t(UI.open)) + '">' +
+      '<span class="pd-pager-label"><span aria-hidden="true">←</span> ' + esc(t(UI.previous)) + "</span>" +
+      "<strong>" + esc(prev.name) + "</strong></a>" +
+      '<a class="pd-pager-link is-next" href="project.html?p=' + encodeURIComponent(next.slug) +
+      '" data-cursor-en="' + esc(t(UI.open)) + '" data-cursor-id="' + esc(t(UI.open)) + '">' +
+      '<span class="pd-pager-label">' + esc(t(UI.next)) + ' <span aria-hidden="true">→</span></span>' +
+      "<strong>" + esc(next.name) + "</strong></a>" +
+      "</nav>" +
+      "</div>";
+  }
+
+  function activateReveal() {
+    var els = root.querySelectorAll("[data-reveal]");
+    var reduce =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      els.forEach(function (el) {
+        el.classList.add("is-visible");
+      });
+      return;
+    }
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    els.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        el.classList.add("will-reveal");
+      } else {
+        el.classList.add("will-reveal");
+        io.observe(el);
+      }
+    });
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          els.forEach(function (el) {
+            if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+              el.classList.add("is-visible");
+            }
+          });
+        });
+      });
+    }
+  }
+
+  function render() {
+    var params = new URLSearchParams(window.location.search);
+    var slug = params.get("p") || "";
+    var index = -1;
+    for (var i = 0; i < projects.length; i++) {
+      if (projects[i].slug === slug) {
+        index = i;
+        break;
+      }
+    }
+    if (index === -1 && projects.length) {
+      /* No / unknown ?p= → show project 1 rather than a dead end? Keep an explicit 404 for bad slugs. */
+      renderNotFound();
+    } else if (index !== -1) {
+      renderProject(projects[index], index);
+    } else {
+      renderNotFound();
+    }
+    activateReveal();
+  }
+
+  render();
+  I18N.on(render);
+})();

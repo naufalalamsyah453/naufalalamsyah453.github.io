@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project — Naufal Alamsyah</title>
+    <meta name="description" content="Project detail: description, source-code analysis and software workflow flowchart." />
+    <meta name="author" content="Naufal Gastiadirrijal Fawwaz Alamsyah" />
+    <meta name="theme-color" content="#070a0f" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("preload");
+        try {
+          var saved = localStorage.getItem("theme");
+          var system = window.matchMedia("(prefers-color-scheme: light)").matches
+            ? "light"
+            : "dark";
+          root.dataset.theme = saved || system;
+          var lang = localStorage.getItem("lang");
+          if (lang === "id" || lang === "en") root.lang = lang;
+        } catch (e) {
+          root.dataset.theme = "dark";
+        }
+      })();
+    </script>
+  </head>
+  <body id="top" class="project-page-body">
+    <div class="page-curtain" aria-hidden="true">
+      <div class="curtain-inner">
+        <span class="curtain-mark">NA</span>
+        <span class="curtain-line"></span>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+    <div class="bg-fx" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">NA</span>
+          <span class="brand-text">Naufal Alamsyah</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a class="nav-back" href="index.html#projects">
+            <span aria-hidden="true">←</span>
+            <span data-id="Semua proyek">All projects</span>
+          </a>
+          <button class="lang-toggle" type="button" aria-label="Switch language" title="Switch language">ID</button>
+          <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="project-page">
+      <div class="container">
+        <div id="project-root" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© <span id="year">2026</span> Naufal Alamsyah</span>
+        <span class="muted" data-id="Dibangun dengan HTML, CSS, dan JavaScript murni.">Built with vanilla HTML, CSS and JavaScript.</span>
+      </div>
+    </footer>
+
+    <a class="to-top" href="#top" aria-label="Back to top" title="Back to top">
+      <span aria-hidden="true">↑</span>
+    </a>
+
+    <script src="data.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="project.js" defer></script>
+  </body>
+</html>
