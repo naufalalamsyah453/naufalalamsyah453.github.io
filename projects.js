@@ -1,28 +1,41 @@
-/* Renders the featured project cards on index.html from projects.json.
-   The JSON file is the single source of truth shared with project.js
-   (detail pages). Cards follow the active language (EN / ID) and are
-   re-labelled in place when the language is toggled. */
+/* Renders the project stops (and their stack stops) on the winding Projects
+   path in index.html from projects.json. Each project node links to its case
+   study at project.html?p=<slug>; stack nodes link to detail.html. The list
+   order is fixed so the five projects read in the same order as before. */
 (function () {
   "use strict";
 
-  var grid = document.querySelector("[data-projects-grid]");
-  if (!grid) return;
+  var listEl = document.querySelector("[data-project-path-items]");
+  if (!listEl) return;
+  var emptyEl = document.querySelector("[data-project-path-empty]");
 
   var I18N = window.PortfolioI18n || {
     lang: "en",
     t: function (obj) {
       if (obj == null) return "";
       if (typeof obj === "string") return obj;
-      return obj[this.lang] !== undefined ? obj[this.lang] : obj.en;
+      return obj.en;
     },
     on: function () {}
   };
 
-  var CTA = { en: "View details", id: "Lihat detail" };
-  var ARROW =
-    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>';
-  var cards = [];
-  var errorEl = null;
+  /* One group per project: the project stop first, then the stack stops that
+     belong to it. Sizes follow the .path-node-sm / -md / -lg classes. */
+  var GROUPS = [
+    { slug: "winrust-refork", stack: [["rust", "lg"], ["win32-api", "md"], ["direct2d", "md"]] },
+    { slug: "kodequest", stack: [["nextjs-16", "md"], ["react-19", "md"], ["pyodide", "md"]] },
+    { slug: "appimage-manager", stack: [["bash", "sm"], ["linux", "md"], ["appimage", "lg"]] },
+    { slug: "material3", stack: [["gjs", "sm"], ["gtk-4", "md"]] },
+    { slug: "dokulens", stack: [["vite-8", "sm"], ["tesseract-js", "lg"], ["pwa", "sm"]] }
+  ];
+
+  var UI = {
+    openProject: { en: "Open project", id: "Buka proyek" },
+    openStack: { en: "Open stack", id: "Buka stack" },
+    projectKind: { en: "Project", id: "Proyek" }
+  };
+
+  var nodes = [];
   var loadFailed = false;
 
   function esc(value) {
@@ -36,94 +49,79 @@
   function t(obj) {
     return I18N.t(obj);
   }
-  function formatDate(iso) {
-    try {
-      var d = new Date(String(iso) + "T00:00:00");
-      if (isNaN(d.getTime())) return String(iso);
-      return new Intl.DateTimeFormat(I18N.lang === "id" ? "id-ID" : "en-US", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      }).format(d);
-    } catch (e) {
-      return String(iso);
-    }
-  }
-  function metaText(project) {
-    return formatDate(project.pushed) + " · " + (project.language || "");
-  }
-  function ctaText() {
-    return CTA[I18N.lang] || CTA.en;
+  function lang() {
+    return I18N.lang === "id" ? "id" : "en";
   }
   function errorMessage() {
-    return I18N.lang === "id"
-      ? "Daftar proyek tidak dapat dimuat saat ini. Lihat repositori langsung di GitHub."
-      : "Project cards could not be loaded right now. Browse the repositories directly on GitHub.";
+    return lang() === "id"
+      ? "Simpul proyek tidak dapat dimuat saat ini. Buka repositori langsung di GitHub."
+      : "The project stops could not be loaded right now. Browse the repositories directly on GitHub.";
   }
 
-  function cardMarkup(project, index) {
+  /* Allow long names containing dots to wrap after the dot inside a circle. */
+  function softLabel(text) {
+    return esc(text).replace(/\./g, ".<wbr>");
+  }
+
+  function projectMarkup(project, index) {
     var slug = encodeURIComponent(project.slug || "");
-    var chips = (project.cardChips || project.tech || [])
-      .map(function (chip) {
-        return '<li class="chip">' + esc(chip) + "</li>";
-      })
-      .join("");
     return (
-      '<article class="project" data-reveal data-slug="' + esc(project.slug || "") +
-        '" data-cursor-en="' + esc(CTA.en) + '" data-cursor-id="' + esc(CTA.id) + '">' +
-        '<div class="project-top">' +
-          '<span class="project-index">' + String(index + 1).padStart(2, "0") + "</span>" +
-          '<span class="badge" data-card="badge">' + esc(t(project.badge)) + "</span>" +
-        "</div>" +
-        '<h3 class="project-title">' +
-          '<a class="project-link" href="project.html?p=' + slug + '">' + esc(project.name) + "</a>" +
-        "</h3>" +
-        '<p class="project-blurb" data-card="blurb">' + esc(t(project.blurb)) + "</p>" +
-        '<ul class="chips chips-sm">' + chips + "</ul>" +
-        '<div class="project-foot">' +
-          '<span class="project-meta" data-card="meta">' + esc(metaText(project)) + "</span>" +
-          '<span class="project-cta">' +
-            '<span data-card="cta">' + esc(ctaText()) + "</span>" +
-            '<span class="cta-arrow" aria-hidden="true">' + ARROW + "</span>" +
-          "</span>" +
-        "</div>" +
-      "</article>"
+      '<li class="path-node path-node-xl path-node-project" data-path-item data-path-kind="project" data-path-ref="' +
+        esc(project.slug || "") + '">' +
+        '<a class="path-node-link" href="project.html?p=' + slug + '"' +
+          ' data-cursor-en="' + esc(UI.openProject.en) + '" data-cursor-id="' + esc(UI.openProject.id) + '">' +
+          '<span class="path-node-text">' + softLabel(project.name) + "</span>" +
+          '<small data-card="kind">' + esc(t(UI.projectKind)) + " " + String(index + 1).padStart(2, "0") + "</small>" +
+        "</a>" +
+      "</li>"
+    );
+  }
+
+  function stackMarkup(ref, size, stackData) {
+    var name = stackData && stackData.name ? stackData.name : ref;
+    return (
+      '<li class="path-node path-node-' + size + '" data-path-item data-path-kind="stack" data-path-ref="' + esc(ref) + '">' +
+        '<a class="path-node-link" href="detail.html?type=stack&amp;id=' + encodeURIComponent(ref) + '"' +
+          ' data-cursor-en="' + esc(UI.openStack.en) + '" data-cursor-id="' + esc(UI.openStack.id) + '">' +
+          '<span class="path-node-text">' + softLabel(name) + "</span>" +
+        "</a>" +
+      "</li>"
     );
   }
 
   function refreshLanguage() {
     if (loadFailed) {
-      if (errorEl) errorEl.textContent = errorMessage();
+      if (emptyEl) emptyEl.textContent = errorMessage();
       return;
     }
-    cards.forEach(function (entry) {
-      var card = entry.card;
-      var project = entry.project;
-      if (!card || !card.isConnected) return;
-      var badge = card.querySelector('[data-card="badge"]');
-      var blurb = card.querySelector('[data-card="blurb"]');
-      var meta = card.querySelector('[data-card="meta"]');
-      var cta = card.querySelector('[data-card="cta"]');
-      if (badge) badge.textContent = t(project.badge);
-      if (blurb) blurb.textContent = t(project.blurb);
-      if (meta) meta.textContent = metaText(project);
-      if (cta) cta.textContent = ctaText();
+    nodes.forEach(function (entry) {
+      if (!entry.li || !entry.li.isConnected) return;
+      var link = entry.li.querySelector(".path-node-link");
+      if (link) {
+        if (entry.kind === "project") {
+          link.setAttribute("data-cursor-en", UI.openProject.en);
+          link.setAttribute("data-cursor-id", UI.openProject.id);
+        } else {
+          link.setAttribute("data-cursor-en", UI.openStack.en);
+          link.setAttribute("data-cursor-id", UI.openStack.id);
+        }
+      }
+      if (entry.kindEl) {
+        entry.kindEl.textContent = t(UI.projectKind) + " " + String(entry.index + 1).padStart(2, "0");
+      }
     });
-    if (window.PortfolioProjectsPin && window.PortfolioProjectsPin.refresh) {
-      window.PortfolioProjectsPin.refresh();
-    }
   }
 
   function renderError() {
     loadFailed = true;
-    cards = [];
-    grid.innerHTML = '<p class="projects-empty" data-card="error"></p>';
-    errorEl = grid.querySelector('[data-card="error"]');
-    if (errorEl) errorEl.textContent = errorMessage();
-    grid.removeAttribute("aria-busy");
-    if (window.PortfolioProjectsPin && window.PortfolioProjectsPin.refresh) {
-      window.PortfolioProjectsPin.refresh();
+    nodes = [];
+    listEl.innerHTML = "";
+    listEl.removeAttribute("aria-busy");
+    if (emptyEl) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = errorMessage();
     }
+    if (window.PortfolioPathPopover) window.PortfolioPathPopover.hide();
   }
 
   function render(projects) {
@@ -132,18 +130,49 @@
       renderError();
       return;
     }
-    grid.innerHTML = list.map(cardMarkup).join("");
-    cards = Array.prototype.map.call(grid.querySelectorAll(".project"), function (card, i) {
-      return { card: card, project: list[i] };
+    var pathData = window.PortfolioPathData || {};
+    var stacks = pathData.stacks || {};
+    var bySlug = {};
+    list.forEach(function (project) {
+      if (project && project.slug) bySlug[project.slug] = project;
     });
-    grid.removeAttribute("aria-busy");
-    if (window.PortfolioApp && window.PortfolioApp.mount) {
-      window.PortfolioApp.mount(grid);
-    } else {
-      /* app.js should always be present; keep cards readable if it is not. */
-      cards.forEach(function (entry) {
-        entry.card.classList.add("is-visible");
+    var markup = [];
+    nodes = [];
+    GROUPS.forEach(function (group) {
+      var project = bySlug[group.slug];
+      if (!project) return;
+      var index = list.indexOf(project);
+      markup.push(projectMarkup(project, index));
+      group.stack.forEach(function (pair) {
+        markup.push(stackMarkup(pair[0], pair[1], stacks[pair[0]]));
       });
+    });
+    if (!markup.length) {
+      renderError();
+      return;
+    }
+    loadFailed = false;
+    if (emptyEl) {
+      emptyEl.hidden = true;
+      emptyEl.textContent = "";
+    }
+    listEl.innerHTML = markup.join("");
+    nodes = Array.prototype.map.call(listEl.querySelectorAll("[data-path-item]"), function (li) {
+      var kind = li.getAttribute("data-path-kind");
+      var link = li.querySelector(".path-node-link");
+      return {
+        li: li,
+        kind: kind,
+        index: kind === "project" ? list.findIndex(function (p) {
+          return p && p.slug === li.getAttribute("data-path-ref");
+        }) : -1,
+        kindEl: li.querySelector('[data-card="kind"]'),
+        link: link
+      };
+    });
+    listEl.removeAttribute("aria-busy");
+    if (window.PortfolioPaths && window.PortfolioPaths.refresh) {
+      window.PortfolioPaths.refresh();
     }
   }
 
