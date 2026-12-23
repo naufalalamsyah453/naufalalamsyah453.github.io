@@ -120,6 +120,8 @@
 
   /* ---------- winding section paths (Skills / Experience / Projects) ---------- */
   var pathScenes = [];
+  var pathStates = [];
+  var PATH_NS = "http://www.w3.org/2000/svg";
 
   function pathEdgeOffset(w) {
     return Math.max(56, Math.min(112, w * 0.068));
@@ -366,6 +368,7 @@
   function refreshPathScenes() {
     hidePathPopover();
     pathScenes = Array.prototype.slice.call(document.querySelectorAll("[data-path-scene]"));
+    pathStates = [];
     for (var s = 0; s < pathScenes.length; s++) {
       var scene = pathScenes[s];
       if (!scene || !scene.isConnected) continue;
@@ -495,15 +498,19 @@
       var placed = null;
       for (var sc = 1; sc >= 0.6 && !placed; sc -= 0.04) placed = placeStops(sc);
       var nodePts = [];
+      var nodeArcs = [];
       if (placed) {
         nodePts = placed.pts;
+        nodeArcs = placed.arcs;
       } else {
         /* Last resort: the original proportional fit. */
         var prevPos = startArc;
         nodePts.push(sampleAt(samples, prevPos));
+        nodeArcs.push(prevPos);
         for (var q = 1; q < n; q++) {
           prevPos += (weights[q - 1] / (totalWeight || 1)) * avail;
           nodePts.push(sampleAt(samples, prevPos));
+          nodeArcs.push(prevPos);
         }
       }
       if (svg) {
@@ -512,6 +519,54 @@
       }
       var d = smoothPathD(pts);
       for (var l = 0; l < lines.length; l++) lines[l].setAttribute("d", d);
+      /* Progressive draw: a white copy of the route masks the three stroke
+         layers, so uncovering it reveals the gradient line, beads and
+         comet streaks together from the first stop to the last. */
+      var maskPath = null;
+      var maskId = "";
+      if (svg) {
+        var defs = svg.querySelector("defs");
+        maskId = "path-mask-" + (scene.getAttribute("data-path-key") || s);
+        if (defs) {
+          var maskEl = null;
+          var masks = defs.querySelectorAll("mask");
+          for (var mi = 0; mi < masks.length; mi++) {
+            if (masks[mi].id === maskId) maskEl = masks[mi];
+          }
+          if (!maskEl) {
+            maskEl = document.createElementNS(PATH_NS, "mask");
+            maskEl.setAttribute("id", maskId);
+            maskEl.setAttribute("class", "path-mask");
+            maskEl.setAttribute("maskUnits", "userSpaceOnUse");
+            maskPath = document.createElementNS(PATH_NS, "path");
+            maskPath.setAttribute("class", "path-mask-line");
+            maskPath.setAttribute("fill", "none");
+            maskPath.setAttribute("stroke", "#fff");
+            maskPath.setAttribute("stroke-width", "28");
+            maskPath.setAttribute("stroke-linecap", "round");
+            maskPath.setAttribute("stroke-linejoin", "round");
+            maskPath.setAttribute("pathLength", "1");
+            maskPath.setAttribute("stroke-dasharray", "1 1");
+            maskPath.setAttribute("stroke-dashoffset", "1");
+            maskEl.appendChild(maskPath);
+            defs.appendChild(maskEl);
+          } else {
+            maskPath = maskEl.querySelector(".path-mask-line");
+          }
+          maskEl.setAttribute("x", "-6");
+          maskEl.setAttribute("y", "-6");
+          maskEl.setAttribute("width", String(w + 12));
+          maskEl.setAttribute("height", String(h + 12));
+          if (maskPath) maskPath.setAttribute("d", d);
+        }
+      }
+      var tip = scene.querySelector(".path-tip");
+      if (!tip) {
+        tip = document.createElement("span");
+        tip.className = "path-tip";
+        tip.setAttribute("aria-hidden", "true");
+        scene.appendChild(tip);
+      }
       var jointStart = scene.querySelector('[data-path-joint="start"]');
       var jointEnd = scene.querySelector('[data-path-joint="end"]');
       if (jointStart) {
@@ -527,10 +582,126 @@
         items[i].style.left = pt.x.toFixed(1) + "px";
         items[i].style.top = pt.y.toFixed(1) + "px";
       }
+      /* Scroll-driven flow: the route is uncovered until the tip reaches
+         each stop, so a stop wakes when the flow touches its rim and goes
+         quiet again on the way back up. Reduced motion keeps it all lit. */
+      var progressive = !reduceMotion && !!maskPath;
+      for (var l2 = 0; l2 < lines.length; l2++) {
+        if (progressive) lines[l2].setAttribute("mask", "url(#" + maskId + ")");
+        else lines[l2].removeAttribute("mask");
+      }
+      scene.classList.toggle("is-flowing", progressive);
+      var totalLen = samples.len || 1;
+      var enters = [];
+      for (var e = 0; e < n; e++) {
+        enters.push(Math.max(0, Math.min(1, (nodeArcs[e] - radii[e] - 3) / totalLen)));
+      }
+      if (!progressive) {
+        scene.classList.remove("has-started", "is-complete");
+        for (var u = 0; u < n; u++) items[u].removeAttribute("data-path-state");
+      } else {
+        /* Leave a short lead of route visible before scrolling starts so the
+           incoming wire keeps the handoff from the previous section. */
+        var base = Math.max(0.016, enters[0] * 0.86);
+        base = Math.min(base, 0.2);
+        pathStates.push({
+          scene: scene,
+          items: items,
+          enters: enters,
+          samples: samples,
+          len: totalLen,
+          base: base,
+          maskPath: maskPath,
+          tip: tip,
+          p: -1,
+          current: -2,
+          started: null,
+          complete: null
+        });
+      }
       scene.setAttribute("data-path-ready", "true");
     }
+    updatePathFlow(true);
   }
-  window.PortfolioPaths = { refresh: refreshPathScenes };
+
+  /* How far the flow has travelled: pinned stages use their scroll travel,
+     smaller screens let the route draw while the scene crosses the viewport. */
+  function pathProgressFor(st) {
+    var scene = st.scene;
+    var sec = scene.closest ? scene.closest("[data-pin-section]") : null;
+    if (sec && sec.classList.contains("is-pinned")) {
+      var travel = 0;
+      if (typeof pinItems !== "undefined" && pinItems) {
+        for (var k = 0; k < pinItems.length; k++) {
+          if (pinItems[k].sec === sec) {
+            travel = pinItems[k].travel;
+            break;
+          }
+        }
+      }
+      if (!travel) {
+        var vh0 = window.innerHeight || 1;
+        var factor = parseFloat(sec.getAttribute("data-pin-travel") || "0.5");
+        if (!isFinite(factor) || factor <= 0) factor = 0.5;
+        travel = Math.max(180, Math.round(vh0 * factor));
+      }
+      var sr = sec.getBoundingClientRect();
+      var sp = (pinTop - sr.top) / travel;
+      return Math.max(0, Math.min(1, sp));
+    }
+    var vh = window.innerHeight || 1;
+    var rect = scene.getBoundingClientRect();
+    if (rect.top > vh) return 0;
+    if (rect.bottom < 0) return 1;
+    var start = vh * 0.86;
+    var span = rect.height + vh * 0.42;
+    return Math.max(0, Math.min(1, (start - rect.top) / (span || 1)));
+  }
+
+  function updatePathFlow(force) {
+    if (!pathStates.length) return;
+    for (var s = 0; s < pathStates.length; s++) {
+      var st = pathStates[s];
+      var scene = st.scene;
+      if (!scene || !scene.isConnected) continue;
+      if (!scene.classList.contains("is-flowing")) continue;
+      if (scene.getAttribute("data-path-ready") !== "true") continue;
+      var p = pathProgressFor(st);
+      if (!force && Math.abs(p - st.p) < 0.0004) continue;
+      st.p = p;
+      var tipP = st.base + (1 - st.base) * p;
+      if (st.maskPath) st.maskPath.style.strokeDashoffset = (1 - tipP).toFixed(4);
+      var started = p > 0.006;
+      var complete = p >= 0.996;
+      if (started !== st.started) {
+        st.started = started;
+        scene.classList.toggle("has-started", started);
+      }
+      if (complete !== st.complete) {
+        st.complete = complete;
+        scene.classList.toggle("is-complete", complete);
+      }
+      if (st.tip) {
+        var tip = sampleAt(st.samples, tipP * st.len);
+        st.tip.style.left = tip.x.toFixed(1) + "px";
+        st.tip.style.top = tip.y.toFixed(1) + "px";
+      }
+      var n = st.items.length;
+      var reached = 0;
+      while (reached < n && st.enters[reached] <= tipP + 0.0005) reached++;
+      var current = reached >= n ? n - 1 : reached;
+      if (current !== st.current) {
+        st.current = current;
+        for (var i = 0; i < n; i++) {
+          var state = i < current ? "past" : i === current ? "current" : "pending";
+          if (st.items[i].getAttribute("data-path-state") !== state) {
+            st.items[i].setAttribute("data-path-state", state);
+          }
+        }
+      }
+    }
+  }
+  window.PortfolioPaths = { refresh: refreshPathScenes, update: updatePathFlow };
 
   /* ---------- hover / focus detail card for path stops ---------- */
   var pathPop = null;
@@ -820,6 +991,10 @@
     if (!pinItems.length) return;
     var siteHeader = document.querySelector(".site-header");
     pinTop = siteHeader && siteHeader.offsetHeight ? siteHeader.offsetHeight : pinTop;
+    /* Re-measuring releases section heights for a moment, which shrinks the
+       document. Keep the reader's place so a resize / language switch while
+       mid-scroll does not clamp the page back up. */
+    var keepY = window.scrollY || window.pageYOffset || 0;
     var allow = !!(pinQuery && pinQuery.matches) && !reduceMotion;
     var vh = window.innerHeight || 1;
     var stageHeight = Math.max(0, vh - pinTop);
@@ -846,6 +1021,9 @@
       if (!isFinite(factor) || factor <= 0) factor = 0.5;
       it.travel = Math.max(180, Math.round(vh * factor));
       sec.style.height = stageHeight + it.travel + "px";
+    }
+    if (Math.abs((window.scrollY || window.pageYOffset || 0) - keepY) > 0.5) {
+      window.scrollTo(0, keepY);
     }
     updatePinnedSections();
     refreshPathScenes();
@@ -894,6 +1072,7 @@
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
     if (toTop) toTop.classList.toggle("is-visible", window.scrollY > 560);
     if (pathPopItem) positionPathPopover(pathPopItem);
+    updatePathFlow();
     paintPageBar(true);
   }
 
