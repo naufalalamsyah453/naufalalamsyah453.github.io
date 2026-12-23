@@ -18,6 +18,8 @@
   --lime: #c8f25a;
   --lime-soft: #d7fa7c;
   --lime-tint: rgba(200, 242, 90, 0.24);
+  --cursor-lime: #b8df53;
+  --cursor-lime-tint: rgba(184, 223, 83, 0.26);
   --orange: #ff6b3d;
   --orange-ink: #b83d15;
 
@@ -2005,7 +2007,7 @@ html.has-cursor *::after {
   margin: -4px 0 0 -4px;
   border: 1.5px solid #11130f;
   border-radius: 50%;
-  background: var(--lime);
+  background: var(--cursor-lime);
   opacity: 0;
   transition: opacity 0.2s ease, width 0.25s var(--ease), height 0.25s var(--ease),
     margin 0.25s var(--ease);
@@ -2055,7 +2057,7 @@ html.has-cursor *::after {
 
 .cursor-ring.is-hover::before {
   border-color: var(--edge);
-  background: rgba(200, 242, 90, 0.26);
+  background: var(--cursor-lime-tint);
 }
 
 .cursor-ring.is-view {
@@ -2063,8 +2065,8 @@ html.has-cursor *::after {
 }
 
 .cursor-ring.is-view::before {
-  border-color: var(--lime);
-  background: var(--lime);
+  border-color: var(--cursor-lime);
+  background: var(--cursor-lime);
 }
 
 .cursor-ring.is-down {
