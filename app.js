@@ -233,6 +233,478 @@
   }
   window.PortfolioProjectsPin = { refresh: refreshPinnedProjects };
 
+  /* ---------- winding section paths (Skills / Experience / Projects) ---------- */
+  var pathScenes = [];
+  var PATH_MIDS_WIDE = [
+    [0.94, 0.09], [0.87, 0.17], [0.73, 0.16], [0.59, 0.23], [0.44, 0.2],
+    [0.3, 0.24], [0.16, 0.28], [0.07, 0.37], [0.1, 0.47], [0.23, 0.49],
+    [0.37, 0.45], [0.51, 0.49], [0.65, 0.45], [0.79, 0.49], [0.91, 0.54],
+    [0.95, 0.64], [0.88, 0.72], [0.75, 0.71], [0.61, 0.68], [0.47, 0.72],
+    [0.33, 0.68], [0.19, 0.72], [0.08, 0.78], [0.07, 0.88], [0.18, 0.93],
+    [0.33, 0.9], [0.47, 0.925], [0.64, 0.89], [0.82, 0.87], [0.91, 0.86],
+    [0.932, 0.91]
+  ];
+  var PATH_MIDS_NARROW = [
+    [0.86, 0.04], [0.7, 0.08], [0.44, 0.06], [0.22, 0.1], [0.12, 0.16],
+    [0.28, 0.21], [0.55, 0.17], [0.78, 0.21], [0.88, 0.27], [0.7, 0.32],
+    [0.44, 0.29], [0.2, 0.33], [0.12, 0.39], [0.3, 0.44], [0.56, 0.41],
+    [0.79, 0.45], [0.88, 0.51], [0.7, 0.56], [0.44, 0.53], [0.2, 0.57],
+    [0.12, 0.63], [0.3, 0.68], [0.56, 0.65], [0.79, 0.69], [0.88, 0.75],
+    [0.7, 0.8], [0.44, 0.77], [0.2, 0.81], [0.12, 0.87], [0.3, 0.92],
+    [0.58, 0.9], [0.78, 0.94]
+  ];
+
+  function pathEdgeOffset(w) {
+    return Math.max(56, Math.min(112, w * 0.068));
+  }
+
+  function pathScenePinned(scene) {
+    var node = scene;
+    while (node && node !== document.body) {
+      if (node.classList && node.classList.contains("is-pinned")) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function fullWidthAnchors(w, h, edgeX, margin) {
+    var wide = h <= w * 1.05 && w >= 760;
+    var mids = wide ? PATH_MIDS_WIDE : PATH_MIDS_NARROW;
+    var xMin = margin;
+    var xMax = w - margin;
+    if (xMax - xMin < w * 0.5) {
+      var mid0 = w / 2;
+      xMin = mid0 - w * 0.25;
+      xMax = mid0 + w * 0.25;
+    }
+    var pts = [{ x: edgeX, y: 0 }];
+    for (var i = 0; i < mids.length; i++) {
+      pts.push({ x: xMin + mids[i][0] * (xMax - xMin), y: mids[i][1] * h });
+    }
+    pts.push({ x: edgeX, y: h });
+    return pts;
+  }
+
+  /* Vertical winding route for the pinned Experience / Projects side columns.
+     Segment count adapts to the number of round nodes so they keep a calm
+     spacing instead of bunching up or drifting apart. */
+  function columnAnchors(w, h, edgeX, radii, minSegs) {
+    var n = radii.length;
+    var maxHalf = 30;
+    var i;
+    for (i = 0; i < n; i++) maxHalf = Math.max(maxHalf, radii[i]);
+    var minX = maxHalf + 8;
+    var maxX = w - maxHalf - 8;
+    if (maxX - minX < 64) {
+      minX = Math.max(22, w * 0.14);
+      maxX = Math.min(w - 22, w * 0.86);
+    }
+    var gap = 14;
+    var need = radii[0] + 10 + radii[n - 1] + 10;
+    for (i = 1; i < n; i++) need += radii[i - 1] + radii[i] + gap;
+    var amp = Math.max(36, Math.min((maxX - minX) * 0.9, h * 0.34));
+    /* Pick the fewest smooth S-waves whose route is at least ~1.28x the
+       space the nodes themselves need, so neighbouring circles breathe. */
+    var floorSegs = minSegs || 4;
+    var segs = 18;
+    for (var cand = 4; cand <= 18; cand += 2) {
+      var est = Math.sqrt(h * h + Math.pow(cand * amp, 2));
+      if (est >= need * 1.3) {
+        segs = cand;
+        break;
+      }
+    }
+    if (segs < floorSegs) segs = floorSegs;
+    if (segs > 18) segs = 18;
+    var center = (minX + maxX) / 2;
+    var lo = Math.max(minX, center - amp / 2);
+    var hi = Math.min(maxX, center + amp / 2);
+    var lowJit = [0, 0.12, 0.04, 0.18, 0.08, 0.02, 0.15, 0.06, 0.1, 0.03, 0.16, 0.07, 0.01, 0.13, 0.05, 0.11];
+    var highJit = [0, 0.08, 0.03, 0.15, 0.06, 0.01, 0.12, 0.05, 0.09, 0.02, 0.14, 0.04, 0.11, 0.07, 0, 0.13];
+    var yJit = [0.92, 1.08, 0.96, 1.04, 0.9, 1.1, 0.95, 1.06, 0.93, 1.07, 0.97, 1.03, 0.91, 1.09, 0.98, 1.02];
+    var step = h / segs;
+    var pts = [{ x: edgeX, y: 0 }];
+    for (var s = 1; s < segs; s++) {
+      var low = s % 2 === 1;
+      var j = low ? lowJit[(s - 1) % lowJit.length] : highJit[(s - 1) % highJit.length];
+      var x = low ? lo + (hi - lo) * j : hi - (hi - lo) * j;
+      var y = (s + (yJit[(s - 1) % yJit.length] - 1) * 0.4) * step;
+      pts.push({ x: x, y: y });
+    }
+    pts.push({ x: edgeX, y: h });
+    return pts;
+  }
+
+  function smoothPathD(pts) {
+    if (pts.length < 2) return "";
+    var d = "M" + pts[0].x.toFixed(2) + " " + pts[0].y.toFixed(2);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[i + 2] || p2;
+      var c1x = p1.x + (p2.x - p0.x) / 6;
+      var c1y = p1.y + (p2.y - p0.y) / 6;
+      var c2x = p2.x - (p3.x - p1.x) / 6;
+      var c2y = p2.y - (p3.y - p1.y) / 6;
+      d +=
+        " C" + c1x.toFixed(2) + " " + c1y.toFixed(2) +
+        " " + c2x.toFixed(2) + " " + c2y.toFixed(2) +
+        " " + p2.x.toFixed(2) + " " + p2.y.toFixed(2);
+    }
+    return d;
+  }
+
+  /* Like the Catmull-Rom curve above, but every control point shares the
+     anchors' x so the column route never overshoots past the side gutters. */
+  function smoothColumnD(pts) {
+    if (pts.length < 2) return "";
+    var d = "M" + pts[0].x.toFixed(2) + " " + pts[0].y.toFixed(2);
+    var k = 0.26;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[i + 2] || p2;
+      var c1x = p1.x;
+      var c1y = p1.y + (p2.y - p0.y) * k;
+      var c2x = p2.x;
+      var c2y = p2.y - (p3.y - p1.y) * k;
+      d +=
+        " C" + c1x.toFixed(2) + " " + c1y.toFixed(2) +
+        " " + c2x.toFixed(2) + " " + c2y.toFixed(2) +
+        " " + p2.x.toFixed(2) + " " + p2.y.toFixed(2);
+    }
+    return d;
+  }
+
+  /* ---- pure-maths route sampler -------------------------------------
+     The winding route is a chain of cubic Beziers generated from the
+     anchors, so it can be measured without asking the SVG DOM (each
+     getPointAtLength call is surprisingly costly). The curve is baked into
+     a dense polyline, re-spaced at a fixed arc step, and every later step
+     (edge insets, chord walking, node placement) works on that array. */
+  function curveSegments(pts, column) {
+    var segs = [];
+    var k = 0.26;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[i + 2] || p2;
+      if (column) {
+        segs.push([
+          p1,
+          { x: p1.x, y: p1.y + (p2.y - p0.y) * k },
+          { x: p2.x, y: p2.y - (p3.y - p1.y) * k },
+          p2
+        ]);
+      } else {
+        segs.push([
+          p1,
+          { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 },
+          { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 },
+          p2
+        ]);
+      }
+    }
+    return segs;
+  }
+
+  function sampleCurve(pts, column, step) {
+    var segs = curveSegments(pts, column);
+    var fineX = [];
+    var fineY = [];
+    var sub = 36;
+    for (var s = 0; s < segs.length; s++) {
+      var b = segs[s];
+      var from = s === 0 ? 0 : 1;
+      for (var j = from; j <= sub; j++) {
+        var t = j / sub;
+        var mt = 1 - t;
+        var a = mt * mt * mt;
+        var c = 3 * mt * mt * t;
+        var d = 3 * mt * t * t;
+        var e = t * t * t;
+        fineX.push(a * b[0].x + c * b[1].x + d * b[2].x + e * b[3].x);
+        fineY.push(a * b[0].y + c * b[1].y + d * b[2].y + e * b[3].y);
+      }
+    }
+    var count = fineX.length;
+    var cum = [0];
+    for (var f = 1; f < count; f++) {
+      var dx = fineX[f] - fineX[f - 1];
+      var dy = fineY[f] - fineY[f - 1];
+      cum.push(cum[f - 1] + Math.sqrt(dx * dx + dy * dy));
+    }
+    var total = cum[count - 1];
+    var xs = [];
+    var ys = [];
+    var seg = 0;
+    for (var target = 0; target < total; target += step) {
+      while (seg < count - 2 && cum[seg + 1] < target) seg++;
+      var span = cum[seg + 1] - cum[seg];
+      var f2 = span > 0 ? (target - cum[seg]) / span : 0;
+      xs.push(fineX[seg] + (fineX[seg + 1] - fineX[seg]) * f2);
+      ys.push(fineY[seg] + (fineY[seg + 1] - fineY[seg]) * f2);
+    }
+    xs.push(fineX[count - 1]);
+    ys.push(fineY[count - 1]);
+    return { xs: xs, ys: ys, step: step, len: total };
+  }
+
+  function sampleAt(samples, arc) {
+    var xs = samples.xs;
+    var ys = samples.ys;
+    var last = xs.length - 1;
+    var s = Math.max(0, Math.min(samples.len, arc));
+    var pos = s / samples.step;
+    var idx = Math.floor(pos);
+    if (idx >= last) return { x: xs[last], y: ys[last] };
+    var f = pos - idx;
+    return {
+      x: xs[idx] + (xs[idx + 1] - xs[idx]) * f,
+      y: ys[idx] + (ys[idx + 1] - ys[idx]) * f
+    };
+  }
+
+  /* Even arc-length spacing is not enough on the bends of a winding column:
+     circles on either side of a bend end up closer than their radii allow.
+     First walk the route with the minimum chord between neighbours, then
+     binary-search how much extra chord every step can claim before the last
+     circle would pass the end joint. Scaling the finished positions would
+     undo the clearance, so each trial re-walks the whole column. */
+  function chordWalk(samples, radii, startIdx, gap, extra) {
+    var xs = samples.xs;
+    var ys = samples.ys;
+    var last = xs.length - 1;
+    var idx = Math.max(0, Math.min(last, startIdx));
+    var pos = [idx];
+    var prevX = xs[idx];
+    var prevY = ys[idx];
+    for (var i = 1; i < radii.length; i++) {
+      var need = radii[i - 1] + radii[i] + gap + extra;
+      var need2 = need * need;
+      var j = idx;
+      while (j < last) {
+        j++;
+        var dx = xs[j] - prevX;
+        var dy = ys[j] - prevY;
+        if (dx * dx + dy * dy >= need2) break;
+      }
+      idx = j;
+      prevX = xs[j];
+      prevY = ys[j];
+      pos.push(j);
+    }
+    return pos;
+  }
+
+  function indicesToArcs(samples, indices) {
+    var last = samples.xs.length - 1;
+    return indices.map(function (idx) {
+      return idx >= last ? samples.len : idx * samples.step;
+    });
+  }
+
+  function chordSpacing(samples, radii, startIdx, endIdx, gap) {
+    var n = radii.length;
+    if (endIdx <= startIdx) return { positions: null, fits: false };
+    var base = chordWalk(samples, radii, startIdx, gap, 0);
+    if (base[n - 1] > endIdx) return { positions: indicesToArcs(samples, base), fits: false };
+    var lo = 0;
+    var hi = Math.max(16, ((endIdx - base[n - 1]) * samples.step / Math.max(1, n - 1)) * 1.5);
+    var guard = 0;
+    while (guard < 12) {
+      var mid = (lo + hi) / 2;
+      var trial = chordWalk(samples, radii, startIdx, gap, mid);
+      if (trial[n - 1] <= endIdx) {
+        lo = mid;
+        base = trial;
+      } else {
+        hi = mid;
+      }
+      guard++;
+    }
+    return { positions: indicesToArcs(samples, base), fits: true };
+  }
+
+  /* Walk the first/last node inward from the joints until its box sits
+     fully inside the scene; curved ends can still poke past otherwise. */
+  function pathInsets(samples, w, h, hw0, hh0, hw1, hh1, r0, r1, column) {
+    var xs = samples.xs;
+    var ys = samples.ys;
+    var step = samples.step;
+    var last = xs.length - 1;
+    var edgePad = column ? Math.max(16, h * 0.065) : 8;
+    var cap = Math.max(1, Math.floor(last * 0.45));
+    var startIdx = Math.min(last, Math.ceil((r0 + edgePad) / step));
+    var guard = 0;
+    while (guard < 400 && startIdx < cap) {
+      var sx = xs[startIdx];
+      var sy = ys[startIdx];
+      if (sx >= hw0 + 6 && sx <= w - hw0 - 6 && sy >= hh0 + 6 && sy <= h - hh0 - 6) break;
+      startIdx++;
+      guard++;
+    }
+    if (startIdx > cap) startIdx = cap;
+    var back = Math.min(last, Math.ceil((r1 + edgePad) / step));
+    guard = 0;
+    while (guard < 400 && back < cap) {
+      var ei = Math.max(0, last - back);
+      var ex = xs[ei];
+      var ey = ys[ei];
+      if (ex >= hw1 + 6 && ex <= w - hw1 - 6 && ey >= hh1 + 6 && ey <= h - hh1 - 6) break;
+      back++;
+      guard++;
+    }
+    if (back > cap) back = cap;
+    return { startIdx: startIdx, endIdx: Math.min(last, Math.max(startIdx + 1, last - back)) };
+  }
+
+  /* Shrink a round node's label just enough that no word is broken mid-word
+     or spills outside the circle. */
+  function fitPathNodes(items) {
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (item.classList && item.classList.contains("path-tag")) continue;
+      var label = item.querySelector ? item.querySelector(".path-node-text") : null;
+      if (!label || !item.clientWidth) continue;
+      label.style.fontSize = "";
+      var labelCs = window.getComputedStyle ? window.getComputedStyle(label) : null;
+      var baseFs = labelCs ? parseFloat(labelCs.fontSize) : 10;
+      if (!baseFs || !isFinite(baseFs)) continue;
+      /* The label is already 100% of the circle's content box, so any
+         scrollWidth beyond its own clientWidth is an unbreakable word that
+         would spill out; shrink the font just enough to pull it back in. */
+      if (!label.clientWidth) continue;
+      var fs = baseFs;
+      var guard = 0;
+      while (label.scrollWidth > label.clientWidth + 1 && fs > 5.5 && guard < 40) {
+        fs -= 0.25;
+        label.style.fontSize = fs.toFixed(2) + "px";
+        guard++;
+      }
+    }
+  }
+
+  function refreshPathScenes() {
+    pathScenes = Array.prototype.slice.call(document.querySelectorAll("[data-path-scene]"));
+    for (var s = 0; s < pathScenes.length; s++) {
+      var scene = pathScenes[s];
+      if (!scene || !scene.isConnected) continue;
+      scene.setAttribute("data-path-ready", "false");
+      var rect = scene.getBoundingClientRect ? scene.getBoundingClientRect() : null;
+      var w = scene.clientWidth || (rect ? rect.width : 0);
+      var h = scene.clientHeight || (rect ? rect.height : 0);
+      if (!w || !h) continue;
+      var key = scene.getAttribute("data-path-key") || "skills";
+      var items = Array.prototype.slice.call(scene.querySelectorAll("[data-path-item]"));
+      if (!items.length) continue;
+      var svg = scene.querySelector(".path-svg");
+      var lines = scene.querySelectorAll("[data-path-line]");
+      if (!lines.length) continue;
+      /* Endpoints sit on the outer right edge of the stage, so pinned
+         sections hand off the route at the same x and gradient color. */
+      var stage = scene.offsetParent || scene.parentElement || scene;
+      var stageWidth = stage.clientWidth || w;
+      var edgeX = w - pathEdgeOffset(stageWidth);
+      if (edgeX < 24) edgeX = Math.max(12, w - Math.min(w * 0.2, 40));
+      fitPathNodes(items);
+      var maxHalfW = 0;
+      var halfWs = [];
+      var halfHs = [];
+      var radii = items.map(function (el) {
+        var rr = el.getBoundingClientRect ? el.getBoundingClientRect() : { width: 0, height: 0 };
+        var iw = el.offsetWidth || rr.width || 52;
+        var ih = el.offsetHeight || rr.height || 52;
+        halfWs.push(iw / 2);
+        halfHs.push(ih / 2);
+        if (iw / 2 > maxHalfW) maxHalfW = iw / 2;
+        return Math.max(iw, ih) / 2;
+      });
+      var n = items.length;
+      var column = key !== "skills" && pathScenePinned(scene);
+      var pts = null;
+      var positions = null;
+      var samples = null;
+      var i;
+      if (column) {
+        /* Every extra wave lengthens the column; if the circles cannot fit
+           with their minimum chord gap, add a wave and lay the route again. */
+        var minSegs = 4;
+        for (var attempt = 0; attempt < 8; attempt++) {
+          var cpts = columnAnchors(w, h, edgeX, radii, minSegs);
+          if (cpts.length < 2) break;
+          var cs = sampleCurve(cpts, true, 4);
+          if (!cs.len) break;
+          var ci = pathInsets(cs, w, h, halfWs[0], halfHs[0], halfWs[n - 1], halfHs[n - 1], radii[0], radii[n - 1], true);
+          var fit = chordSpacing(cs, radii, ci.startIdx, ci.endIdx, 12);
+          if (!fit.positions) break;
+          pts = cpts;
+          samples = cs;
+          positions = fit.positions;
+          if (fit.fits) break;
+          minSegs += 2;
+          if (minSegs > 18) break;
+        }
+      } else {
+        pts = fullWidthAnchors(w, h, edgeX, Math.ceil(maxHalfW) + 12);
+        if (pts.length < 2) continue;
+        samples = sampleCurve(pts, false, 4);
+        if (!samples.len) continue;
+        var ins = pathInsets(samples, w, h, halfWs[0], halfHs[0], halfWs[n - 1], halfHs[n - 1], radii[0], radii[n - 1], false);
+        var step = samples.step;
+        var last = samples.xs.length - 1;
+        var startArc = ins.startIdx >= last ? samples.len : ins.startIdx * step;
+        var endArc = ins.endIdx >= last ? samples.len : ins.endIdx * step;
+        var gap = 10;
+        var avail = endArc - startArc;
+        if (avail < 0) {
+          startArc = 0;
+          endArc = samples.len;
+          avail = samples.len;
+          gap = 2;
+        }
+        var weights = [];
+        var totalWeight = 0;
+        for (var k = 1; k < n; k++) {
+          var wt = radii[k - 1] + radii[k] + gap;
+          weights.push(wt);
+          totalWeight += wt;
+        }
+        positions = [startArc];
+        for (var q = 1; q < n; q++) {
+          positions.push(positions[q - 1] + (weights[q - 1] / totalWeight) * avail);
+        }
+      }
+      if (!pts || !samples || !positions) continue;
+      if (svg) {
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+        svg.setAttribute("preserveAspectRatio", "none");
+      }
+      var d = column ? smoothColumnD(pts) : smoothPathD(pts);
+      for (var l = 0; l < lines.length; l++) lines[l].setAttribute("d", d);
+      var jointStart = scene.querySelector('[data-path-joint="start"]');
+      var jointEnd = scene.querySelector('[data-path-joint="end"]');
+      if (jointStart) {
+        jointStart.setAttribute("cx", pts[0].x.toFixed(2));
+        jointStart.setAttribute("cy", pts[0].y.toFixed(2));
+      }
+      if (jointEnd) {
+        jointEnd.setAttribute("cx", pts[pts.length - 1].x.toFixed(2));
+        jointEnd.setAttribute("cy", pts[pts.length - 1].y.toFixed(2));
+      }
+      for (i = 0; i < n; i++) {
+        var pt = sampleAt(samples, positions[i]);
+        items[i].style.left = pt.x.toFixed(1) + "px";
+        items[i].style.top = pt.y.toFixed(1) + "px";
+      }
+      scene.setAttribute("data-path-ready", "true");
+    }
+  }
+  window.PortfolioPaths = { refresh: refreshPathScenes };
+
   /* ---------- pinned story sections (scroll progress drives inner motion) ---------- */
   var pinItems = [];
   Array.prototype.forEach.call(document.querySelectorAll("[data-pin-section]"), function (sec) {
@@ -319,6 +791,10 @@
         disablePinnedSection(it);
         continue;
       }
+      sec.style.setProperty("--pin-top", pinTop + "px");
+      sec.classList.add("is-pinned");
+      /* Measure the role cards after pinning so their heights reflect the
+         pinned column width (the path scene takes the right 40% of the stage). */
       if (it.entries.length) {
         var maxH = 0;
         for (var m = 0; m < it.entries.length; m++) {
@@ -326,8 +802,6 @@
         }
         sec.style.setProperty("--pin-step-h", maxH + "px");
       }
-      sec.style.setProperty("--pin-top", pinTop + "px");
-      sec.classList.add("is-pinned");
       if (it.inner.offsetHeight + pad + 8 > stageHeight) {
         disablePinnedSection(it);
         continue;
@@ -345,6 +819,7 @@
       }
     }
     updatePinnedSections();
+    refreshPathScenes();
   }
 
   function updatePinnedSections() {
