@@ -56,11 +56,39 @@
     else if (schemeMq.addListener) schemeMq.addListener(onScheme);
   }
 
+  /* ---------- parallax layers (scroll-linked, subtle) ---------- */
+  var parallaxEls = [];
+  function collectParallax() {
+    parallaxEls = Array.prototype.slice.call(document.querySelectorAll("[data-parallax]"));
+  }
+  function parallaxTick() {
+    if (reduceMotion) return;
+    var vh = window.innerHeight || 1;
+    for (var i = 0; i < parallaxEls.length; i++) {
+      var el = parallaxEls[i];
+      var ref = el.parentElement || el;
+      var rect = ref.getBoundingClientRect();
+      if (rect.bottom < -vh * 0.5 || rect.top > vh * 1.5) continue;
+      var speed = parseFloat(el.getAttribute("data-speed") || "0");
+      if (!speed) continue;
+      var offset = rect.top + rect.height / 2 - vh / 2;
+      el.style.transform = "translate3d(0," + (-offset * speed).toFixed(2) + "px,0)";
+    }
+  }
+  window.PortfolioParallax = {
+    refresh: function () {
+      collectParallax();
+      parallaxTick();
+    }
+  };
+  collectParallax();
+
   /* ---------- scroll progress / header / to-top ---------- */
   var progress = document.querySelector(".scroll-progress span");
   var header = document.querySelector(".site-header");
   var toTop = document.querySelector(".to-top");
   function onScroll() {
+    parallaxTick();
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
     if (progress) progress.style.width = Math.min(100, Math.max(0, pct)) + "%";
@@ -419,27 +447,6 @@
     });
   }
 
-  /* ---------- hero title letter split ---------- */
-  var splitTarget = document.querySelector("[data-split]");
-  if (splitTarget && !reduceMotion) {
-    var label = splitTarget.textContent;
-    splitTarget.setAttribute("aria-label", label);
-    splitTarget.textContent = "";
-    label.split("").forEach(function (char, i) {
-      var span = document.createElement("span");
-      span.className = "split-char";
-      span.setAttribute("aria-hidden", "true");
-      span.style.transitionDelay = 80 + i * 18 + "ms";
-      span.textContent = char === " " ? "\u00a0" : char;
-      splitTarget.appendChild(span);
-    });
-    raf(function () {
-      raf(function () {
-        splitTarget.classList.add("is-split");
-      });
-    });
-  }
-
   /* ---------- count up ---------- */
   var counters = document.querySelectorAll(".count");
   function animateCount(el) {
@@ -493,10 +500,6 @@
     var label = document.createElement("span");
     label.className = "cursor-label";
     ring.appendChild(label);
-    var glow = document.createElement("div");
-    glow.className = "cursor-glow";
-    glow.setAttribute("aria-hidden", "true");
-    body.appendChild(glow);
     body.appendChild(dot);
     body.appendChild(ring);
     root.classList.add("has-cursor");
@@ -507,8 +510,6 @@
     var dy = y;
     var rx = x;
     var ry = y;
-    var gx = x;
-    var gy = y;
     var visible = false;
     var lastTarget = null;
 
@@ -548,7 +549,6 @@
       visible = flag;
       dot.classList.toggle("is-active", flag);
       ring.classList.toggle("is-active", flag);
-      glow.classList.toggle("is-active", flag);
     }
     window.addEventListener(
       "pointermove",
@@ -558,8 +558,8 @@
         y = e.clientY;
         lastTarget = e.target;
         if (!visible) {
-          dx = rx = gx = x;
-          dy = ry = gy = y;
+          dx = rx = x;
+          dy = ry = y;
           show(true);
         }
         updateHover(e.target);
@@ -579,25 +579,22 @@
       show(false);
     });
     document.addEventListener("pointerenter", function () {
-      if (visible === false) show(true);
+      if (!visible) show(true);
     });
 
     (function loop() {
-      dx += (x - dx) * 0.6;
-      dy += (y - dy) * 0.6;
-      rx += (x - rx) * 0.17;
-      ry += (y - ry) * 0.17;
-      gx += (x - gx) * 0.07;
-      gy += (y - gy) * 0.07;
+      dx += (x - dx) * 0.65;
+      dy += (y - dy) * 0.65;
+      rx += (x - rx) * 0.18;
+      ry += (y - ry) * 0.18;
       dot.style.transform = "translate3d(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px,0)";
       ring.style.transform = "translate3d(" + rx.toFixed(2) + "px," + ry.toFixed(2) + "px,0)";
-      glow.style.transform = "translate3d(" + gx.toFixed(2) + "px," + gy.toFixed(2) + "px,0)";
       raf(loop);
     })();
   }
   initCursor();
 
-  /* ---------- project card tilt ---------- */
+  /* ---------- project card tilt (subtle) ---------- */
   if (finePointer && !reduceMotion) {
     document.querySelectorAll(".project").forEach(function (card) {
       card.addEventListener("pointermove", function (e) {
@@ -605,28 +602,12 @@
         var rect = card.getBoundingClientRect();
         var px = (e.clientX - rect.left) / rect.width - 0.5;
         var py = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.setProperty("--rx", (-py * 3).toFixed(2) + "deg");
-        card.style.setProperty("--ry", (px * 3).toFixed(2) + "deg");
+        card.style.setProperty("--rx", (-py * 2).toFixed(2) + "deg");
+        card.style.setProperty("--ry", (px * 2).toFixed(2) + "deg");
       });
       card.addEventListener("pointerleave", function () {
         card.style.removeProperty("--rx");
         card.style.removeProperty("--ry");
-      });
-    });
-  }
-
-  /* ---------- magnetic buttons ---------- */
-  if (finePointer && !reduceMotion) {
-    document.querySelectorAll(".btn").forEach(function (btn) {
-      btn.addEventListener("pointermove", function (e) {
-        if (e.pointerType && e.pointerType !== "mouse") return;
-        var rect = btn.getBoundingClientRect();
-        var mx = (e.clientX - (rect.left + rect.width / 2)) / rect.width;
-        var my = (e.clientY - (rect.top + rect.height / 2)) / rect.height;
-        btn.style.transform = "translate(" + (mx * 5).toFixed(2) + "px," + (my * 3).toFixed(2) + "px)";
-      });
-      btn.addEventListener("pointerleave", function () {
-        btn.style.transform = "";
       });
     });
   }

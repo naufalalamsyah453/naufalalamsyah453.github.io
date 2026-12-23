@@ -213,7 +213,7 @@
     );
     parts.push(
       '<defs><marker id="fc-arrow" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">' +
-        '<path d="M0 0 L10 5 L0 10 Z" fill="var(--flow-accent)"/></marker></defs>'
+        '<path d="M0 0 L10 5 L0 10 Z" fill="var(--accent)"/></marker></defs>'
     );
 
     /* edges first so nodes sit on top */
@@ -225,6 +225,7 @@
       parts.push(
         '<path class="fc-edge" style="--i:' + i + '" d="' + res.d + '" pathLength="1" marker-end="url(#fc-arrow)"/>'
       );
+      parts.push('<path class="fc-flow" style="--i:' + i + '" d="' + res.d + '" pathLength="100"/>');
       if (edge.label) {
         parts.push(
           '<text class="fc-label" x="' + res.label.x + '" y="' + res.label.y +
@@ -264,18 +265,24 @@
     );
   }
 
+  var ICONS = {
+    left: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>',
+    right: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>',
+    upRight: '<svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>'
+  };
+
   /* ------------------------------------------------------------------ */
   /* Page views                                                          */
   /* ------------------------------------------------------------------ */
   function renderNotFound() {
     document.title = t(UI.notFoundTitle) + " — Naufal Alamsyah";
     root.innerHTML =
-      '<div class="pd" style="--card-accent:#60a5fa">' +
+      '<div class="pd">' +
       '<div class="pd-notfound panel" data-reveal>' +
       '<span class="badge">404</span>' +
       "<h1>" + esc(t(UI.notFoundTitle)) + "</h1>" +
       "<p>" + esc(t(UI.notFoundBody)) + "</p>" +
-      '<div class="pd-actions"><a class="btn btn-primary" href="index.html#projects"><span aria-hidden="true">←</span> ' +
+      '<div class="pd-actions"><a class="btn btn-primary" href="index.html#projects">' + ICONS.left + " " +
       esc(t(UI.backProjects)) + "</a></div>" +
       "</div></div>";
   }
@@ -309,7 +316,7 @@
         return (
           '<a class="btn ' + (link.primary ? "btn-primary" : "btn-ghost") + '" href="' + esc(link.url) +
           '" target="_blank" rel="noopener">' + esc(t(link.label)) +
-          ' <span aria-hidden="true">↗</span></a>'
+          " " + ICONS.upRight + "</a>"
         );
       })
       .join("");
@@ -345,15 +352,31 @@
 
     var legend = ["start", "process", "decision", "end"]
       .map(function (type) {
-        return '<li><span class="fc-swatch is-' + type + '" aria-hidden="true"></span>' + esc(t(UI[type])) + "</li>";
+        var rx = type === "start" || type === "end" ? "4.8" : "2.6";
+        return (
+          '<li><svg class="fc-swatch" viewBox="0 0 18 12" aria-hidden="true">' +
+          '<rect class="sw-' + type + '" x="1" y="1.2" width="16" height="9.6" rx="' + rx + '"/></svg>' +
+          esc(t(UI[type])) + "</li>"
+        );
       })
       .join("");
 
     root.innerHTML =
-      '<div class="pd" style="--card-accent:' + esc(accent) + ';--flow-accent:' + esc(accent) + '">' +
+      '<div class="pd">' +
       /* ---------- hero ---------- */
       '<header class="pd-hero">' +
-      '<nav class="pd-crumbs" aria-label="Breadcrumb"><a href="index.html#projects"><span aria-hidden="true">←</span> ' +
+      '<div class="pd-art" data-parallax data-speed="-0.08" aria-hidden="true">' +
+      '<svg class="pd-orbit" viewBox="0 0 240 240" fill="none">' +
+      '<circle class="orbit-ring orbit-ring--a" cx="120" cy="120" r="108"/>' +
+      '<circle class="orbit-ring orbit-ring--b" cx="120" cy="120" r="78"/>' +
+      '<circle class="orbit-ring orbit-ring--c" cx="120" cy="120" r="46"/>' +
+      '<g class="orbit-spin"><circle class="orbit-dot" cx="120" cy="12" r="3.5"/><path class="orbit-tick" d="M120 2v18M228 120h-18M120 238v-18M12 120h18"/></g>' +
+      '<g class="orbit-spin orbit-spin--rev"><circle class="orbit-dot orbit-dot--sm" cx="120" cy="42" r="2.4"/></g>' +
+      '<g class="orbit-spin orbit-spin--slow"><path class="orbit-node" d="M120 120l34-34 32 10"/><circle class="orbit-dot" cx="154" cy="86" r="3.5"/><circle class="orbit-dot orbit-dot--sm" cx="186" cy="96" r="2.8"/></g>' +
+      '</svg>' +
+      '</div>' +
+      
+      '<nav class="pd-crumbs" aria-label="Breadcrumb"><a href="index.html#projects">' + ICONS.left + " " +
       esc(t(UI.all)) + "</a></nav>" +
       '<span class="badge" data-reveal>' + esc(t(project.badge)) + "</span>" +
       '<h1 data-reveal style="--reveal-delay:60ms">' + esc(project.name) + "</h1>" +
@@ -400,11 +423,11 @@
       '<nav class="pd-pager" aria-label="Project navigation">' +
       '<a class="pd-pager-link is-prev" href="project.html?p=' + encodeURIComponent(prev.slug) +
       '" data-cursor-en="' + esc(t(UI.open)) + '" data-cursor-id="' + esc(t(UI.open)) + '">' +
-      '<span class="pd-pager-label"><span aria-hidden="true">←</span> ' + esc(t(UI.previous)) + "</span>" +
+      '<span class="pd-pager-label">' + ICONS.left + " " + esc(t(UI.previous)) + "</span>" +
       "<strong>" + esc(prev.name) + "</strong></a>" +
       '<a class="pd-pager-link is-next" href="project.html?p=' + encodeURIComponent(next.slug) +
       '" data-cursor-en="' + esc(t(UI.open)) + '" data-cursor-id="' + esc(t(UI.open)) + '">' +
-      '<span class="pd-pager-label">' + esc(t(UI.next)) + ' <span aria-hidden="true">→</span></span>' +
+      '<span class="pd-pager-label">' + esc(t(UI.next)) + " " + ICONS.right + "</span>" +
       "<strong>" + esc(next.name) + "</strong></a>" +
       "</nav>" +
       "</div>";
@@ -470,6 +493,7 @@
       renderNotFound();
     }
     activateReveal();
+    if (window.PortfolioParallax) window.PortfolioParallax.refresh();
   }
 
   render();

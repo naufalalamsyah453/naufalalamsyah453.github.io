@@ -56,7 +56,6 @@
       </div>
     </div>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
-    <div class="bg-fx" aria-hidden="true"></div>
 
     <header class="site-header">
       <div class="container nav">
@@ -72,7 +71,8 @@
           <a href="#contact" data-id="Kontak">Contact</a>
           <button class="lang-toggle" type="button" aria-label="Switch language" title="Switch language">ID</button>
           <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
-            <span class="theme-toggle-icon" aria-hidden="true"></span>
+            <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle class="sun-core" cx="12" cy="12" r="4.2"/><g class="sun-rays"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
+            <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path class="moon-body" d="M20.2 14.5A8.3 8.3 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/><path class="moon-spark" d="M17.8 4.2v2.2M16.7 5.3h2.2"/></svg>
           </button>
         </nav>
       </div>
@@ -81,7 +81,35 @@
     <main>
       <!-- ============================== HERO ============================== -->
       <section class="container hero" data-reveal>
-        <div class="hero-copy">
+        <div class="hero-art" data-parallax data-speed="-0.1" aria-hidden="true">
+          <svg class="hero-orbit" viewBox="0 0 320 320" fill="none">
+            <circle class="orbit-ring orbit-ring--a" cx="160" cy="160" r="146"/>
+            <circle class="orbit-ring orbit-ring--b" cx="160" cy="160" r="106"/>
+            <circle class="orbit-ring orbit-ring--c" cx="160" cy="160" r="62"/>
+            <g class="orbit-spin">
+              <circle class="orbit-dot" cx="160" cy="14" r="4"/>
+              <path class="orbit-tick" d="M160 2v22M318 160h-22M160 318v-22M2 160h22"/>
+            </g>
+            <g class="orbit-spin orbit-spin--rev">
+              <circle class="orbit-dot orbit-dot--sm" cx="266" cy="160" r="2.6"/>
+            </g>
+            <g class="orbit-spin orbit-spin--slow">
+              <path class="orbit-node" d="M160 160l86-64 54 36"/>
+              <circle class="orbit-ring orbit-ring--c" cx="246" cy="96" r="14"/>
+              <circle class="orbit-dot" cx="246" cy="96" r="4"/>
+              <circle class="orbit-dot orbit-dot--sm" cx="300" cy="132" r="3"/>
+            </g>
+          </svg>
+          <svg class="hero-dots" viewBox="0 0 132 96" aria-hidden="true">
+            <defs>
+              <pattern id="hero-dots-pat" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.4" fill="currentColor"/>
+              </pattern>
+            </defs>
+            <rect width="132" height="96" fill="url(#hero-dots-pat)"/>
+          </svg>
+        </div>
+        <div class="hero-copy" data-parallax data-speed="0.035">
           <p class="eyebrow">
             <span
               class="typewriter"
@@ -89,7 +117,7 @@
               data-words-id="Pengembang Frontend &amp; Full-Stack|React · Next.js · Laravel|Asisten Pengajar di PeTIK II"
             ></span><span class="caret" aria-hidden="true"></span>
           </p>
-          <h1 data-split>Naufal Gastiadirrijal Fawwaz Alamsyah</h1>
+          <h1 class="hero-name">Naufal Gastiadirrijal Fawwaz Alamsyah</h1>
           <p
             class="lead"
             data-id="Lulusan baru Teknik Informatika dari Telkom University Surabaya. Aku membangun aplikasi web responsif dan rapi dengan React.js, Next.js, dan Laravel — dan saat ini mendampingi mahasiswa sebagai Asisten Pengajar di PeTIK II."
@@ -102,12 +130,12 @@
             Surabaya, Indonesia · Open to Frontend and Full-Stack roles
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="mailto:naufalalamsyah453@gmail.com" data-id="Hubungi saya">
-              Get in touch
-              <span aria-hidden="true">↗</span>
+            <a class="btn btn-primary" href="mailto:naufalalamsyah453@gmail.com">
+              <span data-id="Hubungi saya">Get in touch</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>
             </a>
-            <a class="btn btn-ghost" href="https://github.com/naufalalamsyah453" target="_blank" rel="noopener">GitHub</a>
-            <a class="btn btn-ghost" href="https://www.linkedin.com/in/naufal-g-f-alamsyah" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn-ghost" href="https://github.com/naufalalamsyah453" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 3-2.4 4.3-6 4.6-3.2.3-4.6 1.2-4.6 2"/></svg>GitHub</a>
+            <a class="btn btn-ghost" href="https://www.linkedin.com/in/naufal-g-f-alamsyah" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V17M8 7.4v.1M12 17v-3.6c0-1.5.9-2.4 2.1-2.4s1.9.9 1.9 2.4V17"/></svg>LinkedIn</a>
           </div>
           <ul class="hero-facts">
             <li>
@@ -326,7 +354,7 @@
 
         <div class="grid grid-2 projects-grid" data-stagger>
           <!-- 1 -->
-          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail" style="--card-accent:#f59e0b">
+          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail">
             <div class="project-top">
               <span class="project-index">01</span>
               <span class="badge" data-id="Fork · Aktif">Fork · Active</span>
@@ -348,13 +376,13 @@
               <span class="project-meta">Dec 23, 2026 · Rust</span>
               <span class="project-cta">
                 <span data-id="Lihat detail">View details</span>
-                <span class="cta-arrow" aria-hidden="true">→</span>
+                <span class="cta-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
               </span>
             </div>
           </article>
 
           <!-- 2 -->
-          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail" style="--card-accent:#22c55e">
+          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail">
             <div class="project-top">
               <span class="project-index">02</span>
               <span class="badge" data-id="Fork · Android">Fork · Android</span>
@@ -376,13 +404,13 @@
               <span class="project-meta">Dec 15, 2026 · Kotlin</span>
               <span class="project-cta">
                 <span data-id="Lihat detail">View details</span>
-                <span class="cta-arrow" aria-hidden="true">→</span>
+                <span class="cta-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
               </span>
             </div>
           </article>
 
           <!-- 3 -->
-          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail" style="--card-accent:#34d399">
+          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail">
             <div class="project-top">
               <span class="project-index">03</span>
               <span class="badge" data-id="Fork · Desktop">Fork · Desktop</span>
@@ -405,13 +433,13 @@
               <span class="project-meta">Dec 14, 2026 · Rust</span>
               <span class="project-cta">
                 <span data-id="Lihat detail">View details</span>
-                <span class="cta-arrow" aria-hidden="true">→</span>
+                <span class="cta-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
               </span>
             </div>
           </article>
 
           <!-- 4 -->
-          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail" style="--card-accent:#38bdf8">
+          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail">
             <div class="project-top">
               <span class="project-index">04</span>
               <span class="badge" data-id="Original">Original</span>
@@ -434,13 +462,13 @@
               <span class="project-meta">Nov 30, 2026 · Shell</span>
               <span class="project-cta">
                 <span data-id="Lihat detail">View details</span>
-                <span class="cta-arrow" aria-hidden="true">→</span>
+                <span class="cta-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
               </span>
             </div>
           </article>
 
           <!-- 5 -->
-          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail" style="--card-accent:#a78bfa">
+          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail">
             <div class="project-top">
               <span class="project-index">05</span>
               <span class="badge" data-id="Original">Original</span>
@@ -463,13 +491,13 @@
               <span class="project-meta">Nov 30, 2026 · JavaScript</span>
               <span class="project-cta">
                 <span data-id="Lihat detail">View details</span>
-                <span class="cta-arrow" aria-hidden="true">→</span>
+                <span class="cta-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
               </span>
             </div>
           </article>
 
           <!-- 6 -->
-          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail" style="--card-accent:#60a5fa">
+          <article class="project" data-reveal data-cursor-en="View details" data-cursor-id="Lihat detail">
             <div class="project-top">
               <span class="project-index">06</span>
               <span class="badge" data-id="Fork preview · PWA">Fork preview · PWA</span>
@@ -493,7 +521,7 @@
               <span class="project-meta">Nov 16, 2026 · JavaScript</span>
               <span class="project-cta">
                 <span data-id="Lihat detail">View details</span>
-                <span class="cta-arrow" aria-hidden="true">→</span>
+                <span class="cta-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
               </span>
             </div>
           </article>
@@ -507,7 +535,7 @@
             rel="noopener"
           >
             <span data-id="Lihat semua repositori di GitHub">View all repositories on GitHub</span>
-            <span aria-hidden="true">↗</span>
+            <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
           </a>
         </div>
       </section>
@@ -597,7 +625,7 @@
     </footer>
 
     <a class="to-top" href="#top" aria-label="Back to top" title="Back to top">
-      <span aria-hidden="true">↑</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4"/><path d="m6 10 6-6 6 6"/></svg>
     </a>
 
     <script src="data.js" defer></script>
