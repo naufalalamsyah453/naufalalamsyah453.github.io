@@ -26,7 +26,7 @@
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function applyTheme(theme) {
     root.dataset.theme = theme;
-    if (themeMeta) themeMeta.setAttribute("content", theme === "light" ? "#f6f8fb" : "#070a0f");
+    if (themeMeta) themeMeta.setAttribute("content", theme === "light" ? "#f4f1e8" : "#11130f");
     try {
       localStorage.setItem("theme", theme);
     } catch (e) {}
@@ -43,17 +43,6 @@
         root.classList.remove("theme-anim");
       }, 420);
     });
-  }
-  if (window.matchMedia) {
-    var schemeMq = window.matchMedia("(prefers-color-scheme: light)");
-    var onScheme = function (e) {
-      try {
-        if (localStorage.getItem("theme")) return;
-      } catch (err) {}
-      root.dataset.theme = e.matches ? "light" : "dark";
-    };
-    if (schemeMq.addEventListener) schemeMq.addEventListener("change", onScheme);
-    else if (schemeMq.addListener) schemeMq.addListener(onScheme);
   }
 
   /* ---------- parallax layers (scroll-linked, subtle) ---------- */

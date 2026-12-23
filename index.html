@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,7 @@
       content="Portfolio of Naufal Gastiadirrijal Fawwaz Alamsyah — Software Engineering graduate from Telkom University Surabaya, Frontend & Full-Stack Developer and Teaching Assistant at PeTIK II. React.js, Next.js, Laravel."
     />
     <meta name="author" content="Naufal Gastiadirrijal Fawwaz Alamsyah" />
-    <meta name="theme-color" content="#070a0f" />
+    <meta name="theme-color" content="#f4f1e8" />
     <link rel="canonical" href="https://naufalalamsyah453.github.io/" />
 
     <meta property="og:type" content="website" />
@@ -27,6 +27,12 @@
       content="Frontend and full-stack developer building responsive web applications with React.js, Next.js, and Laravel."
     />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap"
+    />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
 
@@ -36,14 +42,11 @@
         root.classList.add("preload");
         try {
           var saved = localStorage.getItem("theme");
-          var system = window.matchMedia("(prefers-color-scheme: light)").matches
-            ? "light"
-            : "dark";
-          root.dataset.theme = saved || system;
+          root.dataset.theme = saved === "dark" ? "dark" : "light";
           var lang = localStorage.getItem("lang");
           if (lang === "id" || lang === "en") root.lang = lang;
         } catch (e) {
-          root.dataset.theme = "dark";
+          root.dataset.theme = "light";
         }
       })();
     </script>
@@ -153,6 +156,40 @@
           </ul>
         </div>
       </section>
+
+      <!-- ============================== TICKER ============================== -->
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <ul class="ticker-group">
+            <li>React.js</li>
+            <li>Next.js</li>
+            <li>TypeScript</li>
+            <li>Tailwind CSS</li>
+            <li>Laravel</li>
+            <li>PHP</li>
+            <li>MySQL</li>
+            <li>PostgreSQL</li>
+            <li>Rust</li>
+            <li>Kotlin</li>
+            <li>Bash</li>
+            <li>Git</li>
+          </ul>
+          <ul class="ticker-group">
+            <li>React.js</li>
+            <li>Next.js</li>
+            <li>TypeScript</li>
+            <li>Tailwind CSS</li>
+            <li>Laravel</li>
+            <li>PHP</li>
+            <li>MySQL</li>
+            <li>PostgreSQL</li>
+            <li>Rust</li>
+            <li>Kotlin</li>
+            <li>Bash</li>
+            <li>Git</li>
+          </ul>
+        </div>
+      </div>
 
       <!-- ============================== ABOUT ============================== -->
       <section class="section container" id="about">
@@ -340,7 +377,8 @@
       </section>
 
       <!-- ============================== PROJECTS ============================== -->
-      <section class="section container" id="projects">
+      <section class="section projects-band" id="projects">
+        <div class="container">
         <div class="section-head">
           <h2 class="section-title" data-reveal>
             <span class="section-num">04</span>
@@ -538,6 +576,7 @@
             <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
           </a>
         </div>
+        </div>
       </section>
 
       <!-- ============================== ORGANIZATION ============================== -->
@@ -600,6 +639,7 @@
 
       <!-- ============================== CONTACT ============================== -->
       <section class="section container" id="contact">
+        <div class="contact-card">
         <h2 class="section-title" data-reveal>
           <span class="section-num">07</span>
           <span data-id="Kontak">Contact</span>
@@ -614,13 +654,22 @@
           <li><span>GitHub</span><a href="https://github.com/naufalalamsyah453" target="_blank" rel="noopener">github.com/naufalalamsyah453</a></li>
           <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/naufal-g-f-alamsyah" target="_blank" rel="noopener">linkedin.com/in/naufal-g-f-alamsyah</a></li>
         </ul>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© <span id="year">2026</span> Naufal Alamsyah</span>
-        <span class="muted" data-id="Dibangun dengan HTML, CSS, dan JavaScript murni.">Built with vanilla HTML, CSS and JavaScript.</span>
+        <div class="footer-brand">
+          <span class="footer-logo">NA<span>.</span></span>
+          <p data-id="Membangun antarmuka web yang rapi, cepat, dan ramah pengguna — dari Jombang, Indonesia.">
+            Building clean, fast and user-friendly web interfaces — from Jombang, Indonesia.
+          </p>
+        </div>
+        <div class="footer-side">
+          <span class="footer-note">© <span id="year">2026</span> Naufal Alamsyah</span>
+          <span class="muted" data-id="Dibangun dengan HTML, CSS, dan JavaScript murni.">Built with vanilla HTML, CSS and JavaScript.</span>
+        </div>
       </div>
     </footer>
 
