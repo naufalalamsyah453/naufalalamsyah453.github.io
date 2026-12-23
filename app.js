@@ -177,8 +177,30 @@
     pinTop = siteHeader && siteHeader.offsetHeight ? siteHeader.offsetHeight : 68;
     pinSection.style.setProperty("--pin-top", pinTop + "px");
     pinTrack.style.setProperty("--pin-x", "0px");
-    pinTravel = Math.max(0, pinTrack.scrollWidth - pinViewport.clientWidth);
-    var count = pinTrack.querySelectorAll(".project").length;
+    /*
+     * Travel is measured from the last card's real right edge, not from
+     * pinTrack.scrollWidth: Firefox resolves width:max-content on this flex
+     * track to the sum of the cards' max-content text widths (~3x wider than
+     * the laid-out cards), which made the pin scroll far past the last card
+     * and leave a blank stage.
+     */
+    var cards = pinTrack.querySelectorAll(".project");
+    var lastCard = cards.length ? cards[cards.length - 1] : null;
+    var padRight = 0;
+    if (window.getComputedStyle) {
+      padRight = parseFloat(window.getComputedStyle(pinTrack).paddingRight) || 0;
+    }
+    if (lastCard && pinViewport.getBoundingClientRect) {
+      var lastRect = lastCard.getBoundingClientRect();
+      var viewportRect = pinViewport.getBoundingClientRect();
+      pinTravel = Math.max(
+        0,
+        lastRect.right - viewportRect.left + padRight - pinViewport.clientWidth
+      );
+    } else {
+      pinTravel = Math.max(0, pinTrack.scrollWidth - pinViewport.clientWidth);
+    }
+    var count = cards.length;
     if (pinTotal) pinTotal.textContent = String(count).padStart(2, "0");
     var stageHeight = Math.max(0, window.innerHeight - pinTop);
     pinSection.style.height = stageHeight + pinTravel + "px";
