@@ -4132,3 +4132,38 @@ body.konami {
 @media (max-width: 760px) {
   .section-ghost { display: none; }
 }
+
+/* Hero portrait inside the lime frame */
+.hero-art { padding: 10px; }
+.hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1.5px solid var(--edge);
+  border-radius: clamp(16px, 1.9vw, 25px);
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .hero .hero-art {
+    display: grid;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: min(100%, 320px);
+    margin: 0 auto 1.6rem;
+  }
+}
+
+/* No text selection or long-press menu; form fields stay usable */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}

@@ -1643,3 +1643,8 @@
     body.classList.remove("lang-fade");
   });
 })();
+
+/* Block the right-click / long-press context menu. */
+document.addEventListener("contextmenu", function (event) {
+  event.preventDefault();
+});
