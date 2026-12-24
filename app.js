@@ -78,6 +78,7 @@
   }
   function parallaxTick() {
     if (reduceMotion) return;
+    if (deck && deck.active) return;
     var vh = window.innerHeight || 1;
     var i;
     for (i = 0; i < parallaxEls.length; i++) {
@@ -142,6 +143,7 @@
   }
 
   function updatePinnedProjects() {
+    if (deck && deck.active) return;
     if (!pinSection || !pinSection.classList.contains("is-pinned")) return;
     var rect = pinSection.getBoundingClientRect();
     var p = pinTravel > 0 ? (pinTop - rect.top) / pinTravel : 0;
@@ -160,6 +162,10 @@
   }
 
   function refreshPinnedProjects() {
+    if (deck && deck.active) {
+      deckMeasure();
+      return;
+    }
     if (!pinSection) return;
     var on = pinEnabled();
     pinSection.classList.toggle("is-pinned", on);
@@ -220,6 +226,10 @@
       if (!keyboard) return;
       var first = pinTrack.querySelector(".project");
       if (!first) return;
+      if (deck && deck.active) {
+        deckFocusProject(card, first);
+        return;
+      }
       var p = Math.max(0, Math.min(1, (card.offsetLeft - first.offsetLeft) / pinTravel));
       var targetY =
         pinSection.getBoundingClientRect().top + window.scrollY - pinTop + p * pinTravel;
@@ -298,6 +308,10 @@
   }
 
   function refreshPinnedSections() {
+    if (deck && deck.active) {
+      deckMeasure();
+      return;
+    }
     if (!pinItems.length) return;
     var siteHeader = document.querySelector(".site-header");
     pinTop = siteHeader && siteHeader.offsetHeight ? siteHeader.offsetHeight : pinTop;
@@ -348,6 +362,7 @@
   }
 
   function updatePinnedSections() {
+    if (deck && deck.active) return;
     if (!pinItems || !pinItems.length) return;
     /* read every section before writing any custom property (avoids layout thrash) */
     var states = [];
@@ -401,7 +416,8 @@
   var toTop = document.querySelector(".to-top");
   var paintPageBar = function () {};
   function onScroll() {
-    parallaxTick();
+    if (deck && deck.active) deckUpdate();
+    else parallaxTick();
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
     if (progress) progress.style.width = Math.min(100, Math.max(0, pct)) + "%";
@@ -849,6 +865,348 @@
   }
   refreshScrollbars();
 
+  /* ---------- deck mode: one fixed screen per section ----------
+     Wide, fine-pointer screens keep a single full-viewport stage. Scroll
+     never moves the page itself; each scroll slice swaps the active scene
+     (old content slides up and fades, new content rises in) and drives the
+     inner motion of that scene. Small screens and reduced motion keep the
+     normal scrolling page. */
+  var deckQuery = window.matchMedia
+    ? window.matchMedia(
+        "(min-width: 1024px) and (min-height: 640px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+      )
+    : null;
+  var deckTicker = document.querySelector("main > .ticker");
+  var deck = {
+    active: false,
+    scenes: [],
+    spacer: null,
+    vh: 0,
+    top: 68,
+    gap: 0.22 /* width of the scene swap, in viewport heights */,
+    projTravel: 0,
+    expEntries: [],
+    expOffsets: [],
+    current: -1,
+    lastU: -1
+  };
+
+  function deckClamp01(t) {
+    return t < 0 ? 0 : t > 1 ? 1 : t;
+  }
+  function deckSmooth(t) {
+    t = deckClamp01(t);
+    return t * t * (3 - 2 * t);
+  }
+  function deckAllowed() {
+    return !!(deckQuery && deckQuery.matches) && !reduceMotion;
+  }
+  function deckIndexFor(el) {
+    if (!el || !deck.active || !deck.scenes.length) return -1;
+    for (var i = 0; i < deck.scenes.length; i++) {
+      var sc = deck.scenes[i];
+      if (sc === el || (sc.contains && sc.contains(el))) return i;
+    }
+    return -1;
+  }
+  function deckScrollTarget(el) {
+    var i = deckIndexFor(el);
+    return i < 0 ? null : i * (deck.vh || window.innerHeight || 1);
+  }
+  function deckFocusProject(card, first) {
+    var idx = deckIndexFor(pinSection);
+    if (idx < 0 || !deck.projTravel) return;
+    var p = deckClamp01((card.offsetLeft - first.offsetLeft) / deck.projTravel);
+    animateTo((idx + p * (1 - deck.gap)) * (deck.vh || window.innerHeight || 1));
+  }
+
+  function setupDeck() {
+    if (deck.active) return;
+    /* landing page only: it has the hero scene and the pinned projects band */
+    if (!document.querySelector("main > .hero") || !pinSection) return;
+    var scenes = [];
+    Array.prototype.forEach.call(document.querySelectorAll("main > *"), function (el) {
+      if (el !== deckTicker) scenes.push(el);
+    });
+    /* The footer stays in normal flow after the deck scroll space: you scroll
+       from Contact into it like an ordinary page end, with no parallax. */
+    if (scenes.length < 2) return;
+
+    deck.scenes = scenes;
+    deck.active = true;
+    root.classList.add("deck-mode");
+
+    /* reveal-on-scroll would fire all at once on fixed scenes; the deck
+       drives its own motion instead, so show every revealed block. */
+    if (revealObserver) revealObserver.disconnect();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-reveal]"), function (el) {
+      el.classList.remove("will-reveal");
+      el.classList.add("is-visible");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-parallax]"), function (el) {
+      el.style.transform = "";
+    });
+
+    if (!deck.spacer) {
+      deck.spacer = document.createElement("div");
+      deck.spacer.className = "deck-spacer";
+      deck.spacer.setAttribute("aria-hidden", "true");
+      body.appendChild(deck.spacer);
+    }
+    var foot = document.querySelector("body > .site-footer");
+    if (foot && deck.spacer.nextSibling !== foot) body.insertBefore(deck.spacer, foot);
+
+    scenes.forEach(function (scene, i) {
+      scene.setAttribute("data-deck-scene", String(i));
+      if (scene.classList.contains("pin-section") || scene.hasAttribute("data-projects-pin")) {
+        scene.classList.add("is-pinned");
+        scene.style.removeProperty("height");
+        scene.style.removeProperty("--pin-top");
+      }
+    });
+    if (deckTicker) deckTicker.classList.add("deck-ticker");
+
+    deckMeasure();
+  }
+
+  function deckMeasure() {
+    if (!deck.active) return;
+    var headerEl = document.querySelector(".site-header");
+    deck.top = headerEl && headerEl.offsetHeight ? headerEl.offsetHeight : 68;
+    root.style.setProperty("--deck-top", deck.top + "px");
+    deck.vh = window.innerHeight || 1;
+    /* header keeps its own height in flow, so take it out of the spacer */
+    deck.spacer.style.height =
+      Math.max(deck.vh, deck.scenes.length * deck.vh - deck.top) + "px";
+    if (pageBar) paintPageBar(false);
+
+    var exp = document.getElementById("experience");
+    if (exp) {
+      var entries = Array.prototype.slice.call(exp.querySelectorAll(".timeline-track .entry"));
+      var maxH = 0;
+      for (var e = 0; e < entries.length; e++) {
+        if (entries[e].offsetHeight > maxH) maxH = entries[e].offsetHeight;
+      }
+      deck.expEntries = entries;
+      exp.style.setProperty("--pin-step-h", maxH + "px");
+      var total = exp.querySelector("[data-pin-step-total]");
+      if (total) total.textContent = String(entries.length).padStart(2, "0");
+      deck.expOffsets = entries.map(function (en) {
+        return en.offsetTop;
+      });
+    }
+
+    if (pinSection && pinTrack && pinViewport) {
+      pinTrack.style.setProperty("--pin-x", "0px");
+      var cards = pinTrack.querySelectorAll(".project");
+      var lastCard = cards.length ? cards[cards.length - 1] : null;
+      var padRight = 0;
+      if (window.getComputedStyle) {
+        padRight = parseFloat(window.getComputedStyle(pinTrack).paddingRight) || 0;
+      }
+      pinTravel = lastCard
+        ? Math.max(0, lastCard.offsetLeft + lastCard.offsetWidth + padRight - pinViewport.clientWidth)
+        : 0;
+      deck.projTravel = pinTravel;
+      if (pinTotal) pinTotal.textContent = String(cards.length).padStart(2, "0");
+    }
+
+    deck.lastU = -1;
+    deckUpdate(true);
+  }
+
+  /* Each scene gets its own way of arriving and leaving, so the deck never
+     feels like the same slide repeated. x is in vw, y in vh, r in degrees. */
+  var DECK_MOVE = {
+    hero: { in: { x: 0, y: 0, r: 0, s: 1 }, out: { x: 0, y: -8, r: 0, s: 0.96 } },
+    about: { in: { x: 7, y: 0, r: 1.4, s: 0.97 }, out: { x: 0, y: -7, r: 0, s: 0.97 } },
+    skills: { in: { x: 0, y: 8, r: 0, s: 0.96 }, out: { x: -7, y: 0, r: -1.3, s: 0.97 } },
+    experience: { in: { x: -7, y: 0, r: -1.3, s: 0.97 }, out: { x: 0, y: -8, r: 0, s: 0.96 } },
+    projects: { in: { x: 8, y: 0, r: 0, s: 0.95 }, out: { x: -8, y: 0, r: 0, s: 0.95 } },
+    organization: { in: { x: 0, y: 8, r: 0.7, s: 0.97 }, out: { x: 7, y: 0, r: 1.2, s: 0.97 } },
+    education: { in: { x: 6, y: 0, r: 1.2, s: 0.97 }, out: { x: 0, y: -7, r: 0, s: 0.97 } },
+    contact: { in: { x: 0, y: 8, r: 0, s: 0.94 }, out: { x: 0, y: 0, r: 0, s: 1 } }
+  };
+  var DECK_MOVE_DEFAULT = {
+    in: { x: 0, y: 8, r: 0, s: 0.96 },
+    out: { x: 0, y: -7, r: 0, s: 0.97 }
+  };
+
+  function deckUpdate(force) {
+    if (!deck.active) return;
+    var vw = window.innerWidth || 1;
+    var vh = deck.vh || window.innerHeight || 1;
+    var u = (window.scrollY || 0) / vh;
+    if (!force && Math.abs(u - deck.lastU) < 0.0002) return;
+    deck.lastU = u;
+    var scenes = deck.scenes;
+    var N = scenes.length;
+    var gap = deck.gap;
+    var half = gap / 2;
+    var i;
+
+    for (i = 0; i < N; i++) {
+      var scene = scenes[i];
+      var arrive = deckSmooth((u - (i - gap)) / gap);
+      var leave = i < N - 1 ? deckSmooth((u - (i + 1 - gap)) / gap) : 0;
+      var show = arrive > 0.001 && leave < 0.999;
+      if (!show) {
+        if (scene.style.visibility !== "hidden") {
+          scene.style.visibility = "hidden";
+          scene.style.opacity = "0";
+          scene.style.pointerEvents = "none";
+        }
+        continue;
+      }
+      var mv = DECK_MOVE[scene.id] || DECK_MOVE_DEFAULT;
+      var ia = 1 - arrive;
+      var ld = leave;
+      var x = ((ia * mv.in.x + ld * mv.out.x) * vw) / 100;
+      var y = ((ia * mv.in.y + ld * mv.out.y) * vh) / 100;
+      var rot = ia * mv.in.r + ld * mv.out.r;
+      var sc = 1 - ia * (1 - mv.in.s) - ld * (1 - mv.out.s);
+      scene.style.visibility = "visible";
+      scene.style.opacity = (arrive * (1 - leave)).toFixed(3);
+      scene.style.transform =
+        "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" +
+        rot.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
+      scene.style.setProperty("--scene-a", arrive.toFixed(3));
+      scene.style.setProperty("--scene-d", leave.toFixed(3));
+      scene.style.pointerEvents = arrive >= 0.5 && leave <= 0.5 ? "auto" : "none";
+    }
+
+    /* Projects scene: horizontal card travel driven by its own scroll slice. */
+    if (pinSection && pinTrack) {
+      var pIdx = deckIndexFor(pinSection);
+      if (pIdx >= 0) {
+        var pq = deckClamp01((u - pIdx) / (1 - gap));
+        var travel = deck.projTravel || pinTravel || 0;
+        var hold = 0.05;
+        var hp = deckClamp01((pq - hold) / (1 - hold * 2));
+        pinTrack.style.setProperty("--pin-x", (-hp * travel).toFixed(2) + "px");
+        pinSection.style.setProperty("--pin-p", pq.toFixed(4));
+        pinSection.style.setProperty("--sp", hp.toFixed(3));
+        if (pinBar) pinBar.style.transform = "scaleX(" + hp.toFixed(4) + ")";
+        if (pinIndex) {
+          var count = pinTrack.querySelectorAll(".project").length;
+          var cur = count > 1 ? Math.round(hp * (count - 1)) + 1 : 1;
+          var label = String(cur).padStart(2, "0");
+          if (pinIndex.textContent !== label) pinIndex.textContent = label;
+        }
+      }
+    }
+
+    /* Pinned story scenes: reuse the --pin-p rules, plus step-through roles. */
+    for (var k = 0; k < pinItems.length; k++) {
+      var it = pinItems[k];
+      var idx = deckIndexFor(it.sec);
+      if (idx < 0) continue;
+      var q = deckClamp01((u - idx) / (1 - gap));
+      it.sec.style.setProperty("--pin-p", q.toFixed(4));
+      it.sec.style.setProperty("--sp", q.toFixed(3));
+      if (it.entries.length > 1) {
+        var s = pinStepPosition(q, it.entries.length);
+        var lo = Math.floor(s);
+        if (lo > it.entries.length - 1) lo = it.entries.length - 1;
+        var hi = Math.min(lo + 1, it.entries.length - 1);
+        var frac = s - lo;
+        var yStep =
+          (deck.expOffsets[lo] || 0) * (1 - frac) + (deck.expOffsets[hi] || 0) * frac;
+        it.sec.style.setProperty("--pin-step-y", yStep.toFixed(2) + "px");
+        if (it.stepBar) it.stepBar.style.transform = "scaleX(" + q.toFixed(4) + ")";
+        if (it.stepIndex) {
+          var active = Math.max(0, Math.min(it.entries.length - 1, Math.round(s)));
+          var lbl = String(active + 1).padStart(2, "0");
+          if (it.stepIndex.textContent !== lbl) it.stepIndex.textContent = lbl;
+        }
+      }
+    }
+
+    /* Opening scene: layer parallax + ticker strip that leaves with it. */
+    var hero = scenes[0];
+    if (hero) {
+      hero.style.setProperty("--scene-p", deckClamp01(u / (1 - gap)).toFixed(3));
+    }
+    if (deckTicker) {
+      var heroLeave = N > 1 ? deckSmooth((u - (1 - gap)) / gap) : 0;
+      deckTicker.style.opacity = (1 - heroLeave).toFixed(3);
+      deckTicker.style.transform = "translate3d(0," + (heroLeave * 46).toFixed(1) + "px,0)";
+    }
+
+    /* Active nav link follows the scene that owns the screen. */
+    var current = Math.max(0, Math.min(N - 1, Math.floor(u + half)));
+    if (current !== deck.current) {
+      deck.current = current;
+      var id = scenes[current].id;
+      Array.prototype.forEach.call(document.querySelectorAll(".nav-links a[href^='#']"), function (link) {
+        link.classList.toggle("is-active", !!id && link.getAttribute("href") === "#" + id);
+      });
+    }
+  }
+
+  function teardownDeck() {
+    if (!deck.active) return;
+    deck.active = false;
+    deck.current = -1;
+    root.classList.remove("deck-mode");
+    root.style.removeProperty("--deck-top");
+    if (deck.spacer && deck.spacer.parentNode) deck.spacer.parentNode.removeChild(deck.spacer);
+    if (deckTicker) {
+      deckTicker.classList.remove("deck-ticker");
+      deckTicker.style.opacity = "";
+      deckTicker.style.transform = "";
+    }
+    for (var i = 0; i < deck.scenes.length; i++) {
+      var scene = deck.scenes[i];
+      scene.removeAttribute("data-deck-scene");
+      ["visibility", "opacity", "transform", "pointer-events", "--pin-p", "--sp", "--scene-p",
+        "--scene-a", "--scene-d", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
+        scene.style.removeProperty(prop);
+      });
+      if (scene.classList.contains("pin-section") || scene.hasAttribute("data-projects-pin")) {
+        scene.classList.remove("is-pinned");
+      }
+    }
+    deck.scenes = [];
+    deck.lastU = -1;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-reveal]"), function (el) {
+      el.classList.remove("is-visible");
+    });
+    refreshPinnedProjects();
+    refreshPinnedSections();
+    observeReveal(document.querySelectorAll("[data-reveal]"));
+    if (window.PortfolioParallax) window.PortfolioParallax.refresh();
+    refreshScrollbars();
+    onScroll();
+  }
+
+  function deckSync() {
+    if (deckAllowed()) setupDeck();
+    else teardownDeck();
+  }
+
+  window.PortfolioDeck = {
+    sync: deckSync,
+    update: function () {
+      deckUpdate(true);
+    }
+  };
+  if (deckQuery && deckQuery.addEventListener) {
+    deckQuery.addEventListener("change", deckSync);
+  }
+  deckSync();
+  if (deck.active && location.hash) {
+    var deepEl = null;
+    try {
+      deepEl = document.querySelector(location.hash);
+    } catch (err) {}
+    var deepY = deckScrollTarget(deepEl);
+    if (deepY !== null && deepY > 0) {
+      window.scrollTo(0, deepY);
+      deckUpdate(true);
+    }
+  }
+
   /* ---------- page transitions (curtain) ---------- */
   var curtain = document.querySelector(".page-curtain");
   var transitioning = false;
@@ -904,7 +1262,10 @@
         try {
           anchor = document.querySelector(href);
         } catch (err) {}
-        if (anchor) animateTo(anchorScrollY(anchor));
+        if (anchor) {
+          var deckY = deckScrollTarget(anchor);
+          animateTo(deckY !== null ? deckY : anchorScrollY(anchor));
+        }
       }
       if (history.replaceState) history.replaceState(null, "", href);
       return;
@@ -922,7 +1283,10 @@
       if (url.hash) {
         e.preventDefault();
         var selfAnchor = document.querySelector(url.hash);
-        if (selfAnchor) animateTo(anchorScrollY(selfAnchor));
+        if (selfAnchor) {
+          var selfDeckY = deckScrollTarget(selfAnchor);
+          animateTo(selfDeckY !== null ? selfDeckY : anchorScrollY(selfAnchor));
+        }
         if (history.replaceState) history.replaceState(null, "", url.hash);
       }
       return;
@@ -948,11 +1312,16 @@
           el = document.querySelector(pendingHash);
         } catch (err) {}
         if (el) {
+          var pendingDeckY = deckScrollTarget(el);
           var head = document.querySelector(".site-header");
           var offset = el.hasAttribute("data-projects-pin") || el.hasAttribute("data-pin-section")
             ? (head && head.offsetHeight ? head.offsetHeight : pinTop)
             : 84;
-          animateTo(el.getBoundingClientRect().top + window.scrollY - offset);
+          animateTo(
+            pendingDeckY !== null
+              ? pendingDeckY
+              : el.getBoundingClientRect().top + window.scrollY - offset
+          );
           if (history.replaceState) history.replaceState(null, "", pendingHash);
         }
       },
@@ -967,7 +1336,7 @@
       return !el.classList.contains("will-reveal") && !el.classList.contains("is-visible");
     });
     if (!list.length) return;
-    if (reduceMotion || !("IntersectionObserver" in window)) {
+    if (reduceMotion || (deck && deck.active) || !("IntersectionObserver" in window)) {
       list.forEach(function (el) {
         el.classList.add("is-visible");
       });
@@ -1033,6 +1402,7 @@
   if (sections.length && "IntersectionObserver" in window) {
     var navObserver = new IntersectionObserver(
       function (entries) {
+        if (deck && deck.active) return;
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           navLinks.forEach(function (link) {

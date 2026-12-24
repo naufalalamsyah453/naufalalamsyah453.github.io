@@ -1,0 +1,10 @@
+{
+  "name": "naufalalamsyah453.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal portfolio site (static HTML, CSS, JS).",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
