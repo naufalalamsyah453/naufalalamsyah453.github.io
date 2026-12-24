@@ -1114,6 +1114,10 @@
           (deck.expOffsets[lo] || 0) * (1 - frac) + (deck.expOffsets[hi] || 0) * frac;
         it.sec.style.setProperty("--pin-step-y", yStep.toFixed(2) + "px");
         if (it.stepBar) it.stepBar.style.transform = "scaleX(" + q.toFixed(4) + ")";
+        var shown = Math.max(0, Math.min(it.entries.length - 1, Math.round(s)));
+        for (var n = 0; n < it.entries.length; n++) {
+          it.entries[n].classList.toggle("is-current", n === shown);
+        }
         if (it.stepIndex) {
           var active = Math.max(0, Math.min(it.entries.length - 1, Math.round(s)));
           var lbl = String(active + 1).padStart(2, "0");
@@ -1131,6 +1135,13 @@
       var heroLeave = N > 1 ? deckSmooth((u - (1 - gap)) / gap) : 0;
       deckTicker.style.opacity = (1 - heroLeave).toFixed(3);
       deckTicker.style.transform = "translate3d(0," + (heroLeave * 46).toFixed(1) + "px,0)";
+    }
+
+    /* The footer scrolls up over the last scene: recentre it in the room left. */
+    var siteFoot = document.querySelector("body > .site-footer");
+    if (siteFoot) {
+      var cover = Math.max(0, vh - siteFoot.getBoundingClientRect().top);
+      scenes[N - 1].style.paddingBottom = cover.toFixed(0) + "px";
     }
 
     /* Active nav link follows the scene that owns the screen. */
@@ -1160,7 +1171,7 @@
       var scene = deck.scenes[i];
       scene.removeAttribute("data-deck-scene");
       ["visibility", "opacity", "transform", "pointer-events", "--pin-p", "--sp", "--scene-p",
-        "--scene-a", "--scene-d", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
+        "--scene-a", "--scene-d", "padding-bottom", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
         scene.style.removeProperty(prop);
       });
       if (scene.classList.contains("pin-section") || scene.hasAttribute("data-projects-pin")) {

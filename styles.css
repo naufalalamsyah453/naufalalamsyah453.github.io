@@ -3990,3 +3990,145 @@ body.konami {
     padding: 0.72rem 0.95rem;
   }
 }
+
+/* ==========================================================================
+   Layout polish: one shared grid for every deck scene (title rail on the
+   left, content on the right). Same palette and parallax.
+   ========================================================================== */
+.deck-mode .pin-section.is-pinned:not(#contact) .pin-stage > .container {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+  column-gap: clamp(2rem, 4vw, 4rem);
+  align-content: center;
+  align-items: start;
+}
+
+.deck-mode .pin-section.is-pinned:not(#contact) .section-title {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin: 0;
+  padding-top: 0.2rem;
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+}
+
+.deck-mode .pin-section.is-pinned:not(#contact) .section-title::after {
+  flex: none;
+  width: 72px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lime);
+  box-shadow: 2px 2px 0 var(--edge);
+}
+
+.deck-mode .pin-section.is-pinned:not(#contact) .pin-stage > .container > :not(.section-title) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* About: stacked, one large statement then the detail */
+.deck-mode #about .prose {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.4rem;
+  max-width: 68ch;
+}
+
+.deck-mode #about .prose p { margin: 0; }
+
+.deck-mode #about .prose p:first-child {
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  line-height: 1.6;
+}
+
+.deck-mode #about .prose p + p {
+  padding-top: 1.4rem;
+  border-top: 1.5px solid var(--border-strong);
+}
+
+/* Skills: level cards */
+.deck-mode #skills .grid { gap: 1.1rem; align-items: stretch; }
+.deck-mode #skills .panel,
+.deck-mode #skills .panel:nth-child(even) { rotate: none; }
+
+/* Experience: roles share one cell and swap, so nothing gets cropped */
+.deck-mode #experience.is-pinned .timeline {
+  height: auto;
+  margin: 0;
+  padding: 0 8px 8px 0;
+  overflow: visible;
+}
+
+.deck-mode #experience.is-pinned .timeline::before { display: none; }
+
+.deck-mode #experience.is-pinned .timeline-track {
+  display: grid;
+  transform: none;
+  margin: 0;
+  padding: 0;
+}
+
+.deck-mode #experience.is-pinned .timeline-track .entry {
+  grid-area: 1 / 1;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 34px;
+  transition: opacity 0.35s var(--ease), translate 0.45s var(--ease), visibility 0.35s;
+}
+
+.deck-mode #experience.is-pinned .timeline-track .entry::before { display: none; }
+
+.deck-mode #experience.is-pinned .timeline-track .entry.is-current {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Hero: copy and artwork as two balanced columns */
+@media (min-width: 981px) {
+  .deck-mode main > .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .deck-mode .hero-copy { grid-column: 1; grid-row: 1; }
+
+  .deck-mode .hero-art {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    right: auto;
+    bottom: auto;
+    justify-self: end;
+    width: min(100%, 380px, 54vh);
+  }
+
+  .deck-mode .hero-name {
+    font-size: clamp(2.4rem, min(5vw, 8.6vh), 4.4rem);
+    line-height: 1.02;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .deck-mode .hero-facts {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 1.2rem;
+    align-items: end;
+  }
+
+  .deck-mode .hero-facts span { line-height: 1.5; }
+}
+
+@media (max-width: 760px) {
+  .section-ghost { display: none; }
+}
