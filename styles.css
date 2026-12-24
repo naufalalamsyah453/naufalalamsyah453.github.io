@@ -1994,7 +1994,7 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   bottom: 0;
   z-index: 350;
   display: block;
-  width: clamp(340px, 56vw, 620px);
+  width: clamp(360px, 88vw, 960px);
   height: clamp(120px, 15vw, 156px);
   padding: 0;
   border: 0;
@@ -2014,10 +2014,10 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   width: 100%;
   /* much taller than the visible peek so the flat base stays far below
      the viewport, even while the tip is pulled up */
-  height: clamp(280px, 36vw, 420px);
+  height: clamp(300px, 46vw, 540px);
   transform: translateX(-50%);
   display: block;
-  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  background: linear-gradient(180deg, var(--lime-soft), var(--lime));
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   filter: drop-shadow(0 -2px 0 var(--border-strong))
     drop-shadow(0 -12px 20px rgba(17, 19, 15, 0.34));
