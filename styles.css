@@ -4167,3 +4167,45 @@ textarea {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* CV: actions under About, preview opens beside the text (no popup) */
+.cv-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; }
+.cv-toggle .cv-hide,
+.cv-toggle[aria-expanded="true"] .cv-show { display: none; }
+.cv-toggle[aria-expanded="true"] .cv-hide { display: inline; }
+
+.cv-preview {
+  margin-top: 1.4rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  border: 1.5px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+}
+.cv-preview[hidden] { display: none; }
+.cv-preview img { display: block; width: 100%; height: auto; }
+
+@media (min-width: 981px) {
+  #about.cv-open .about-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  #about.cv-open .prose p + p { display: none; }
+  #about.cv-open .prose p:first-child { font-size: 0.98rem; line-height: 1.7; }
+  #about.cv-open .cv-preview {
+    height: calc(100vh - var(--deck-top, 68px) - 5.5rem);
+    margin: 0 8px 0 0;
+  }
+}
+
+/* Give the open CV more room so it reads without zooming */
+.deck-mode #about.cv-open.is-pinned .pin-stage > .container {
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 2rem;
+}
+@media (min-width: 981px) {
+  #about.cv-open .about-body { grid-template-columns: minmax(230px, 1fr) minmax(0, 2.6fr); }
+}

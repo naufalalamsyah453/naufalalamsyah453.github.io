@@ -1648,3 +1648,17 @@
 document.addEventListener("contextmenu", function (event) {
   event.preventDefault();
 });
+
+/* Inline CV preview in About. */
+(function () {
+  var button = document.querySelector(".cv-toggle");
+  var panel = document.getElementById("cv-preview");
+  if (!button || !panel) return;
+  button.addEventListener("click", function () {
+    var open = panel.hidden;
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    document.getElementById("about").classList.toggle("cv-open", open);
+    window.dispatchEvent(new Event("resize"));
+  });
+})();
