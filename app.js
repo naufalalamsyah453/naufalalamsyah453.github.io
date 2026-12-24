@@ -1649,16 +1649,65 @@ document.addEventListener("contextmenu", function (event) {
   event.preventDefault();
 });
 
-/* Inline CV preview in About. */
+/* Inline CV preview in About, animated both ways. */
 (function () {
   var button = document.querySelector(".cv-toggle");
   var panel = document.getElementById("cv-preview");
   if (!button || !panel) return;
-  button.addEventListener("click", function () {
-    var open = panel.hidden;
+  var about = document.getElementById("about");
+  var text = about.querySelector(".about-text");
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var wide = window.matchMedia("(min-width: 981px)");
+  var busy = false;
+  var EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  /* Wide screens slide the sheet in from the right; narrow ones unfold it downward. */
+  function closedFrame() {
+    return wide.matches
+      ? { opacity: 0, transform: "translateX(64px) scale(0.96)" }
+      : { opacity: 0, height: "0px", marginTop: "0px" };
+  }
+  function openFrame() {
+    return wide.matches
+      ? { opacity: 1, transform: "none" }
+      : { opacity: 1, height: panel.offsetHeight + "px", marginTop: getComputedStyle(panel).marginTop };
+  }
+  function fadeText() {
+    text.animate(
+      [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+      { duration: 380, easing: EASE }
+    );
+  }
+  function setOpen(open) {
     panel.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-    document.getElementById("about").classList.toggle("cv-open", open);
+    about.classList.toggle("cv-open", open);
     window.dispatchEvent(new Event("resize"));
+  }
+
+  button.addEventListener("click", function () {
+    if (busy) return;
+    var open = panel.hidden;
+    button.setAttribute("aria-expanded", String(open));
+    if (motion.matches || !panel.animate) {
+      setOpen(open);
+      return;
+    }
+    busy = true;
+    if (open) {
+      setOpen(true);
+      fadeText();
+      panel.animate([closedFrame(), openFrame()], { duration: 520, easing: EASE }).onfinish = function () {
+        busy = false;
+        window.dispatchEvent(new Event("resize"));
+      };
+    } else {
+      var out = panel.animate([openFrame(), closedFrame()], { duration: 300, easing: "ease-in", fill: "forwards" });
+      out.onfinish = function () {
+        setOpen(false);
+        out.cancel();
+        fadeText();
+        busy = false;
+      };
+    }
   });
 })();
