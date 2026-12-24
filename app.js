@@ -658,14 +658,36 @@
         return;
       }
       var subject = (isId ? "Kolaborasi dari " : "Collaboration from ") + name;
-      var text = message + "\n\n— " + name + " (" + email + ")";
+      var text = message + "\n\n\u2014 " + name + " (" + email + ")";
       if (channel === "whatsapp") {
-        window.open("https://wa.me/628138187989?text=" + encodeURIComponent(text), "_blank", "noopener");
+        /* anchor click opens a new tab/app more reliably than window.open */
+        var waUrl = "https://wa.me/628138187989?text=" + encodeURIComponent(text);
+        var waLink = document.createElement("a");
+        waLink.href = waUrl;
+        waLink.target = "_blank";
+        waLink.rel = "noopener";
+        waLink.style.display = "none";
+        document.body.appendChild(waLink);
+        waLink.click();
+        document.body.removeChild(waLink);
+        if (contactSubmit) contactSubmit.disabled = false;
         setContactStatus(isId ? "Membuka WhatsApp..." : "Opening WhatsApp...", "ok");
         return;
       }
       setContactStatus(isId ? "Mengirim..." : "Sending...", "");
       if (contactSubmit) contactSubmit.disabled = true;
+      /* never leave the form stuck on "Sending..." if FormSubmit is slow
+         or blocked: abort after 12 seconds and fall back to mailto */
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var sendTimer = controller
+        ? window.setTimeout(function () {
+            controller.abort();
+          }, 12000)
+        : null;
+      var finishSend = function () {
+        if (sendTimer) window.clearTimeout(sendTimer);
+        if (contactSubmit) contactSubmit.disabled = false;
+      };
       fetch("https://formsubmit.co/ajax/naufalalamsyah453@gmail.com", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -674,18 +696,22 @@
           email: email,
           message: message,
           _subject: subject,
-          _template: "table"
-        })
+          _template: "table",
+          _captcha: "false"
+        }),
+        signal: controller ? controller.signal : undefined
       })
         .then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
         })
         .then(function () {
+          finishSend();
           setContactStatus(isId ? "Pesan terkirim. Terima kasih!" : "Message sent. Thank you!", "ok");
           contactForm.reset();
         })
         .catch(function () {
+          finishSend();
           setContactStatus(
             isId ? "Gagal mengirim otomatis. Membuka aplikasi email..." : "Auto-send failed. Opening your mail app...",
             "error"
@@ -695,9 +721,6 @@
             encodeURIComponent(subject) +
             "&body=" +
             encodeURIComponent(text);
-        })
-        .then(function () {
-          if (contactSubmit) contactSubmit.disabled = false;
         });
     });
   }
