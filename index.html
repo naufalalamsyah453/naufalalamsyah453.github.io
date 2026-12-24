@@ -58,8 +58,6 @@
         <span class="curtain-line"></span>
       </div>
     </div>
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
-
     <header class="site-header">
       <div class="container nav">
         <a class="brand" href="index.html">
@@ -77,6 +75,10 @@
             <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle class="sun-core" cx="12" cy="12" r="4.2"/><g class="sun-rays"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
             <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path class="moon-body" d="M20.2 14.5A8.3 8.3 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/><path class="moon-spark" d="M17.8 4.2v2.2M16.7 5.3h2.2"/></svg>
           </button>
+          <span class="scroll-battery" aria-label="Scroll progress" title="Scroll progress">
+            <span class="battery-icon" aria-hidden="true"><span class="battery-fill"></span></span>
+            <span class="battery-pct">0%</span>
+          </span>
         </nav>
       </div>
     </header>
@@ -501,50 +503,39 @@
         </div>
       </section>
 
-      <!-- ============================== CONTACT ============================== -->
-      <section class="section pin-section" id="contact" data-pin-section data-pin-travel="0.62">
-        <div class="pin-stage">
-        <div class="container">
-        <div class="contact-card">
-        <span class="section-ghost" data-parallax data-speed="0.07" aria-hidden="true">07</span>
-        <h2 class="section-title" data-reveal="left">
+    </main>
+
+    <!-- Paper tip peek shown at 95%; scroll more to pull it up and open the invite -->
+    <button class="paper-peek" type="button" aria-label="Scroll more to open contact">
+      <span class="paper-peek-tip" aria-hidden="true"></span>
+      <span class="paper-peek-label" data-id="Gulir lagi">Scroll more</span>
+    </button>
+
+    <!-- Contact is a popup invitation that opens when the scroll is forced -->
+    <div class="contact-modal" id="contact" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-hidden="true">
+      <div class="contact-backdrop" data-contact-close></div>
+      <div class="contact-card" role="document">
+        <button class="contact-close" type="button" data-contact-close aria-label="Close contact popup" title="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <span class="section-ghost" aria-hidden="true">07</span>
+        <p class="contact-eyebrow" data-id="Ajakan Kolaborasi">Let&#39;s Collaborate</p>
+        <h2 class="section-title" id="contact-title">
           <span class="section-num">07</span>
           <span data-id="Kontak">Contact</span>
         </h2>
-        <p class="lead" data-reveal data-id="Terbuka untuk peluang posisi Frontend dan Full-Stack Developer, serta kolaborasi proyek web.">
+        <p class="lead" data-id="Terbuka untuk peluang posisi Frontend dan Full-Stack Developer, serta kolaborasi proyek web.">
           Open to Frontend and Full-Stack Developer opportunities, as well as web project
           collaborations.
         </p>
-        <ul class="contact-list" data-reveal="scale">
+        <ul class="contact-list">
           <li><span>Email</span><a href="mailto:naufalalamsyah453@gmail.com">naufalalamsyah453@gmail.com</a></li>
           <li><span data-id="Telepon">Phone</span><a href="tel:+628138187989">+62 813-8187-989</a></li>
           <li><span>GitHub</span><a href="https://github.com/naufalalamsyah453" target="_blank" rel="noopener">github.com/naufalalamsyah453</a></li>
           <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/naufal-g-f-alamsyah" target="_blank" rel="noopener">linkedin.com/in/naufal-g-f-alamsyah</a></li>
         </ul>
-        </div>
-        </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="footer-logo">NA<span>.</span></span>
-          <p data-id="Membangun antarmuka web yang rapi, cepat, dan ramah pengguna — dari Jombang, Indonesia.">
-            Building clean, fast and user-friendly web interfaces — from Jombang, Indonesia.
-          </p>
-        </div>
-        <div class="footer-side">
-          <span class="footer-note">© <span id="year">2026</span> Naufal Alamsyah</span>
-          <span class="muted" data-id="Dibangun dengan HTML, CSS, dan JavaScript murni.">Built with vanilla HTML, CSS and JavaScript.</span>
-        </div>
       </div>
-    </footer>
-
-    <a class="to-top" href="#top" aria-label="Back to top" title="Back to top">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4"/><path d="m6 10 6-6 6 6"/></svg>
-    </a>
+    </div>
 
     <script src="app.js" defer></script>
     <script src="projects.js" defer></script>

@@ -90,6 +90,8 @@
       if (!speed) continue;
       var offset = rect.top + rect.height / 2 - vh / 2;
       var shift = -offset * speed;
+      /* touch screens get a slightly stronger drift so the layer motion reads clearly */
+      if (!finePointer && !el.classList.contains("section-ghost")) shift *= 1.35;
       /* background numerals stay inside their section's padding / margin zone */
       if (el.classList.contains("section-ghost")) {
         shift = Math.max(-30, Math.min(30, shift));
@@ -411,16 +413,123 @@
   refreshPinnedSections();
 
   /* ---------- scroll progress / header / to-top ---------- */
-  var progress = document.querySelector(".scroll-progress span");
+  var battery = document.querySelector(".scroll-battery");
+  var batteryFill = battery ? battery.querySelector(".battery-fill") : null;
+  var batteryPct = battery ? battery.querySelector(".battery-pct") : null;
   var header = document.querySelector(".site-header");
   var toTop = document.querySelector(".to-top");
   var paintPageBar = function () {};
+
+  /* ---------- contact popup (collaboration invitation) ---------- */
+  var contactModal = document.querySelector(".contact-modal");
+  var contactClose = contactModal ? contactModal.querySelector(".contact-close") : null;
+  var paperPeek = document.querySelector(".paper-peek");
+  var contactLastFocus = null;
+  var invitePull = 0;
+  var invitePullTimer = null;
+  function paintInvitePull() {
+    root.style.setProperty("--peek-pull", invitePull.toFixed(3));
+    root.classList.add("is-pulling");
+    if (invitePullTimer) clearTimeout(invitePullTimer);
+    /* pause after the last scroll push before springing back to 95% */
+    invitePullTimer = window.setTimeout(function () {
+      invitePullTimer = null;
+      root.classList.remove("is-pulling");
+      if (!contactIsOpen()) resetInvitePull();
+    }, 250);
+    onScroll();
+  }
+  function resetInvitePull() {
+    if (invitePullTimer) {
+      clearTimeout(invitePullTimer);
+      invitePullTimer = null;
+    }
+    invitePull = 0;
+    root.classList.remove("is-pulling");
+    root.style.setProperty("--peek-pull", "0");
+    onScroll();
+  }
+  function contactIsOpen() {
+    return !!(contactModal && contactModal.classList.contains("is-open"));
+  }
+  function atPageEnd() {
+    var max = maxScroll();
+    if (max <= 0) return false;
+    return window.scrollY >= max - 2 || scroller.target >= max - 2;
+  }
+  function openContact() {
+    if (!contactModal || contactIsOpen()) return;
+    contactLastFocus = document.activeElement;
+    contactModal.classList.add("is-open");
+    contactModal.setAttribute("aria-hidden", "false");
+    resetInvitePull();
+    root.classList.remove("peek-on");
+    root.classList.add("contact-open");
+    if (contactClose) {
+      try {
+        contactClose.focus({ preventScroll: true });
+      } catch (err) {
+        contactClose.focus();
+      }
+    }
+    onScroll();
+  }
+  function closeContact() {
+    if (!contactModal || !contactIsOpen()) return;
+    contactModal.classList.remove("is-open");
+    contactModal.setAttribute("aria-hidden", "true");
+    root.classList.remove("contact-open");
+    if (contactLastFocus && contactLastFocus.focus) {
+      try {
+        contactLastFocus.focus({ preventScroll: true });
+      } catch (err) {
+        contactLastFocus.focus();
+      }
+    }
+    contactLastFocus = null;
+    onScroll();
+  }
+  if (contactModal) {
+    contactModal.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-contact-close]")) {
+        e.preventDefault();
+        closeContact();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && contactIsOpen()) closeContact();
+    });
+  }
+  if (paperPeek) {
+    paperPeek.addEventListener("click", function () {
+      openContact();
+    });
+  }
+
   function onScroll() {
     if (deck && deck.active) deckUpdate();
     else parallaxTick();
     var max = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-    if (progress) progress.style.width = Math.min(100, Math.max(0, pct)) + "%";
+    var raw = max > 0 ? (window.scrollY / max) * 100 : 0;
+    raw = Math.min(100, Math.max(0, raw));
+    /* The normal page ends at Education = 95%. The invite adds the last 5%. */
+    var pct = raw;
+    if (contactModal) {
+      /* 95% at the page end; pulling the paper tip adds the last 5% */
+      pct = contactIsOpen() ? 100 : Math.min(100, raw * 0.95 + invitePull * 5);
+      root.classList.toggle("peek-on", raw >= 99.2 && !contactIsOpen());
+    }
+    if (batteryFill) {
+      batteryFill.style.width = pct.toFixed(1) + "%";
+      /* battery colour runs red (0%) → green (100%) */
+      var hue = Math.round(4 + (pct / 100) * 128);
+      var light = root.dataset.theme === "dark" ? "54%" : "44%";
+      batteryFill.style.backgroundColor = "hsl(" + hue + " 72% " + light + ")";
+    }
+    if (batteryPct) {
+      var label = Math.round(pct) + "%";
+      if (batteryPct.textContent !== label) batteryPct.textContent = label;
+    }
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
     if (toTop) toTop.classList.toggle("is-visible", window.scrollY > 560);
     paintPageBar(true);
@@ -595,6 +704,34 @@
       "wheel",
       function (e) {
         if (e.ctrlKey || e.metaKey) return;
+        /* invite sheet: forcing scroll past the paper edge opens it; scrolling
+           up closes it and lets the page scroll back normally */
+        if (contactModal) {
+          if (contactIsOpen()) {
+            if (e.deltaY < 0) {
+              closeContact();
+            } else {
+              e.preventDefault();
+              return;
+            }
+          } else if (atPageEnd()) {
+            if (e.deltaY > 0) {
+              /* past 95% the paper tip pulls up heavily; letting go springs
+                 it back, pulling all the way opens the invite sheet */
+              e.preventDefault();
+              invitePull = Math.min(1, invitePull + e.deltaY * 0.00065);
+              paintInvitePull();
+              if (invitePull >= 1) {
+                resetInvitePull();
+                openContact();
+              }
+              return;
+            } else if (invitePull > 0) {
+              /* first scroll up cancels the pull, then normal scroll resumes */
+              resetInvitePull();
+            }
+          }
+        }
         var t = e.target;
         if (t && t.closest && t.closest("[data-native-scroll]")) return;
         /* horizontal trackpad pan over a flowchart stays native */
@@ -630,6 +767,75 @@
     },
     { passive: true }
   );
+  /* touch drags can delay scroll events on mobile browsers; tick the parallax
+     layers on the next frame so they still move under the finger */
+  var touchFrame = 0;
+  function queueTouchTick() {
+    if (touchFrame) return;
+    touchFrame = raf(function () {
+      touchFrame = 0;
+      if (deck && deck.active) return;
+      parallaxTick();
+    });
+  }
+  if (!reduceMotion) {
+    window.addEventListener("touchstart", queueTouchTick, { passive: true });
+    window.addEventListener("touchmove", queueTouchTick, { passive: true });
+  }
+  /* touch invite gesture: swipe up at the paper edge opens the sheet, swipe
+     down closes it again */
+  var contactTouchY = null;
+  if (contactModal && !reduceMotion) {
+    window.addEventListener(
+      "touchstart",
+      function (e) {
+        if (e.touches && e.touches.length === 1) contactTouchY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      "touchmove",
+      function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        var y = e.touches[0].clientY;
+        if (contactTouchY === null) {
+          contactTouchY = y;
+          return;
+        }
+        var dy = y - contactTouchY;
+        if (contactIsOpen()) {
+          var card = e.target && e.target.closest ? e.target.closest(".contact-card") : null;
+          if (card && card.scrollTop > 0) return;
+          if (dy > 36) {
+            closeContact();
+            contactTouchY = y;
+          }
+        } else if (atPageEnd()) {
+          if (dy < -12) {
+            /* pull the paper tip up; 230px of drag reaches the invite */
+            invitePull = Math.max(0, Math.min(1, (-dy - 12) / 230));
+            paintInvitePull();
+            if (invitePull >= 1) {
+              resetInvitePull();
+              openContact();
+              contactTouchY = y;
+            }
+          } else if (dy > 10 && invitePull > 0) {
+            resetInvitePull();
+          }
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      "touchend",
+      function () {
+        contactTouchY = null;
+        if (!contactIsOpen()) resetInvitePull();
+      },
+      { passive: true }
+    );
+  }
   window.addEventListener("resize", function () {
     refreshPinnedProjects();
     refreshPinnedSections();
@@ -953,8 +1159,6 @@
       deck.spacer.setAttribute("aria-hidden", "true");
       body.appendChild(deck.spacer);
     }
-    var foot = document.querySelector("body > .site-footer");
-    if (foot && deck.spacer.nextSibling !== foot) body.insertBefore(deck.spacer, foot);
 
     scenes.forEach(function (scene, i) {
       scene.setAttribute("data-deck-scene", String(i));
@@ -975,9 +1179,12 @@
     deck.top = headerEl && headerEl.offsetHeight ? headerEl.offsetHeight : 68;
     root.style.setProperty("--deck-top", deck.top + "px");
     deck.vh = window.innerHeight || 1;
-    /* header keeps its own height in flow, so take it out of the spacer */
+    /* header keeps its own height in flow, so take it out of the spacer.
+       The last scene (Education) gets its own travel slice so its pinned
+       reveal finishes at full contrast before the page ends. */
+    var lastSpan = 1 - deck.gap;
     deck.spacer.style.height =
-      Math.max(deck.vh, deck.scenes.length * deck.vh - deck.top) + "px";
+      Math.max(deck.vh, (deck.scenes.length + lastSpan) * deck.vh - deck.top) + "px";
     if (pageBar) paintPageBar(false);
 
     var exp = document.getElementById("experience");
@@ -1137,13 +1344,6 @@
       deckTicker.style.transform = "translate3d(0," + (heroLeave * 46).toFixed(1) + "px,0)";
     }
 
-    /* The footer scrolls up over the last scene: recentre it in the room left. */
-    var siteFoot = document.querySelector("body > .site-footer");
-    if (siteFoot) {
-      var cover = Math.max(0, vh - siteFoot.getBoundingClientRect().top);
-      scenes[N - 1].style.paddingBottom = cover.toFixed(0) + "px";
-    }
-
     /* Active nav link follows the scene that owns the screen. */
     var current = Math.max(0, Math.min(N - 1, Math.floor(u + half)));
     if (current !== deck.current) {
@@ -1274,6 +1474,11 @@
           anchor = document.querySelector(href);
         } catch (err) {}
         if (anchor) {
+          if (anchor.classList && anchor.classList.contains("contact-modal")) {
+            openContact();
+            if (history.replaceState) history.replaceState(null, "", href);
+            return;
+          }
           var deckY = deckScrollTarget(anchor);
           animateTo(deckY !== null ? deckY : anchorScrollY(anchor));
         }
@@ -1295,8 +1500,12 @@
         e.preventDefault();
         var selfAnchor = document.querySelector(url.hash);
         if (selfAnchor) {
-          var selfDeckY = deckScrollTarget(selfAnchor);
-          animateTo(selfDeckY !== null ? selfDeckY : anchorScrollY(selfAnchor));
+          if (selfAnchor.classList && selfAnchor.classList.contains("contact-modal")) {
+            openContact();
+          } else {
+            var selfDeckY = deckScrollTarget(selfAnchor);
+            animateTo(selfDeckY !== null ? selfDeckY : anchorScrollY(selfAnchor));
+          }
         }
         if (history.replaceState) history.replaceState(null, "", url.hash);
       }
@@ -1323,16 +1532,20 @@
           el = document.querySelector(pendingHash);
         } catch (err) {}
         if (el) {
-          var pendingDeckY = deckScrollTarget(el);
-          var head = document.querySelector(".site-header");
-          var offset = el.hasAttribute("data-projects-pin") || el.hasAttribute("data-pin-section")
-            ? (head && head.offsetHeight ? head.offsetHeight : pinTop)
-            : 84;
-          animateTo(
-            pendingDeckY !== null
-              ? pendingDeckY
-              : el.getBoundingClientRect().top + window.scrollY - offset
-          );
+          if (el.classList && el.classList.contains("contact-modal")) {
+            openContact();
+          } else {
+            var pendingDeckY = deckScrollTarget(el);
+            var head = document.querySelector(".site-header");
+            var offset = el.hasAttribute("data-projects-pin") || el.hasAttribute("data-pin-section")
+              ? (head && head.offsetHeight ? head.offsetHeight : pinTop)
+              : 84;
+            animateTo(
+              pendingDeckY !== null
+                ? pendingDeckY
+                : el.getBoundingClientRect().top + window.scrollY - offset
+            );
+          }
           if (history.replaceState) history.replaceState(null, "", pendingHash);
         }
       },
