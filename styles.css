@@ -1994,7 +1994,7 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   bottom: 0;
   z-index: 350;
   display: block;
-  width: clamp(360px, 88vw, 960px);
+  width: clamp(420px, 125vw, 1500px);
   height: clamp(120px, 15vw, 156px);
   padding: 0;
   border: 0;
@@ -2014,7 +2014,7 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   width: 100%;
   /* much taller than the visible peek so the flat base stays far below
      the viewport, even while the tip is pulled up */
-  height: clamp(300px, 46vw, 540px);
+  height: clamp(340px, 64vw, 760px);
   transform: translateX(-50%);
   display: block;
   background: linear-gradient(180deg, var(--lime-soft), var(--lime));
@@ -2076,7 +2076,9 @@ html.contact-open .paper-peek {
   transform: translate(-50%, -22px) scale(1.05);
 }
 
-/* Contact popup: fixed overlay, opened by forcing scroll past the paper edge */
+/* Contact invite: a full-page sheet that slides up smoothly from the paper
+   tip, with drifting particles filling the whole page. Scrolling up slides
+   the sheet back down. */
 html.contact-open,
 html.contact-open body {
   overflow: hidden;
@@ -2088,45 +2090,292 @@ html.contact-open body {
   z-index: 400;
   display: grid;
   place-items: center;
-  padding: clamp(1rem, 4vw, 2.5rem);
+  padding: 0;
   overflow-y: auto;
-  opacity: 0;
+  background-color: var(--lime);
+  background-image: radial-gradient(rgba(17, 19, 15, 0.09) 0.7px, transparent 0.7px);
+  background-size: 7px 7px;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.45s ease, visibility 0s linear 0.6s;
+  transform: translateY(102%);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.8s;
+  will-change: transform;
 }
 
 .contact-modal.is-open {
-  opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 0.45s ease, visibility 0s linear 0s;
+  transform: translateY(0);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
-.contact-backdrop {
-  position: fixed;
+.contact-particles {
+  position: absolute;
   inset: 0;
-  background: rgba(17, 19, 15, 0.62);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.contact-modal .contact-card {
-  width: min(760px, 100%);
-  max-height: calc(100vh - 2rem);
-  margin: auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.contact-particles span {
+  position: absolute;
+  bottom: -14vh;
+  display: block;
+  border-radius: 50%;
+  background: #11130f;
   opacity: 0;
-  transform: translateY(110px) scale(0.92);
-  transform-origin: 50% 100%;
-  transition: transform 0.6s var(--ease), opacity 0.45s ease;
+  animation: particle-rise linear infinite;
+  will-change: transform, opacity;
+}
+
+.contact-particles span.is-square {
+  border-radius: 3px;
+  background: #fbfaf6;
+}
+
+.contact-particles span.is-accent {
+  background: var(--orange);
+}
+
+.contact-modal:not(.is-open) .contact-particles span {
+  animation-play-state: paused;
+}
+
+@keyframes particle-rise {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: var(--p-op, 0.5);
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), -118vh, 0) rotate(140deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* the sheet itself fills the whole page; particles drift across the page
+   between the lime background and the content */
+.contact-modal .contact-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(3.4rem, 8vw, 6.5rem) clamp(1.2rem, 6vw, 5rem);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(56px) scale(0.985);
+  transition: transform 0.9s var(--ease) 0.08s;
 }
 
 .contact-modal.is-open .contact-card {
-  opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.contact-inner {
+  position: relative;
+  z-index: 2;
+  width: min(760px, 100%);
+  margin: auto;
+}
+
+/* contact form: auto-sends by email, or opens WhatsApp with the message */
+.contact-form {
+  display: grid;
+  gap: 0.95rem;
+  margin-top: clamp(1.4rem, 2.8vw, 2.1rem);
+}
+
+.contact-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.contact-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.contact-field > span,
+.contact-channel legend {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(17, 19, 15, 0.72);
+}
+
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.78rem 0.95rem;
+  border: 1.5px solid rgba(17, 19, 15, 0.34);
+  border-radius: 14px;
+  background: rgba(251, 250, 246, 0.62);
+  color: #11130f;
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.contact-field input::placeholder,
+.contact-field textarea::placeholder {
+  color: rgba(17, 19, 15, 0.46);
+}
+
+.contact-field input:focus,
+.contact-field textarea:focus {
+  outline: none;
+  border-color: #11130f;
+  background: #fbfaf6;
+  box-shadow: 0 0 0 3px rgba(17, 19, 15, 0.12);
+}
+
+.contact-channel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact-channel legend {
+  width: 100%;
+  margin-bottom: 0.2rem;
+  padding: 0;
+}
+
+.contact-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border: 1.5px solid rgba(17, 19, 15, 0.34);
+  border-radius: 999px;
+  background: rgba(251, 250, 246, 0.42);
+  color: #11130f;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #11130f;
+}
+
+.contact-option:has(input:checked) {
+  border-color: #11130f;
+  background: #11130f;
+  color: var(--lime);
+}
+
+.contact-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.2rem;
+  margin-top: 0.2rem;
+}
+
+.contact-submit {
+  position: relative;
+  z-index: 1;
+  background: #11130f;
+  border-color: #11130f;
+  color: var(--lime);
+  box-shadow: 3px 3px 0 rgba(17, 19, 15, 0.38);
+}
+
+.contact-submit:hover {
+  background: #fbfaf6;
+  border-color: #11130f;
+  color: #11130f;
+  box-shadow: 5px 5px 0 #11130f;
+}
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+/* wide screens: one-page two-column layout so everything fits a single
+   viewport (info on the left, form on the right) */
+@media (min-width: 900px) {
+  .contact-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    column-gap: clamp(2rem, 4vw, 3.8rem);
+    align-items: start;
+    width: min(1060px, 100%);
+  }
+
+  .contact-inner .contact-eyebrow,
+  .contact-inner .section-title,
+  .contact-inner > .lead,
+  .contact-inner .contact-list {
+    grid-column: 1;
+  }
+
+  .contact-inner .contact-list {
+    grid-template-columns: 1fr;
+    margin-top: 1.2rem;
+  }
+
+  .contact-inner .contact-form {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+.contact-status {
+  min-height: 1.2em;
+  margin: 0;
+  color: rgba(17, 19, 15, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.contact-status.is-ok {
+  color: #1f5c22;
+}
+
+.contact-status.is-error {
+  color: #8b1e0e;
+}
+
+@media (max-width: 560px) {
+  .contact-form-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .contact-close {

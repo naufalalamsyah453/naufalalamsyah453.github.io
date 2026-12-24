@@ -511,29 +511,64 @@
       <span class="paper-peek-label" data-id="Gulir lagi">Scroll more</span>
     </button>
 
-    <!-- Contact is a popup invitation that opens when the scroll is forced -->
+    <!-- Contact: full-page invite sheet that slides up when scroll is forced -->
     <div class="contact-modal" id="contact" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-hidden="true">
-      <div class="contact-backdrop" data-contact-close></div>
+      <div class="contact-particles" aria-hidden="true"></div>
       <div class="contact-card" role="document">
-        <button class="contact-close" type="button" data-contact-close aria-label="Close contact popup" title="Close">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
         <span class="section-ghost" aria-hidden="true">07</span>
-        <p class="contact-eyebrow" data-id="Ajakan Kolaborasi">Let&#39;s Collaborate</p>
-        <h2 class="section-title" id="contact-title">
-          <span class="section-num">07</span>
-          <span data-id="Kontak">Contact</span>
-        </h2>
-        <p class="lead" data-id="Terbuka untuk peluang posisi Frontend dan Full-Stack Developer, serta kolaborasi proyek web.">
-          Open to Frontend and Full-Stack Developer opportunities, as well as web project
-          collaborations.
-        </p>
-        <ul class="contact-list">
-          <li><span>Email</span><a href="mailto:naufalalamsyah453@gmail.com">naufalalamsyah453@gmail.com</a></li>
-          <li><span data-id="Telepon">Phone</span><a href="tel:+628138187989">+62 813-8187-989</a></li>
-          <li><span>GitHub</span><a href="https://github.com/naufalalamsyah453" target="_blank" rel="noopener">github.com/naufalalamsyah453</a></li>
-          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/naufal-g-f-alamsyah" target="_blank" rel="noopener">linkedin.com/in/naufal-g-f-alamsyah</a></li>
-        </ul>
+        <div class="contact-inner">
+          <p class="contact-eyebrow" data-id="Ajakan Kolaborasi">Let&#39;s Collaborate</p>
+          <h2 class="section-title" id="contact-title">
+            <span class="section-num">07</span>
+            <span data-id="Kontak">Contact</span>
+          </h2>
+          <p class="lead" data-id="Terbuka untuk peluang posisi Frontend dan Full-Stack Developer, serta kolaborasi proyek web.">
+            Open to Frontend and Full-Stack Developer opportunities, as well as web project
+            collaborations.
+          </p>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="contact-form-row">
+              <label class="contact-field">
+                <span data-id="Nama">Name</span>
+                <input type="text" name="name" required autocomplete="name" placeholder="Nama kamu" />
+              </label>
+              <label class="contact-field">
+                <span>Email</span>
+                <input type="email" name="email" required autocomplete="email" placeholder="nama@email.com" />
+              </label>
+            </div>
+            <label class="contact-field">
+              <span data-id="Pesan">Message</span>
+              <textarea name="message" rows="4" required placeholder="Tulis pesan atau ide kolaborasi..."></textarea>
+            </label>
+            <fieldset class="contact-channel">
+              <legend data-id="Kirim lewat">Send via</legend>
+              <label class="contact-option">
+                <input type="radio" name="channel" value="email" checked />
+                <span>Email</span>
+              </label>
+              <label class="contact-option">
+                <input type="radio" name="channel" value="whatsapp" />
+                <span>WhatsApp</span>
+              </label>
+            </fieldset>
+            <div class="contact-form-foot">
+              <button class="btn btn-primary contact-submit" type="submit">
+                <span data-id="Kirim pesan">Send message</span>
+                <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+              </button>
+              <p class="contact-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <ul class="contact-list">
+            <li><span>Email</span><a href="mailto:naufalalamsyah453@gmail.com">naufalalamsyah453@gmail.com</a></li>
+            <li><span>WhatsApp</span><a href="https://wa.me/628138187989" target="_blank" rel="noopener">+62 813-8187-989</a></li>
+            <li><span>GitHub</span><a href="https://github.com/naufalalamsyah453" target="_blank" rel="noopener">github.com/naufalalamsyah453</a></li>
+            <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/naufal-g-f-alamsyah" target="_blank" rel="noopener">linkedin.com/in/naufal-g-f-alamsyah</a></li>
+          </ul>
+        </div>
       </div>
     </div>
 

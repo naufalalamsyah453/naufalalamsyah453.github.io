@@ -499,6 +499,96 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && contactIsOpen()) closeContact();
     });
+    /* full-page drifting particles behind the invite sheet */
+    var particleHost = contactModal.querySelector(".contact-particles");
+    if (particleHost) {
+      for (var pi = 0; pi < 44; pi++) {
+        var dot = document.createElement("span");
+        var size = 4 + Math.random() * 11;
+        dot.style.left = (Math.random() * 100).toFixed(2) + "%";
+        dot.style.width = size.toFixed(1) + "px";
+        dot.style.height = size.toFixed(1) + "px";
+        dot.style.animationDuration = (7 + Math.random() * 10).toFixed(2) + "s";
+        dot.style.animationDelay = (-Math.random() * 16).toFixed(2) + "s";
+        dot.style.setProperty("--drift", ((Math.random() * 2 - 1) * 70).toFixed(0) + "px");
+        dot.style.setProperty("--p-op", (0.25 + Math.random() * 0.5).toFixed(2));
+        if (pi % 4 === 0) dot.className = "is-accent";
+        else if (pi % 3 === 0) dot.className = "is-square";
+        particleHost.appendChild(dot);
+      }
+    }
+  }
+  /* contact form: auto-send to email through FormSubmit (with a mailto
+     fallback), or open WhatsApp with the composed message */
+  var contactForm = document.getElementById("contact-form");
+  if (contactForm) {
+    var contactStatus = contactForm.querySelector(".contact-status");
+    var contactSubmit = contactForm.querySelector(".contact-submit");
+    var setContactStatus = function (msg, kind) {
+      if (!contactStatus) return;
+      contactStatus.textContent = msg || "";
+      contactStatus.classList.toggle("is-ok", kind === "ok");
+      contactStatus.classList.toggle("is-error", kind === "error");
+    };
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var isId = root.lang === "id";
+      var fd = new FormData(contactForm);
+      var name = String(fd.get("name") || "").trim();
+      var email = String(fd.get("email") || "").trim();
+      var message = String(fd.get("message") || "").trim();
+      var channel = String(fd.get("channel") || "email");
+      if (!name || !email || !message) {
+        setContactStatus(isId ? "Lengkapi nama, email, dan pesan." : "Please fill in your name, email and message.", "error");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setContactStatus(isId ? "Format email belum benar." : "Please enter a valid email address.", "error");
+        return;
+      }
+      var subject = (isId ? "Kolaborasi dari " : "Collaboration from ") + name;
+      var text = message + "\n\n— " + name + " (" + email + ")";
+      if (channel === "whatsapp") {
+        window.open("https://wa.me/628138187989?text=" + encodeURIComponent(text), "_blank", "noopener");
+        setContactStatus(isId ? "Membuka WhatsApp..." : "Opening WhatsApp...", "ok");
+        return;
+      }
+      setContactStatus(isId ? "Mengirim..." : "Sending...", "");
+      if (contactSubmit) contactSubmit.disabled = true;
+      fetch("https://formsubmit.co/ajax/naufalalamsyah453@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          message: message,
+          _subject: subject,
+          _template: "table"
+        })
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function () {
+          setContactStatus(isId ? "Pesan terkirim. Terima kasih!" : "Message sent. Thank you!", "ok");
+          contactForm.reset();
+        })
+        .catch(function () {
+          setContactStatus(
+            isId ? "Gagal mengirim otomatis. Membuka aplikasi email..." : "Auto-send failed. Opening your mail app...",
+            "error"
+          );
+          window.location.href =
+            "mailto:naufalalamsyah453@gmail.com?subject=" +
+            encodeURIComponent(subject) +
+            "&body=" +
+            encodeURIComponent(text);
+        })
+        .then(function () {
+          if (contactSubmit) contactSubmit.disabled = false;
+        });
+    });
   }
   if (paperPeek) {
     paperPeek.addEventListener("click", function () {
