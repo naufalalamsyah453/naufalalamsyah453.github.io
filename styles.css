@@ -1985,54 +1985,39 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   line-height: 1.65;
 }
 
-/* Paper tip peek: a folded triangular paper corner at the bottom centre that
-   appears at 95%. Pulling it up (heavy scroll) opens the invite sheet; letting
-   go springs it back to rest. Colours follow the active theme. */
+/* Paper sheet peek: an SVG paper sheet rises from the bottom centre at 95%.
+   Scrolling more pulls it up with a spring; releasing lets it fall back to
+   rest, and a full pull opens the invite sheet. Colours follow the theme. */
 .paper-peek {
   position: fixed;
   left: 50%;
   bottom: 0;
   z-index: 350;
   display: block;
-  width: clamp(420px, 125vw, 1500px);
+  width: 100vw;
   height: clamp(120px, 15vw, 156px);
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
   cursor: pointer;
+  overflow: visible;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 105%);
+  transform: translate(-50%, 30%);
   transition: transform 0.55s var(--ease), opacity 0.4s ease;
 }
 
-.paper-peek-tip {
+.paper-peek-svg {
   position: absolute;
   left: 50%;
-  top: 0;
-  width: 100%;
-  /* much taller than the visible peek so the flat base stays far below
-     the viewport, even while the tip is pulled up */
-  height: clamp(340px, 64vw, 760px);
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   transform: translateX(-50%);
-  display: block;
-  background: linear-gradient(180deg, var(--lime-soft), var(--lime));
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  filter: drop-shadow(0 -2px 0 var(--border-strong))
-    drop-shadow(0 -12px 20px rgba(17, 19, 15, 0.34));
-}
-
-.paper-peek-tip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    118deg,
-    transparent 46%,
-    rgba(17, 19, 15, 0.08) 49%,
-    transparent 52%
-  );
+  overflow: visible;
+  pointer-events: none;
 }
 
 .paper-peek-label {
@@ -2060,25 +2045,23 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
 html.peek-on .paper-peek {
   opacity: 1;
   pointer-events: auto;
-  transform: translate(-50%, calc(var(--peek-pull, 0) * -26px))
-    scale(calc(1 + var(--peek-pull, 0) * 0.05));
-  transform-origin: 50% 100%;
+  transform: translate(-50%, 0);
 }
 
-/* while the user is actively pulling, follow the wheel/touch directly */
+/* while the user is actively pulling, the SVG shape follows the scroll */
 html.is-pulling .paper-peek {
-  transition: transform 0.09s linear, opacity 0.3s ease;
+  transition: opacity 0.2s ease;
 }
 
+/* the paper sheet stays visible and becomes the green contact page */
 html.contact-open .paper-peek {
-  opacity: 0;
+  opacity: 1;
   pointer-events: none;
-  transform: translate(-50%, -22px) scale(1.05);
+  transform: translate(-50%, 0);
 }
 
-/* Contact invite: a full-page sheet that slides up smoothly from the paper
-   tip, with drifting particles filling the whole page. Scrolling up slides
-   the sheet back down. */
+/* Contact invite: content fades in on top of the expanded paper sheet.
+   The paper SVG is the green page, so no separate background slides up. */
 html.contact-open,
 html.contact-open body {
   overflow: hidden;
@@ -2092,23 +2075,16 @@ html.contact-open body {
   place-items: center;
   padding: 0;
   overflow-y: auto;
-  background-color: var(--lime);
-  background-image: radial-gradient(rgba(17, 19, 15, 0.09) 0.7px, transparent 0.7px);
-  background-size: 7px 7px;
+  background: transparent;
   visibility: hidden;
   pointer-events: none;
-  transform: translateY(102%);
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.8s;
-  will-change: transform;
+  transition: visibility 0s linear 0.25s;
 }
 
 .contact-modal.is-open {
   visibility: visible;
   pointer-events: auto;
-  transform: translateY(0);
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0s;
+  transition: visibility 0s linear 0s;
 }
 
 .contact-particles {
@@ -2177,12 +2153,15 @@ html.contact-open body {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  transform: translateY(56px) scale(0.985);
-  transition: transform 0.9s var(--ease) 0.08s;
+  opacity: 0;
+  transform: translateY(42px) scale(0.99);
+  transition: opacity 0.2s ease, transform 0.25s ease;
 }
 
 .contact-modal.is-open .contact-card {
+  opacity: 1;
   transform: translateY(0) scale(1);
+  transition: transform 0.7s var(--ease) 0.18s, opacity 0.45s ease 0.18s;
 }
 
 .contact-inner {
@@ -4236,6 +4215,7 @@ body.konami {
   margin: 0;
   overflow: hidden;
   transform-origin: 50% 50%;
+  scale: var(--fit-scale, 1);
   will-change: transform, opacity;
   background-color: var(--bg);
   background-image: radial-gradient(var(--paper-dot) 0.7px, transparent 0.7px);
@@ -4647,6 +4627,138 @@ body.konami {
   .deck-mode .hero-facts span { line-height: 1.5; }
 }
 
+
+/* Mobile deck: same one-screen scene flow as desktop, stacked and compact */
+@media (max-width: 899px) {
+  .deck-mode main > .section,
+  .deck-mode main > .hero {
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: 3.4rem;
+  }
+
+  .deck-mode main > .section .section-ghost,
+  .deck-mode .projects-band .section-ghost,
+  .deck-mode main > .section::before,
+  .deck-mode main > .section::after {
+    display: none;
+  }
+
+  .deck-mode .pin-section.is-pinned .pin-stage {
+    padding-block: 0.35rem;
+  }
+
+  .deck-mode #skills .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .deck-mode .panel {
+    padding: 0.78rem 0.85rem;
+  }
+
+  .deck-mode .panel h3,
+  .deck-mode .entry h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .deck-mode .entry-head {
+    gap: 0.35rem;
+  }
+
+  .deck-mode .entry-period {
+    font-size: 0.64rem;
+  }
+
+  .deck-mode .prose p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .deck-mode #about .prose {
+    gap: 0.7rem;
+  }
+
+  .deck-mode #about .prose p + p {
+    padding-top: 0.7rem;
+  }
+
+  .deck-mode .cv-actions {
+    margin-top: 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .deck-mode main > .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+    padding-bottom: 4.2rem;
+  }
+
+  .deck-mode .hero-copy {
+    translate: none;
+  }
+
+  .deck-mode main > .hero .hero-art {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: min(100%, 190px);
+    margin: 0 auto 1rem;
+    translate: none;
+    rotate: none;
+  }
+
+  .deck-mode .hero-name {
+    font-size: clamp(1.55rem, 7.4vw, 2.3rem);
+    line-height: 1.05;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .deck-mode .pin-section.is-pinned:not(#contact) .pin-stage > .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.85rem;
+    padding-inline: var(--gutter);
+  }
+
+  .deck-mode .pin-section.is-pinned:not(#contact) .section-title {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    padding-top: 0;
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  .deck-mode .pin-section.is-pinned:not(#contact) .section-title::after {
+    display: none;
+  }
+
+  .deck-mode .pin-section.is-pinned:not(#contact) .pin-stage > .container > :not(.section-title) {
+    grid-column: auto;
+  }
+
+  .deck-mode .projects-band.is-pinned .projects-stage > .container {
+    padding-inline: var(--gutter);
+  }
+
+  .deck-mode #experience.is-pinned .timeline-track .entry,
+  .deck-mode .entry {
+    padding: 0.85rem 1rem;
+  }
+
+  .deck-mode .bullets {
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+}
 
 /* Hero portrait inside the lime frame */
 .hero-art { padding: 10px; }

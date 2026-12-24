@@ -133,9 +133,7 @@
   var pinTop = 68;
   var pinTravel = 0;
   var pinQuery = window.matchMedia
-    ? window.matchMedia(
-        "(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-      )
+    ? window.matchMedia("(prefers-reduced-motion: no-preference)")
     : null;
 
   function pinEnabled() {
@@ -424,12 +422,26 @@
   var contactModal = document.querySelector(".contact-modal");
   var contactClose = contactModal ? contactModal.querySelector(".contact-close") : null;
   var paperPeek = document.querySelector(".paper-peek");
+  var paperSvg = paperPeek ? paperPeek.querySelector(".paper-peek-svg") : null;
+  var paperBlob = paperSvg ? paperSvg.querySelector("#paper-blob") : null;
+  var paperFold = paperSvg ? paperSvg.querySelector("#paper-fold") : null;
+  var paperDots = paperSvg ? paperSvg.querySelector("#paper-dots") : null;
+  var paperLabel = paperPeek ? paperPeek.querySelector(".paper-peek-label") : null;
+  var paperP = 0;
+  var paperPv = 0;
+  var paperTarget = 0;
+  var paperX = 0;
+  var paperXv = 0;
+  var paperXTarget = 0;
+  var paperRaf = 0;
   var contactLastFocus = null;
   var invitePull = 0;
   var invitePullTimer = null;
   function paintInvitePull() {
     root.style.setProperty("--peek-pull", invitePull.toFixed(3));
     root.classList.add("is-pulling");
+    paperTarget = invitePull;
+    kickPaper();
     if (invitePullTimer) clearTimeout(invitePullTimer);
     /* pause after the last scroll push before springing back to 95% */
     invitePullTimer = window.setTimeout(function () {
@@ -447,7 +459,92 @@
     invitePull = 0;
     root.classList.remove("is-pulling");
     root.style.setProperty("--peek-pull", "0");
+    paperTarget = 0;
+    kickPaper();
     onScroll();
+  }
+  /* paper sheet shape: same curve as the standalone pull demo, driven by
+     the scroll pull value (0 = rest peek, 1 = full-page sheet) */
+  function drawPaper() {
+    if (!paperSvg || !paperBlob) return;
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    paperSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    var p = Math.max(0, Math.min(1, paperP));
+    var k = p * p * (3 - 2 * p);
+    var c = w / 2 + paperX * (1 - k);
+    var base = h + 30;
+    var tip = h - 105 - p * h * 0.92 * 1.35 - 100 * k;
+    var b = 110 + (w * 0.75 - 110) * k;
+    var q = Math.max(0, Math.min(1, (p - 0.78) / 0.22));
+    var m = q * q * (3 - 2 * q);
+    var B = b + (w * 2 - b) * m;
+    var T = tip - h * 2.8 * m;
+    var L = c - B;
+    var R = c + B;
+    var d;
+    if (p >= 0.999) {
+      d = "M -50 -80 H " + (w + 50) + " V " + base + " H -50 Z";
+    } else {
+      d =
+        "M " + L + " " + base +
+        " C " + (c - B * 0.65) + " " + (base - (base - T) * 0.24) +
+        " " + (c - 12) + " " + (T + 22) + " " + c + " " + T +
+        " C " + (c + 12) + " " + (T + 22) +
+        " " + (c + B * 0.65) + " " + (base - (base - T) * 0.24) +
+        " " + R + " " + base + " Z";
+    }
+    paperBlob.setAttribute("d", d);
+    if (paperDots) {
+      paperDots.setAttribute("d", d);
+      paperDots.style.opacity = m.toFixed(3);
+    }
+    if (paperFold) {
+      paperFold.setAttribute(
+        "d",
+        "M " + c + " " + T +
+          " Q " + (c + 12 + paperX * 0.15) + " " + (T + (base - T) * 0.45) +
+          " " + (c + B * 0.38) + " " + base +
+          " L " + (c + B * 0.65) + " " + base +
+          " Q " + (c + 24) + " " + (T + (base - T) * 0.4) + " " + c + " " + T + " Z"
+      );
+      paperFold.style.opacity = (Math.max(0, Math.sin(Math.PI * p)) * 0.45 * (1 - m)).toFixed(3);
+    }
+    paperBlob.style.filter = "drop-shadow(0 -5px " + (12 * (1 - k)).toFixed(1) + "px rgba(0,0,0,0.31))";
+    if (paperLabel) paperLabel.style.opacity = Math.max(0, 1 - p * 6).toFixed(2);
+  }
+  function paperTick() {
+    paperRaf = 0;
+    if (reduceMotion) {
+      paperP = paperTarget;
+      paperX = paperXTarget;
+      drawPaper();
+      return;
+    }
+    paperPv = (paperPv + (paperTarget - paperP) * 0.065) * 0.72;
+    paperP += paperPv;
+    paperXv = (paperXv + (paperXTarget - paperX) * 0.09) * 0.76;
+    paperX += paperXv;
+    drawPaper();
+    var settledP = Math.abs(paperTarget - paperP) < 0.0008 && Math.abs(paperPv) < 0.0008;
+    var settledX = Math.abs(paperXTarget - paperX) < 0.01 && Math.abs(paperXv) < 0.01;
+    if (!settledP || !settledX) {
+      paperRaf = raf(paperTick);
+    } else {
+      paperP = paperTarget;
+      paperX = paperXTarget;
+      paperPv = 0;
+      paperXv = 0;
+      drawPaper();
+    }
+  }
+  function kickPaper() {
+    if (!paperSvg) return;
+    if (reduceMotion) {
+      paperTick();
+      return;
+    }
+    if (!paperRaf) paperRaf = raf(paperTick);
   }
   function contactIsOpen() {
     return !!(contactModal && contactModal.classList.contains("is-open"));
@@ -460,9 +557,19 @@
   function openContact() {
     if (!contactModal || contactIsOpen()) return;
     contactLastFocus = document.activeElement;
+    if (invitePullTimer) {
+      clearTimeout(invitePullTimer);
+      invitePullTimer = null;
+    }
+    invitePull = 0;
+    root.classList.remove("is-pulling");
+    root.style.setProperty("--peek-pull", "0");
+    /* the paper sheet itself expands to become the green contact page */
+    paperTarget = 1;
+    if (paperP < 0.999) paperPv = Math.max(paperPv, 0.11);
+    kickPaper();
     contactModal.classList.add("is-open");
     contactModal.setAttribute("aria-hidden", "false");
-    resetInvitePull();
     root.classList.remove("peek-on");
     root.classList.add("contact-open");
     if (contactClose) {
@@ -479,6 +586,10 @@
     contactModal.classList.remove("is-open");
     contactModal.setAttribute("aria-hidden", "true");
     root.classList.remove("contact-open");
+    /* the same paper sheet springs back down to the peek */
+    paperTarget = 0;
+    paperPv = Math.min(paperPv, -0.1);
+    kickPaper();
     if (contactLastFocus && contactLastFocus.focus) {
       try {
         contactLastFocus.focus({ preventScroll: true });
@@ -798,12 +909,10 @@
            up closes it and lets the page scroll back normally */
         if (contactModal) {
           if (contactIsOpen()) {
-            if (e.deltaY < 0) {
-              closeContact();
-            } else {
-              e.preventDefault();
-              return;
-            }
+            e.preventDefault();
+            /* let the paper fall back down before normal scrolling resumes */
+            if (e.deltaY < 0) closeContact();
+            return;
           } else if (atPageEnd()) {
             if (e.deltaY > 0) {
               /* past 95% the paper tip pulls up heavily; letting go springs
@@ -930,8 +1039,10 @@
     refreshPinnedProjects();
     refreshPinnedSections();
     if (!scroller.running) scroller.target = Math.min(scroller.target, maxScroll());
+    if (paperSvg && !paperRaf) drawPaper();
     onScroll();
   });
+  drawPaper();
   onScroll();
 
   /* ---------- custom scrollbars (native ones are hidden in CSS) ---------- */
@@ -1168,9 +1279,7 @@
      inner motion of that scene. Small screens and reduced motion keep the
      normal scrolling page. */
   var deckQuery = window.matchMedia
-    ? window.matchMedia(
-        "(min-width: 1024px) and (min-height: 640px) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-      )
+    ? window.matchMedia("(prefers-reduced-motion: no-preference)")
     : null;
   var deckTicker = document.querySelector("main > .ticker");
   var deck = {
@@ -1308,8 +1417,43 @@
       if (pinTotal) pinTotal.textContent = String(cards.length).padStart(2, "0");
     }
 
+    deckFitScenes();
     deck.lastU = -1;
     deckUpdate(true);
+  }
+
+  /* Narrow screens keep the same one-screen deck as desktop. If a scene is
+     taller than the screen, scale that whole scene down a little so nothing
+     is cropped. */
+  function deckFitScenes() {
+    if (!deck.active) return;
+    var narrow = window.innerWidth < 900;
+    var avail = Math.max(200, deck.vh - deck.top - 58);
+    var i, j;
+    for (i = 0; i < deck.scenes.length; i++) {
+      deck.scenes[i].style.removeProperty("--fit-scale");
+    }
+    if (!narrow) return;
+    for (i = 0; i < deck.scenes.length; i++) {
+      var scene = deck.scenes[i];
+      var parts = scene.querySelectorAll(
+        ".hero-copy, .hero-art, .pin-stage > .container, .projects-stage > .container"
+      );
+      var total = 0;
+      var maxPart = 0;
+      var found = false;
+      for (j = 0; j < parts.length; j++) {
+        var h = parts[j].getBoundingClientRect().height;
+        if (!h) continue;
+        found = true;
+        maxPart = Math.max(maxPart, h);
+        total += h;
+      }
+      if (!found) continue;
+      var need = scene.classList.contains("hero") ? total : maxPart;
+      var fit = need > avail ? Math.max(0.45, avail / need) : 1;
+      scene.style.setProperty("--fit-scale", fit.toFixed(3));
+    }
   }
 
   /* Each scene gets its own way of arriving and leaving, so the deck never
@@ -1461,7 +1605,7 @@
       var scene = deck.scenes[i];
       scene.removeAttribute("data-deck-scene");
       ["visibility", "opacity", "transform", "pointer-events", "--pin-p", "--sp", "--scene-p",
-        "--scene-a", "--scene-d", "padding-bottom", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
+        "--scene-a", "--scene-d", "--fit-scale", "padding-bottom", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
         scene.style.removeProperty(prop);
       });
       if (scene.classList.contains("pin-section") || scene.hasAttribute("data-projects-pin")) {

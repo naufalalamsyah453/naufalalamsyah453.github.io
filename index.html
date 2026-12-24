@@ -505,9 +505,29 @@
 
     </main>
 
-    <!-- Paper tip peek shown at 95%; scroll more to pull it up and open the invite -->
+    <!-- Paper sheet peek shown at 95%; scroll more to pull it up and open the invite -->
     <button class="paper-peek" type="button" aria-label="Scroll more to open contact">
-      <span class="paper-peek-tip" aria-hidden="true"></span>
+      <svg class="paper-peek-svg" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="paper-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d7ff85" />
+            <stop offset="0.24" stop-color="#b8ef49" />
+            <stop offset="0.65" stop-color="#c8f25a" />
+          </linearGradient>
+          <linearGradient id="paper-crease" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c8f25a" stop-opacity="0" />
+            <stop offset="0.75" stop-color="#eaffbc" stop-opacity="0.65" />
+            <stop offset="1" stop-color="#719e22" stop-opacity="0.25" />
+          </linearGradient>
+          <pattern id="paper-dots-pattern" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.7" fill="rgba(17, 19, 15, 0.09)" />
+          </pattern>
+          <clipPath id="paper-clip"><use href="#paper-blob" /></clipPath>
+        </defs>
+        <path id="paper-blob" fill="url(#paper-fill)" />
+        <path id="paper-dots" clip-path="url(#paper-clip)" fill="url(#paper-dots-pattern)" />
+        <path id="paper-fold" clip-path="url(#paper-clip)" fill="url(#paper-crease)" />
+      </svg>
       <span class="paper-peek-label" data-id="Gulir lagi">Scroll more</span>
     </button>
 
