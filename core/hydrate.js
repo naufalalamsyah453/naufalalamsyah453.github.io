@@ -9,13 +9,25 @@ function currentLang() {
   return document.documentElement.lang === "id" ? "id" : "en";
 }
 
+function hasText(value) {
+  return value !== undefined && value !== null && String(value).trim() !== "";
+}
+
 function setBilingualValues(el, en, id) {
   if (!el) return;
   if (en === undefined && id === undefined) return;
-  if (en === undefined) en = id;
-  if (id === undefined) id = en;
-  el.dataset.en = en == null ? "" : String(en);
-  el.dataset.id = id == null ? "" : String(id);
+  en = en == null ? "" : String(en);
+  id = id == null ? "" : String(id);
+  if (!hasText(en) && !hasText(id)) {
+    el.dataset.en = "";
+    el.dataset.id = "";
+    el.innerHTML = "";
+    return;
+  }
+  if (!hasText(en)) en = id;
+  if (!hasText(id)) id = en;
+  el.dataset.en = en;
+  el.dataset.id = id;
   el.innerHTML = currentLang() === "id" ? el.dataset.id : el.dataset.en;
 }
 
@@ -100,8 +112,9 @@ function applyProfile(profile) {
 
   if (profile.site_name !== undefined) {
     setStaticText(document.querySelector(".brand-text"), profile.site_name);
-    if (profile.role_en !== undefined) {
-      document.title = profile.site_name + " — " + profile.role_en;
+    var titleRole = hasText(profile.role_en) ? profile.role_en : profile.role_id;
+    if (hasText(titleRole)) {
+      document.title = profile.site_name + " — " + titleRole;
     } else if (profile.full_name !== undefined) {
       document.title = profile.site_name + " — " + profile.full_name;
     }
@@ -131,13 +144,13 @@ function applyProfile(profile) {
   }
 
   var typewriter = document.querySelector(".typewriter");
-  if (typewriter) {
-    if (profile.typewriter_en !== undefined) {
-      typewriter.setAttribute("data-words", splitString(profile.typewriter_en));
-    }
-    if (profile.typewriter_id !== undefined) {
-      typewriter.setAttribute("data-words-id", splitString(profile.typewriter_id));
-    }
+  if (typewriter && (profile.typewriter_en !== undefined || profile.typewriter_id !== undefined)) {
+    var wordsEn = splitString(profile.typewriter_en);
+    var wordsId = splitString(profile.typewriter_id);
+    if (!hasText(wordsEn)) wordsEn = wordsId;
+    if (!hasText(wordsId)) wordsId = wordsEn;
+    typewriter.setAttribute("data-words", wordsEn);
+    typewriter.setAttribute("data-words-id", wordsId);
   }
 
   setStaticText(document.querySelector(".hero-name"), profile.full_name);
@@ -340,6 +353,11 @@ function hydrateTicker(items, track) {
 function hydrateSkills(items) {
   var section = document.querySelector("#skills");
   if (!section || !Array.isArray(items) || !items.length) return;
+  var validItems = items.filter(function (item) {
+    if (!item || typeof item !== "object") return false;
+    return hasText(item.title_en) || hasText(item.title_id) || hasText(item.title) || parseTags(item.items).length > 0;
+  });
+  if (!validItems.length) return;
   var container = section.querySelector(".grid");
   if (!container) return;
   var template = container.querySelector(".panel");
@@ -349,7 +367,7 @@ function hydrateSkills(items) {
   tplChip = tplChip ? tplChip.cloneNode(true) : null;
   var frag = document.createDocumentFragment();
 
-  items.forEach(function (item, index) {
+  validItems.forEach(function (item, index) {
     var panel = cleanClone(tplPanel, revealDirection(template, index));
     setBilingual(panel.querySelector("h3"), item, "title");
     var ul = panel.querySelector(".chips");
@@ -373,24 +391,52 @@ function hydrateSkills(items) {
 
 function buildBullets(ul, tplBullet, item, key) {
   if (!ul || !item) return;
-  var hasEn = Object.prototype.hasOwnProperty.call(item, key + "_en");
-  var hasId = Object.prototype.hasOwnProperty.call(item, key + "_id");
-  if (!hasEn && !hasId) return;
-  var enList = parseLines(item[key + "_en"]);
-  var idList = parseLines(item[key + "_id"]);
+  var enValue = item[key + "_en"];
+  var idValue = item[key + "_id"];
+  if (enValue === undefined && idValue === undefined) {
+    var legacy = item[key];
+    if (legacy === undefined) {
+      clearNode(ul);
+      ul.hidden = true;
+      return;
+    }
+    enValue = legacy;
+    idValue = legacy;
+  }
+  var enList = parseLines(enValue);
+  var idList = parseLines(idValue);
   var count = Math.max(enList.length, idList.length);
   clearNode(ul);
+  if (!count) {
+    ul.hidden = true;
+    return;
+  }
+  ul.hidden = false;
   for (var i = 0; i < count; i++) {
+    if (!hasText(enList[i]) && !hasText(idList[i])) continue;
     var li = tplBullet ? tplBullet.cloneNode(true) : document.createElement("li");
     li.classList.remove("will-reveal", "is-visible");
     setBilingualValues(li, enList[i], idList[i]);
     ul.appendChild(li);
   }
+  if (!ul.children.length) ul.hidden = true;
+}
+
+function experienceHasContent(item) {
+  if (!item || typeof item !== "object") return false;
+  var bases = ["role", "period", "org", "tech", "tag"];
+  for (var i = 0; i < bases.length; i++) {
+    var base = bases[i];
+    if (hasText(item[base + "_en"]) || hasText(item[base + "_id"]) || hasText(item[base])) return true;
+  }
+  return parseLines(item.bullets_en).length > 0 || parseLines(item.bullets_id).length > 0;
 }
 
 function hydrateExperience(items) {
   var section = document.querySelector("#experience");
   if (!section || !Array.isArray(items) || !items.length) return;
+  var validItems = items.filter(experienceHasContent);
+  if (!validItems.length) return;
   var track = section.querySelector(".timeline-track");
   if (!track) return;
   var template = track.querySelector(".entry");
@@ -400,7 +446,7 @@ function hydrateExperience(items) {
   tplBullet = tplBullet ? tplBullet.cloneNode(true) : null;
   var frag = document.createDocumentFragment();
 
-  items.forEach(function (item, index) {
+  validItems.forEach(function (item, index) {
     var entry = cleanClone(tplEntry, revealDirection(template, index));
     setBilingual(entry.querySelector("h3"), item, "role");
     setBilingual(entry.querySelector(".entry-period"), item, "period");
@@ -443,9 +489,23 @@ function hydrateExperience(items) {
 
 /* ------------------------ organization / education --------------------- */
 
+function entryHasContent(item) {
+  if (!item || typeof item !== "object") return false;
+  var bases = ["title", "period", "org", "tech"];
+  for (var i = 0; i < bases.length; i++) {
+    var base = bases[i];
+    if (hasText(item[base + "_en"]) || hasText(item[base + "_id"]) || hasText(item[base])) return true;
+  }
+  return parseLines(item.bullets_en).length > 0 ||
+    parseLines(item.bullets_id).length > 0 ||
+    parseLines(item.bullets).length > 0;
+}
+
 function hydrateEntries(sectionSelector, items) {
   var section = document.querySelector(sectionSelector);
   if (!section || !Array.isArray(items) || !items.length) return;
+  var validItems = items.filter(entryHasContent);
+  if (!validItems.length) return;
   var container = section.querySelector(".container");
   if (!container) return;
   var template = container.querySelector("article.entry");
@@ -455,7 +515,7 @@ function hydrateEntries(sectionSelector, items) {
   tplBullet = tplBullet ? tplBullet.cloneNode(true) : null;
   var frag = document.createDocumentFragment();
 
-  items.forEach(function (item, index) {
+  validItems.forEach(function (item, index) {
     var article = cleanClone(tplEntry, revealDirection(template, index));
     setBilingual(article.querySelector("h3"), item, "title");
     setBilingual(article.querySelector(".entry-period"), item, "period");

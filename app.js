@@ -809,7 +809,14 @@
     t: function (obj) {
       if (obj === null || obj === undefined) return "";
       if (typeof obj === "string") return obj;
-      return obj[i18n.lang] !== undefined ? obj[i18n.lang] : obj.en;
+      var lang = i18n.lang === "id" ? "id" : "en";
+      var other = lang === "id" ? "en" : "id";
+      var primary = obj[lang];
+      if (primary !== undefined && primary !== null && String(primary).trim() !== "") return primary;
+      var fallback = obj[other];
+      if (fallback !== undefined && fallback !== null && String(fallback).trim() !== "") return fallback;
+      if (primary !== undefined && primary !== null) return primary;
+      return obj.en !== undefined && obj.en !== null ? obj.en : "";
     },
     on: function (fn) {
       if (typeof fn === "function") i18n.listeners.push(fn);
@@ -826,11 +833,18 @@
     /* hydration can add or replace bilingual nodes after startup */
     langNodes = Array.prototype.slice.call(document.querySelectorAll("[data-id]"));
     langNodes.forEach(function (el) {
+      var en = el.dataset.en;
+      var id = el.dataset.id;
       if (lang === "id") {
-        if (el.dataset.en === undefined) el.dataset.en = el.innerHTML;
-        el.innerHTML = el.dataset.id;
-      } else if (el.dataset.en !== undefined) {
-        el.innerHTML = el.dataset.en;
+        if (en === undefined) {
+          en = el.innerHTML;
+          el.dataset.en = en;
+        }
+        var idValue = id !== undefined && String(id).trim() !== "" ? id : en;
+        el.innerHTML = idValue === undefined ? "" : idValue;
+      } else if (en !== undefined) {
+        var enValue = String(en).trim() !== "" ? en : (id !== undefined ? id : "");
+        el.innerHTML = enValue;
         restored = true;
       }
     });

@@ -1405,6 +1405,23 @@ html[data-theme="dark"] .hero-facts li:first-child strong {
   transform: translate(-2px, -2px);
 }
 
+#organization .container > article.entry + article.entry,
+#education .container > article.entry + article.entry {
+  margin-top: clamp(0.85rem, 1.6vw, 1.2rem);
+}
+
+.entry h3:empty,
+.entry-period:empty,
+.entry-org:empty,
+.entry-tech:empty {
+  display: none;
+}
+
+.bullets[hidden],
+.bullets:empty {
+  display: none !important;
+}
+
 .timeline .entry::before {
   content: "";
   position: absolute;

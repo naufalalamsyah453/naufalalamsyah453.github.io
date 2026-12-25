@@ -57,14 +57,22 @@
   function t(obj) {
     return I18N.t(obj);
   }
+  function hasText(value) {
+    return value !== undefined && value !== null && String(value).trim() !== "";
+  }
   function localized(obj, key) {
     if (!obj) return "";
     var lang = I18N.lang === "id" ? "id" : "en";
+    var other = lang === "id" ? "en" : "id";
     var flat = obj[key + "_" + lang];
-    if (flat !== undefined && flat !== null) return flat;
+    if (hasText(flat)) return flat;
+    var flatOther = obj[key + "_" + other];
+    if (hasText(flatOther)) return flatOther;
     var val = obj[key];
     if (val && typeof val === "object") {
-      return val[lang] !== undefined ? val[lang] : val.en;
+      if (hasText(val[lang])) return val[lang];
+      if (hasText(val[other])) return val[other];
+      return val.en === undefined || val.en === null ? "" : val.en;
     }
     return val === undefined || val === null ? "" : val;
   }
