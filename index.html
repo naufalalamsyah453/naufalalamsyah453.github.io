@@ -594,5 +594,18 @@
 
     <script src="app.js" defer></script>
     <script src="projects.js" defer></script>
+    <script type="module">
+      import { GitCMS } from "./core/git-cms.js";
+      import { hydratePortfolio } from "./core/hydrate.js";
+
+      const cms = new GitCMS({
+        owner: "naufalalamsyah453",
+        repo: "naufalalamsyah453.github.io",
+        branch: "main",
+        liveUrl: "https://naufalalamsyah453.github.io"
+      });
+
+      window.PortfolioHydration = hydratePortfolio(cms);
+    </script>
   </body>
 </html>

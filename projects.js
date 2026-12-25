@@ -36,6 +36,17 @@
   function t(obj) {
     return I18N.t(obj);
   }
+  function localized(project, key) {
+    if (!project) return "";
+    var lang = I18N.lang === "id" ? "id" : "en";
+    var flat = project[key + "_" + lang];
+    if (flat !== undefined && flat !== null) return flat;
+    var val = project[key];
+    if (val && typeof val === "object") {
+      return val[lang] !== undefined ? val[lang] : val.en;
+    }
+    return val === undefined || val === null ? "" : val;
+  }
   function formatDate(iso) {
     try {
       var d = new Date(String(iso) + "T00:00:00");
@@ -73,12 +84,12 @@
         '" data-cursor-en="' + esc(CTA.en) + '" data-cursor-id="' + esc(CTA.id) + '">' +
         '<div class="project-top">' +
           '<span class="project-index">' + String(index + 1).padStart(2, "0") + "</span>" +
-          '<span class="badge" data-card="badge">' + esc(t(project.badge)) + "</span>" +
+          '<span class="badge" data-card="badge">' + esc(localized(project, "badge")) + "</span>" +
         "</div>" +
         '<h3 class="project-title">' +
           '<a class="project-link" href="project.html?p=' + slug + '">' + esc(project.name) + "</a>" +
         "</h3>" +
-        '<p class="project-blurb" data-card="blurb">' + esc(t(project.blurb)) + "</p>" +
+        '<p class="project-blurb" data-card="blurb">' + esc(localized(project, "blurb")) + "</p>" +
         '<ul class="chips chips-sm">' + chips + "</ul>" +
         '<div class="project-foot">' +
           '<span class="project-meta" data-card="meta">' + esc(metaText(project)) + "</span>" +
@@ -104,8 +115,8 @@
       var blurb = card.querySelector('[data-card="blurb"]');
       var meta = card.querySelector('[data-card="meta"]');
       var cta = card.querySelector('[data-card="cta"]');
-      if (badge) badge.textContent = t(project.badge);
-      if (blurb) blurb.textContent = t(project.blurb);
+      if (badge) badge.textContent = localized(project, "badge");
+      if (blurb) blurb.textContent = localized(project, "blurb");
       if (meta) meta.textContent = metaText(project);
       if (cta) cta.textContent = ctaText();
     });

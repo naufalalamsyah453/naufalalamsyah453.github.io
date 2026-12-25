@@ -57,6 +57,27 @@
   function t(obj) {
     return I18N.t(obj);
   }
+  function localized(obj, key) {
+    if (!obj) return "";
+    var lang = I18N.lang === "id" ? "id" : "en";
+    var flat = obj[key + "_" + lang];
+    if (flat !== undefined && flat !== null) return flat;
+    var val = obj[key];
+    if (val && typeof val === "object") {
+      return val[lang] !== undefined ? val[lang] : val.en;
+    }
+    return val === undefined || val === null ? "" : val;
+  }
+  function localizedList(obj, key) {
+    var value = localized(obj, key);
+    if (Array.isArray(value)) return value;
+    if (typeof value === "string") {
+      return value.split(/\r?\n/).map(function (line) {
+        return line.trim();
+      }).filter(Boolean);
+    }
+    return [];
+  }
   function esc(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
@@ -134,7 +155,7 @@
   }
 
   function buildFlowchart(project) {
-    var wf = project.workflow;
+    var wf = project.workflow || {};
     var nodes = wf.nodes || [];
     var edges = wf.edges || [];
     if (!nodes.length) return "";
@@ -379,7 +400,7 @@
 
     document.title = project.name + " — Naufal Alamsyah";
     var metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute("content", t(project.blurb));
+    if (metaDesc) metaDesc.setAttribute("content", localized(project, "blurb"));
 
     var facts = (project.facts || [])
       .map(function (f) {
@@ -404,13 +425,14 @@
       })
       .join("");
 
-    var about = (project.about[I18N.lang] || project.about.en || [])
+    var about = localizedList(project, "about")
       .map(function (p) {
         return "<p>" + esc(p) + "</p>";
       })
       .join("");
 
-    var analysis = (project.analysis[I18N.lang] || project.analysis.en || [])
+    var analysisList = (project.analysis && (project.analysis[I18N.lang] || project.analysis.en)) || [];
+    var analysis = analysisList
       .map(function (point, i) {
         return (
           '<article class="panel pd-point" data-reveal="' + (i % 2 ? "right" : "left") + '" style="--reveal-delay:' + (i * 55) + 'ms">' +
@@ -421,7 +443,7 @@
       })
       .join("");
 
-    var steps = (wf.steps[I18N.lang] || wf.steps.en || [])
+    var steps = ((wf.steps && (wf.steps[I18N.lang] || wf.steps.en)) || [])
       .map(function (step) {
         return "<li>" + esc(step) + "</li>";
       })
@@ -482,9 +504,9 @@
       
       '<nav class="pd-crumbs" aria-label="Breadcrumb"><a href="index.html#projects">' + ICONS.left + " " +
       esc(t(UI.all)) + "</a></nav>" +
-      '<span class="badge" data-reveal>' + esc(t(project.badge)) + "</span>" +
+      '<span class="badge" data-reveal>' + esc(localized(project, "badge")) + "</span>" +
       '<h1 data-reveal style="--reveal-delay:60ms">' + esc(project.name) + "</h1>" +
-      '<p class="pd-tagline" data-reveal style="--reveal-delay:120ms">' + esc(t(project.tagline)) + "</p>" +
+      '<p class="pd-tagline" data-reveal style="--reveal-delay:120ms">' + esc(localized(project, "tagline")) + "</p>" +
       '<div class="pd-meta" data-reveal style="--reveal-delay:160ms">' + metaBits + "</div>" +
       '<ul class="pd-facts" data-reveal style="--reveal-delay:200ms">' + facts + "</ul>" +
       '<div class="pd-actions" data-reveal style="--reveal-delay:240ms">' + actions + "</div>" +

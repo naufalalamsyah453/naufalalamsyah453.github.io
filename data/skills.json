@@ -1,0 +1,49 @@
+[
+  {
+    "title_en": "Frontend",
+    "title_id": "Frontend",
+    "items": [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "JavaScript",
+      "Tailwind CSS",
+      "Bootstrap",
+      "HTML5",
+      "CSS3"
+    ]
+  },
+  {
+    "title_en": "Backend & Database",
+    "title_id": "Backend & Basis Data",
+    "items": [
+      "Laravel",
+      "PHP",
+      "MySQL",
+      "PostgreSQL",
+      "Supabase",
+      "REST API"
+    ]
+  },
+  {
+    "title_en": "Tools",
+    "title_id": "Alat",
+    "items": [
+      "Git",
+      "Figma",
+      "Chart.js",
+      "Discord Webhook",
+      "VS Code",
+      "PHPSpreadsheet"
+    ]
+  },
+  {
+    "title_en": "Additional",
+    "title_id": "Tambahan",
+    "items": [
+      "C#",
+      "Unity",
+      "Godot Engine (WebGL/HTML5 Export)"
+    ]
+  }
+]

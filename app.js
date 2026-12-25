@@ -17,16 +17,20 @@
   var finePointer = mq("(pointer: fine)");
   var hasHover = mq("(hover: hover)");
 
-  /* ---------- shared project data (projects.json) ---------- */
+  /* ---------- shared project data (data/projects.json) ---------- */
   var projectsPromise = null;
   window.PortfolioData = {
     projects: [],
     load: function () {
       if (projectsPromise) return projectsPromise;
-      projectsPromise = fetch("projects.json")
+      projectsPromise = fetch("data/projects.json?t=" + Date.now())
         .then(function (response) {
-          if (!response.ok) throw new Error("projects.json: HTTP " + response.status);
-          return response.json();
+          if (response.ok) return response.json();
+          /* legacy fallback for older deployments */
+          return fetch("projects.json?t=" + Date.now()).then(function (legacy) {
+            if (!legacy.ok) throw new Error("data/projects.json: HTTP " + response.status);
+            return legacy.json();
+          });
         })
         .then(function (json) {
           var list = Array.isArray(json) ? json : json && Array.isArray(json.projects) ? json.projects : [];
@@ -36,6 +40,20 @@
       return projectsPromise;
     }
   };
+
+  /* ---------- contact endpoints (updated by data/profile.json hydration) ---------- */
+  var contactConfig = {
+    email: "naufalalamsyah453@gmail.com",
+    whatsappUrl: "https://wa.me/628138187989"
+  };
+  window.PortfolioContactConfig = window.PortfolioContactConfig || contactConfig;
+  function getContactConfig() {
+    var live = window.PortfolioContactConfig || {};
+    return {
+      email: live.email || "naufalalamsyah453@gmail.com",
+      whatsappUrl: live.whatsappUrl || "https://wa.me/628138187989"
+    };
+  }
 
   /* ---------- year ---------- */
   var yearEl = document.getElementById("year");
@@ -308,6 +326,15 @@
   }
 
   function refreshPinnedSections() {
+    /* hydration may replace .timeline-track entries; always re-read them */
+    for (var r = 0; r < pinItems.length; r++) {
+      var pinItem = pinItems[r];
+      if (pinItem.sec.hasAttribute("data-pin-steps")) {
+        pinItem.entries = Array.prototype.slice.call(
+          pinItem.inner.querySelectorAll(".timeline-track .entry")
+        );
+      }
+    }
     if (deck && deck.active) {
       deckMeasure();
       return;
@@ -657,11 +684,13 @@
         setContactStatus(isId ? "Format email belum benar." : "Please enter a valid email address.", "error");
         return;
       }
+      var contactCfg = getContactConfig();
       var subject = (isId ? "Kolaborasi dari " : "Collaboration from ") + name;
       var text = message + "\n\n\u2014 " + name + " (" + email + ")";
       if (channel === "whatsapp") {
         /* anchor click opens a new tab/app more reliably than window.open */
-        var waUrl = "https://wa.me/628138187989?text=" + encodeURIComponent(text);
+        var waSep = contactCfg.whatsappUrl.indexOf("?") === -1 ? "?text=" : "&text=";
+        var waUrl = contactCfg.whatsappUrl + waSep + encodeURIComponent(text);
         var waLink = document.createElement("a");
         waLink.href = waUrl;
         waLink.target = "_blank";
@@ -688,7 +717,7 @@
         if (sendTimer) window.clearTimeout(sendTimer);
         if (contactSubmit) contactSubmit.disabled = false;
       };
-      fetch("https://formsubmit.co/ajax/naufalalamsyah453@gmail.com", {
+      fetch("https://formsubmit.co/ajax/" + contactCfg.email, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
@@ -717,7 +746,7 @@
             "error"
           );
           window.location.href =
-            "mailto:naufalalamsyah453@gmail.com?subject=" +
+            "mailto:" + contactCfg.email + "?subject=" +
             encodeURIComponent(subject) +
             "&body=" +
             encodeURIComponent(text);
@@ -784,6 +813,9 @@
     },
     on: function (fn) {
       if (typeof fn === "function") i18n.listeners.push(fn);
+    },
+    refreshTypewriter: function () {
+      startTypewriter();
     }
   };
 
@@ -791,6 +823,8 @@
     var restored = false;
     lang = lang === "id" ? "id" : "en";
     root.lang = lang;
+    /* hydration can add or replace bilingual nodes after startup */
+    langNodes = Array.prototype.slice.call(document.querySelectorAll("[data-id]"));
     langNodes.forEach(function (el) {
       if (lang === "id") {
         if (el.dataset.en === undefined) el.dataset.en = el.innerHTML;
@@ -1865,6 +1899,7 @@
     refreshPinnedProjects();
     refreshPinnedSections();
     observeReveal(scope.querySelectorAll ? scope.querySelectorAll("[data-reveal]") : []);
+    initCounters(scope);
     bindProjectTilt(scope);
     if (window.PortfolioParallax) window.PortfolioParallax.refresh();
     refreshScrollbars();
@@ -1899,7 +1934,6 @@
   }
 
   /* ---------- count up ---------- */
-  var counters = document.querySelectorAll(".count");
   function animateCount(el) {
     var target = parseFloat(el.dataset.count);
     var decimals = parseInt(el.dataset.decimals || "0", 10);
@@ -1919,25 +1953,34 @@
     }
     raf(frame);
   }
-  if (counters.length) {
+  function initCounters(scope) {
+    var rootScope = scope || document;
+    if (!rootScope.querySelectorAll) return;
+    var list = Array.prototype.slice.call(rootScope.querySelectorAll(".count")).filter(function (el) {
+      if (el._countBound) return false;
+      el._countBound = true;
+      return true;
+    });
+    if (!list.length) return;
     if (!("IntersectionObserver" in window)) {
-      counters.forEach(animateCount);
-    } else {
-      var countObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            animateCount(entry.target);
-            countObserver.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.6 }
-      );
-      counters.forEach(function (el) {
-        countObserver.observe(el);
-      });
+      list.forEach(animateCount);
+      return;
     }
+    var countObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          animateCount(entry.target);
+          countObserver.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.6 }
+    );
+    list.forEach(function (el) {
+      countObserver.observe(el);
+    });
   }
+  initCounters(document);
 
   /* ---------- custom cursor ---------- */
   function initCursor() {

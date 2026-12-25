@@ -1,0 +1,44 @@
+[
+  {
+    "role_en": "Teaching Assistant",
+    "role_id": "Asisten Pengajar",
+    "period_en": "Oct 2026 – Present",
+    "period_id": "Okt 2026 – Sekarang",
+    "org_en": "PeTIK II — Pesantren Teknologi Informasi dan Komunikasi",
+    "org_id": "PeTIK II — Pesantren Teknologi Informasi dan Komunikasi",
+    "tag_en": "Full-time",
+    "tag_id": "Full-time",
+    "tech_en": "Jombang, East Java, Indonesia · On-site · Web programming, front-end, back-end, databases",
+    "tech_id": "Jombang, Jawa Timur, Indonesia · On-site · Pemrograman web, front-end, back-end, basis data",
+    "bullets_en": "Support instructors in teaching programming to students in the Software Development track of a one-year residential IT program, covering web programming, front-end, back-end, and database fundamentals.\nGuide students through hands-on practice and project work, reviewing code, debugging issues, and explaining concepts step by step.\nBring real project experience with Laravel, MySQL, and React.js into lessons to connect theory with practical development.",
+    "bullets_id": "Mendampingi pengajar dalam mengajarkan pemrograman kepada santri di jalur Software Development pada program IT residensial satu tahun, mencakup pemrograman web, front-end, back-end, dan dasar-dasar basis data.\nMembimbing santri melalui praktik langsung dan proyek, meninjau kode, men-debug masalah, serta menjelaskan konsep langkah demi langkah.\nMembawa pengalaman proyek nyata dengan Laravel, MySQL, dan React.js ke dalam pembelajaran untuk menghubungkan teori dengan praktik pengembangan."
+  },
+  {
+    "role_en": "Co-Founder, Research & Innovation Division",
+    "role_id": "Co-Founder, Divisi Research & Innovation",
+    "period_en": "Nov 2024 – Present",
+    "period_id": "Nov 2024 – Sekarang",
+    "org_en": "Jamaahkuy",
+    "org_id": "Jamaahkuy",
+    "tag_en": "Co-Founder",
+    "tag_id": "Co-Founder",
+    "tech_en": "Jombang, East Java, Indonesia · Product research · Laravel · Blade · MySQL",
+    "tech_id": "Jombang, Jawa Timur, Indonesia · Riset produk · Laravel · Blade · MySQL",
+    "bullets_en": "Co-founded Jamaahkuy and lead its Research & Innovation division, exploring and building digital product ideas.\nProduct work includes Ruang Santri, an Islamic boarding school management system built with Laravel, Blade, and MySQL — the frontend was refactored into modular Blade components with API calls separated into service files, raising the Lighthouse performance score to <span class=\"count\" data-count=\"90\">90</span>+.",
+    "bullets_id": "Ikut mendirikan Jamaahkuy dan memimpin divisi Research & Innovation, mengeksplorasi serta membangun ide-ide produk digital.\nKarya produknya antara lain Ruang Santri, sistem pengelolaan pesantren berbasis Laravel, Blade, dan MySQL — frontend dirombak menjadi komponen Blade modular dengan pemanggilan API terpisah di file layanan, menaikkan skor performa Lighthouse ke 90+."
+  },
+  {
+    "role_en": "Software Development Intern",
+    "role_id": "Magang Pengembangan Perangkat Lunak",
+    "period_en": "Sep 2025 – Jan 2026",
+    "period_id": "Sep 2025 – Jan 2026",
+    "org_en": "Telkom University Surabaya — HR Dept · Surabaya, Indonesia",
+    "org_id": "Telkom University Surabaya — HR Dept · Surabaya, Indonesia",
+    "tag_en": "",
+    "tag_id": "",
+    "tech_en": "Laravel · MySQL · Chart.js · Tailwind CSS · Bootstrap · PHPSpreadsheet",
+    "tech_id": "Laravel · MySQL · Chart.js · Tailwind CSS · Bootstrap · PHPSpreadsheet",
+    "bullets_en": "<strong>Problem:</strong> HR team managed employee performance data manually via spreadsheets, causing frequent delays and data inconsistencies.\n<strong>Role &amp; action:</strong> Sole developer; built an end-to-end HRIS Dashboard with Trained vs Untrained status tracking and Chart.js bar &amp; radar visualizations.\n<strong>Result:</strong> Cut report generation time by <span class=\"count\" data-count=\"60\">60</span>% and reduced manual data entry effort by <span class=\"count\" data-count=\"80\">80</span>% per HR cycle.",
+    "bullets_id": "<strong>Masalah:</strong> Tim HR mengelola data performa karyawan secara manual lewat spreadsheet, sering menimbulkan keterlambatan dan data yang tidak konsisten.\n<strong>Peran &amp; aksi:</strong> Developer tunggal; membangun HRIS Dashboard end-to-end dengan pelacakan status Trained vs Untrained serta visualisasi bar dan radar Chart.js.\n<strong>Hasil:</strong> Memangkas waktu penyusunan laporan sekitar 60% dan mengurangi input data manual sekitar 80% per siklus HR."
+  }
+]
