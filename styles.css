@@ -2147,7 +2147,7 @@ html.contact-open body {
   min-height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: clamp(3.4rem, 8vw, 6.5rem) clamp(1.2rem, 6vw, 5rem);
+  padding: clamp(3.4rem, 8vw, 6.5rem) var(--gutter);
   overflow: visible;
   border: 0;
   border-radius: 0;
@@ -2156,6 +2156,19 @@ html.contact-open body {
   opacity: 0;
   transform: translateY(42px) scale(0.99);
   transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+@media (max-width: 899px) {
+  /* Start the sheet at the top on phones so its heading is never pushed off
+     the viewport when the content is taller than the screen. */
+  .contact-modal {
+    place-items: start center;
+  }
+
+  /* Match the deck's gutters on tablets and landscape phones as well. */
+  .contact-modal .contact-inner {
+    width: 100%;
+  }
 }
 
 .contact-modal.is-open .contact-card {
@@ -4632,9 +4645,20 @@ body.konami {
 @media (max-width: 899px) {
   .deck-mode main > .section,
   .deck-mode main > .hero {
-    height: 100vh;
-    height: 100dvh;
+    left: var(--fit-left, 0%);
+    top: var(--fit-top, 0%);
+    right: auto;
+    bottom: auto;
+    width: calc(100% * var(--fit-inv, 1));
+    height: calc(100vh * var(--fit-inv, 1));
+    height: calc(100dvh * var(--fit-inv, 1));
     padding-bottom: 3.4rem;
+  }
+
+  .deck-mode .projects-band.is-pinned {
+    top: var(--fit-top, 0%);
+    height: calc(100vh * var(--fit-inv, 1));
+    height: calc(100dvh * var(--fit-inv, 1));
   }
 
   .deck-mode main > .section .section-ghost,
@@ -4678,6 +4702,7 @@ body.konami {
 
   .deck-mode #about .prose {
     gap: 0.7rem;
+    max-width: none;
   }
 
   .deck-mode #about .prose p + p {
@@ -4693,8 +4718,8 @@ body.konami {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-left: var(--gutter);
-    padding-right: var(--gutter);
+    padding-left: calc(var(--gutter) * var(--fit-inv, 1));
+    padding-right: calc(var(--gutter) * var(--fit-inv, 1));
     padding-bottom: 3.2rem;
   }
 
@@ -4779,9 +4804,10 @@ body.konami {
   .deck-mode .pin-section.is-pinned:not(#contact) .pin-stage > .container {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     justify-content: center;
     gap: 0.85rem;
-    padding-inline: var(--gutter);
+    padding-inline: calc(var(--gutter) * var(--fit-inv, 1));
   }
 
   .deck-mode .pin-section.is-pinned:not(#contact) .section-title {
@@ -4801,8 +4827,16 @@ body.konami {
     grid-column: auto;
   }
 
-  .deck-mode .projects-band.is-pinned .projects-stage > .container {
-    padding-inline: var(--gutter);
+  .deck-mode .projects-band.is-pinned .section-head,
+  .deck-mode .projects-band.is-pinned .projects-pin-status,
+  .deck-mode .projects-band.is-pinned .projects-more {
+    max-width: none;
+    padding-inline: calc(var(--gutter) * var(--fit-inv, 1));
+  }
+
+  .deck-mode .projects-band.is-pinned .projects-grid {
+    padding-left: calc(var(--gutter) * var(--fit-inv, 1));
+    padding-right: calc(var(--gutter) * var(--fit-inv, 1));
   }
 
   .deck-mode #experience.is-pinned .timeline-track .entry,
@@ -4814,6 +4848,22 @@ body.konami {
     gap: 0.3rem;
     font-size: 0.8rem;
     line-height: 1.55;
+  }
+
+  /* Keep every mobile scene on the exact same left/right gutter. The pinned
+     effects below only animate vertically on phones so text never slides
+     outside the page margins or shrinks away from them. */
+  #about.is-pinned .prose p,
+  #about.is-pinned .prose p:nth-child(2) {
+    translate: none;
+  }
+
+  .deck-mode #skills.is-pinned .panel {
+    scale: 1;
+  }
+
+  .deck-mode #experience.is-pinned .timeline {
+    padding: 0;
   }
 }
 

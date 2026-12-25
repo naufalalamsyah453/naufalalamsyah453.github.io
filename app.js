@@ -1490,6 +1490,9 @@
     var i, j;
     for (i = 0; i < deck.scenes.length; i++) {
       deck.scenes[i].style.removeProperty("--fit-scale");
+      deck.scenes[i].style.removeProperty("--fit-inv");
+      deck.scenes[i].style.removeProperty("--fit-left");
+      deck.scenes[i].style.removeProperty("--fit-top");
     }
     if (!narrow) return;
     for (i = 0; i < deck.scenes.length; i++) {
@@ -1524,7 +1527,15 @@
       }
       var target = scene.classList.contains("hero") ? heroAvail : avail;
       var fit = need > target ? Math.max(0.45, target / need) : 1;
+      var inv = 1 / fit;
       scene.style.setProperty("--fit-scale", fit.toFixed(3));
+      /* Grow the scene by the inverse scale so it still fills the viewport
+         after scaling down. Its padding is scaled up by the same factor, so
+         the content keeps the same visual gutter and centred composition
+         instead of drifting inwards or leaving letterbox bands. */
+      scene.style.setProperty("--fit-inv", inv.toFixed(4));
+      scene.style.setProperty("--fit-left", ((1 - inv) * 50).toFixed(3) + "%");
+      scene.style.setProperty("--fit-top", ((1 - inv) * 50).toFixed(3) + "%");
     }
   }
 
@@ -1677,7 +1688,7 @@
       var scene = deck.scenes[i];
       scene.removeAttribute("data-deck-scene");
       ["visibility", "opacity", "transform", "pointer-events", "--pin-p", "--sp", "--scene-p",
-        "--scene-a", "--scene-d", "--fit-scale", "padding-bottom", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
+        "--scene-a", "--scene-d", "--fit-scale", "--fit-inv", "--fit-left", "--fit-top", "padding-bottom", "--pin-step-y", "--pin-step-h", "--pin-x", "height", "--pin-top"].forEach(function (prop) {
         scene.style.removeProperty(prop);
       });
       if (scene.classList.contains("pin-section") || scene.hasAttribute("data-projects-pin")) {
