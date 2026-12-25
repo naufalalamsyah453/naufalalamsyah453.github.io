@@ -1068,298 +1068,6 @@
     ]
   },
   {
-    "slug": "material3",
-    "name": "Material 3 for GNOME",
-    "repo": "material3",
-    "repoUrl": "https://github.com/naufalalamsyah453/material3",
-    "parent": null,
-    "parentUrl": null,
-    "liveUrl": null,
-    "language": "JavaScript",
-    "license": null,
-    "pushed": "2026-11-30",
-    "badge_en": "Original",
-    "badge_id": "Original",
-    "blurb_en": "Material 3 (Material You) component suite for GNOME Shell 51 — a 1:1 Quick Settings replica with live system backends, plus dock, app menu, OSD, date menu and a GTK 4 Settings replacement.",
-    "blurb_id": "Suite komponen Material 3 (Material You) untuk GNOME Shell 51 — replika Quick Settings 1:1 dengan backend sistem live, plus dock, app menu, OSD, date menu, dan pengganti Settings berbasis GTK 4.",
-    "tagline_en": "Android 17's Material You design language, rebuilt as modular GNOME Shell components — Quick Settings first.",
-    "tagline_id": "Bahasa desain Material You Android 17, dibangun ulang sebagai komponen GNOME Shell modular — dimulai dari Quick Settings.",
-    "about_en": "Material 3 for GNOME is a modular GNOME Shell 51 extension suite that ports Android 17 / Material You components to the Linux desktop. Quick Settings is the flagship feature: a 360 px lavender panel with a 32 px radius, grouped brightness/volume capsule sliders, 2x3 expressive toggles, a media card and a user header — wired to real system state rather than mocked.\n\nAround it the repository ships a floating dock with running indicators, an app menu, an OSD, a date menu, an application switcher and a GTK 4 Settings app with pages for display, sound, network, Bluetooth, power, appearance and more. Everything is translatable via Gettext and dark/light follows org.gnome.desktop.interface color-scheme live.",
-    "about_id": "Material 3 for GNOME adalah suite ekstensi GNOME Shell 51 modular yang memindahkan komponen Android 17 / Material You ke desktop Linux. Quick Settings adalah fitur utamanya: panel lavender 360 px dengan radius 32 px, slider kapsul brightness/volume berkelompok, toggle ekspresif 2x3, kartu media, dan header pengguna — terhubung ke state sistem sungguhan, bukan mock.\n\nDi sekitarnya tersedia dock mengambang dengan indikator aplikasi berjalan, app menu, OSD, date menu, application switcher, dan aplikasi Settings GTK 4 dengan halaman display, sound, network, Bluetooth, power, appearance, dan lainnya. Semuanya bisa diterjemahkan lewat Gettext dan mode gelap/terang mengikuti org.gnome.desktop.interface color-scheme secara live.",
-    "tech": [
-      "GJS / JavaScript",
-      "GNOME Shell 51",
-      "St / Clutter",
-      "GSettings",
-      "D-Bus",
-      "GTK 4",
-      "Gettext"
-    ],
-    "cardChips": [
-      "GJS / JavaScript",
-      "GNOME Shell 51",
-      "GSettings",
-      "GTK 4"
-    ],
-    "facts": [
-      {
-        "value": "GNOME 51",
-        "label": {
-          "en": "target shell",
-          "id": "shell target"
-        }
-      },
-      {
-        "value": "8",
-        "label": {
-          "en": "system backends",
-          "id": "backend sistem"
-        }
-      },
-      {
-        "value": "360 px",
-        "label": {
-          "en": "Quick Settings panel",
-          "id": "panel Quick Settings"
-        }
-      },
-      {
-        "value": "ID / EN",
-        "label": {
-          "en": "locales",
-          "id": "bahasa"
-        }
-      }
-    ],
-    "analysis": {
-      "en": [
-        {
-          "title": "Feature modules",
-          "text": "extension.js enables self-contained features under features/: quickSettings (panel, slider, tiles, media, animation, ripple, themes, backends), dock (dock, appMenu, categories, contextMenu, preview), dateMenu, osd, switcher, displayConfirm and settings. Each feature can be toggled on its own."
-        },
-        {
-          "title": "Backends with inert fallback",
-          "text": "features/quickSettings/backends/ wraps real system APIs: brightness via Main.brightnessManager, volume via Gvc.MixerControl, Wi-Fi via NetworkManager, Bluetooth via GnomeBluetooth/rfkill, power profiles via UPower, media via MprisSource and toggles via GSettings. A backend that cannot start is replaced by an inert one and its tile is dimmed instead of breaking the panel."
-        },
-        {
-          "title": "Spring & bounce engine",
-          "text": "St cannot overshoot or interpolate corner radius, so features/quickSettings/animation.js evaluates cubic-bezier spring/bounce curves itself: slider radius 16 to 22, thumb bar 4x22 to 3x28, icon bounce, tile radius 28 to 18 and press scales 0.93 to 1.03 to 1."
-        },
-        {
-          "title": "Real-time state binding",
-          "text": "GSettings and D-Bus signals are connected on startup, so changes made elsewhere (brightness keys, media keys, another settings app) update the panel live. Color-scheme changes apply without restarting GNOME Shell."
-        },
-        {
-          "title": "Settings app and localization",
-          "text": "app/ implements a GTK 4 replacement for GNOME Settings with pages for display, network, bluetooth, power, appearance, sound, mouse, keyboard and more, backed by Gettext catalogs (po/, locale/id), a compiled GSettings schema in schemas/ and helper scripts in tools/ for running a nested shell."
-        }
-      ],
-      "id": [
-        {
-          "title": "Modul fitur",
-          "text": "extension.js mengaktifkan fitur-fitur mandiri di bawah features/: quickSettings (panel, slider, tiles, media, animation, ripple, themes, backends), dock (dock, appMenu, categories, contextMenu, preview), dateMenu, osd, switcher, displayConfirm, dan settings. Tiap fitur bisa dinyalakan sendiri."
-        },
-        {
-          "title": "Backend dengan fallback inert",
-          "text": "features/quickSettings/backends/ membungkus API sistem nyata: brightness lewat Main.brightnessManager, volume lewat Gvc.MixerControl, Wi-Fi lewat NetworkManager, Bluetooth lewat GnomeBluetooth/rfkill, power profile lewat UPower, media lewat MprisSource, dan toggle lewat GSettings. Backend yang gagal mulai diganti versi inert dan tile-nya diredupkan alih-alih merusak panel."
-        },
-        {
-          "title": "Mesin spring & bounce",
-          "text": "St tidak bisa overshoot atau menginterpolasi radius sudut, jadi features/quickSettings/animation.js mengevaluasi kurva cubic-bezier spring/bounce sendiri: radius slider 16 ke 22, thumb bar 4x22 ke 3x28, pantulan ikon, radius tile 28 ke 18, dan skala tekan 0.93 ke 1.03 ke 1."
-        },
-        {
-          "title": "Binding state real-time",
-          "text": "Sinyal GSettings dan D-Bus dihubungkan saat startup, jadi perubahan dari tempat lain (tombol brightness, tombol media, aplikasi settings lain) langsung memperbarui panel. Perubahan color-scheme berlaku tanpa restart GNOME Shell."
-        },
-        {
-          "title": "Aplikasi Settings dan lokalisasi",
-          "text": "app/ mengimplementasikan pengganti GNOME Settings berbasis GTK 4 dengan halaman display, network, bluetooth, power, appearance, sound, mouse, keyboard, dan lainnya; didukung katalog Gettext (po/, locale/id), skema GSettings terkompilasi di schemas/, serta skrip pembantu di tools/ untuk menjalankan shell bersarang."
-        }
-      ]
-    },
-    "workflow": {
-      "title": {
-        "en": "Everyday Quick Settings journey",
-        "id": "Alur pemakaian Quick Settings sehari-hari"
-      },
-      "intro": {
-        "en": "The universal user flow: open the panel, change a control, let the system accept it, and see the tile update live — with a graceful fallback if a backend is unavailable.",
-        "id": "Alur pengguna universal: buka panel, ubah kontrol, biarkan sistem menerapkannya, dan lihat tile diperbarui live — dengan fallback yang aman bila backend tidak tersedia."
-      },
-      "nodes": [
-        {
-          "id": "n1",
-          "type": "start",
-          "col": 0,
-          "row": 0,
-          "label": {
-            "en": "Enable the extension",
-            "id": "Aktifkan extension"
-          }
-        },
-        {
-          "id": "n2",
-          "type": "input",
-          "col": 0,
-          "row": 1,
-          "label": {
-            "en": "Open Quick Settings from the top bar",
-            "id": "Buka Quick Settings dari top bar"
-          }
-        },
-        {
-          "id": "n3",
-          "type": "process",
-          "col": 0,
-          "row": 2,
-          "label": {
-            "en": "Load live system controls",
-            "id": "Muat kontrol sistem secara live"
-          }
-        },
-        {
-          "id": "n4",
-          "type": "input",
-          "col": 0,
-          "row": 3,
-          "label": {
-            "en": "Tap a tile or drag a slider",
-            "id": "Ketuk tile atau geser slider"
-          }
-        },
-        {
-          "id": "n5",
-          "type": "process",
-          "col": 0,
-          "row": 4,
-          "label": {
-            "en": "Apply change with smooth animation",
-            "id": "Terapkan perubahan dengan animasi halus"
-          }
-        },
-        {
-          "id": "n6",
-          "type": "decision",
-          "col": 0,
-          "row": 5,
-          "label": {
-            "en": "Change accepted?",
-            "id": "Perubahan diterima?"
-          }
-        },
-        {
-          "id": "n7",
-          "type": "end",
-          "col": 0,
-          "row": 6,
-          "label": {
-            "en": "Tile updates live, keep working",
-            "id": "Tile diperbarui live, lanjut bekerja"
-          }
-        },
-        {
-          "id": "n8",
-          "type": "output",
-          "col": 1,
-          "row": 5,
-          "label": {
-            "en": "Dim tile & show fallback state",
-            "id": "Redupkan tile & tampilkan status fallback"
-          }
-        }
-      ],
-      "edges": [
-        {
-          "from": "n1",
-          "to": "n2"
-        },
-        {
-          "from": "n2",
-          "to": "n3"
-        },
-        {
-          "from": "n3",
-          "to": "n4"
-        },
-        {
-          "from": "n4",
-          "to": "n5"
-        },
-        {
-          "from": "n5",
-          "to": "n6"
-        },
-        {
-          "from": "n6",
-          "to": "n7",
-          "label": {
-            "en": "yes",
-            "id": "ya"
-          }
-        },
-        {
-          "from": "n6",
-          "to": "n8",
-          "label": {
-            "en": "no",
-            "id": "tidak"
-          }
-        },
-        {
-          "from": "n8",
-          "to": "n4",
-          "fromPort": "right",
-          "toPort": "right",
-          "via": "outerRight",
-          "label": {
-            "en": "try again",
-            "id": "coba lagi"
-          }
-        }
-      ],
-      "usecases": {
-        "en": [
-          "Adjust Wi-Fi, Bluetooth, sound and brightness from one panel.",
-          "Control media playback without opening a separate app.",
-          "Switch system dark/light appearance instantly.",
-          "Replace GNOME Settings pages with a consistent Material You look."
-        ],
-        "id": [
-          "Mengatur Wi-Fi, Bluetooth, suara, dan kecerahan dari satu panel.",
-          "Mengontrol pemutaran media tanpa membuka aplikasi terpisah.",
-          "Mengganti mode terang/gelap sistem secara instan.",
-          "Mengganti halaman Settings GNOME dengan tampilan Material You yang konsisten."
-        ]
-      },
-      "steps": {
-        "en": [
-          "GNOME Shell enables the extension and loads the enabled feature modules such as quickSettings, dock, OSD, date menu and settings.",
-          "The user opens Quick Settings; each control connects to its system backend, and any backend that fails becomes inert while its tile is dimmed.",
-          "The panel renders capsule sliders, expressive tiles and the media card using live GSettings, UPower, NetworkManager, Bluetooth and MPRIS state.",
-          "When the user taps a tile or drags a slider, spring/bounce curves animate the change as the backend applies it.",
-          "A GObject/D-Bus signal confirms the new state so the tile updates live; if the change is rejected the tile stays dimmed and the user can try another control."
-        ],
-        "id": [
-          "GNOME Shell mengaktifkan extension dan memuat modul fitur yang aktif seperti quickSettings, dock, OSD, date menu, dan settings.",
-          "Pengguna membuka Quick Settings; setiap kontrol terhubung ke backend sistemnya, dan backend yang gagal menjadi inert sementara tile-nya diredupkan.",
-          "Panel merender slider kapsul, tile ekspresif, dan kartu media memakai state live dari GSettings, UPower, NetworkManager, Bluetooth, dan MPRIS.",
-          "Saat pengguna mengetuk tile atau menggeser slider, kurva spring/bounce menganimasikan perubahan sembari backend menerapkannya.",
-          "Sinyal GObject/D-Bus mengonfirmasi state baru sehingga tile diperbarui live; bila perubahan ditolak, tile tetap redup dan pengguna bisa mencoba kontrol lain."
-        ]
-      }
-    },
-    "links": [
-      {
-        "label": {
-          "en": "View repository",
-          "id": "Lihat repositori"
-        },
-        "url": "https://github.com/naufalalamsyah453/material3",
-        "primary": true
-      }
-    ]
-  },
-  {
     "slug": "dokulens",
     "name": "DokuLens",
     "repo": "dokulens",
@@ -1697,6 +1405,298 @@
           "id": "Upstream: dokulens.github.io"
         },
         "url": "https://github.com/Dokulens/dokulens.github.io"
+      }
+    ]
+  },
+  {
+    "slug": "material3",
+    "name": "Material 3 for GNOME",
+    "repo": "material3",
+    "repoUrl": "https://github.com/naufalalamsyah453/material3",
+    "parent": null,
+    "parentUrl": null,
+    "liveUrl": null,
+    "language": "JavaScript",
+    "license": null,
+    "pushed": "2026-11-30",
+    "badge_en": "Original",
+    "badge_id": "Original",
+    "blurb_en": "Material 3 (Material You) component suite for GNOME Shell 51 — a 1:1 Quick Settings replica with live system backends, plus dock, app menu, OSD, date menu and a GTK 4 Settings replacement.",
+    "blurb_id": "Suite komponen Material 3 (Material You) untuk GNOME Shell 51 — replika Quick Settings 1:1 dengan backend sistem live, plus dock, app menu, OSD, date menu, dan pengganti Settings berbasis GTK 4.",
+    "tagline_en": "Android 17's Material You design language, rebuilt as modular GNOME Shell components — Quick Settings first.",
+    "tagline_id": "Bahasa desain Material You Android 17, dibangun ulang sebagai komponen GNOME Shell modular — dimulai dari Quick Settings.",
+    "about_en": "Material 3 for GNOME is a modular GNOME Shell 51 extension suite that ports Android 17 / Material You components to the Linux desktop. Quick Settings is the flagship feature: a 360 px lavender panel with a 32 px radius, grouped brightness/volume capsule sliders, 2x3 expressive toggles, a media card and a user header — wired to real system state rather than mocked.\n\nAround it the repository ships a floating dock with running indicators, an app menu, an OSD, a date menu, an application switcher and a GTK 4 Settings app with pages for display, sound, network, Bluetooth, power, appearance and more. Everything is translatable via Gettext and dark/light follows org.gnome.desktop.interface color-scheme live.",
+    "about_id": "Material 3 for GNOME adalah suite ekstensi GNOME Shell 51 modular yang memindahkan komponen Android 17 / Material You ke desktop Linux. Quick Settings adalah fitur utamanya: panel lavender 360 px dengan radius 32 px, slider kapsul brightness/volume berkelompok, toggle ekspresif 2x3, kartu media, dan header pengguna — terhubung ke state sistem sungguhan, bukan mock.\n\nDi sekitarnya tersedia dock mengambang dengan indikator aplikasi berjalan, app menu, OSD, date menu, application switcher, dan aplikasi Settings GTK 4 dengan halaman display, sound, network, Bluetooth, power, appearance, dan lainnya. Semuanya bisa diterjemahkan lewat Gettext dan mode gelap/terang mengikuti org.gnome.desktop.interface color-scheme secara live.",
+    "tech": [
+      "GJS / JavaScript",
+      "GNOME Shell 51",
+      "St / Clutter",
+      "GSettings",
+      "D-Bus",
+      "GTK 4",
+      "Gettext"
+    ],
+    "cardChips": [
+      "GJS / JavaScript",
+      "GNOME Shell 51",
+      "GSettings",
+      "GTK 4"
+    ],
+    "facts": [
+      {
+        "value": "GNOME 51",
+        "label": {
+          "en": "target shell",
+          "id": "shell target"
+        }
+      },
+      {
+        "value": "8",
+        "label": {
+          "en": "system backends",
+          "id": "backend sistem"
+        }
+      },
+      {
+        "value": "360 px",
+        "label": {
+          "en": "Quick Settings panel",
+          "id": "panel Quick Settings"
+        }
+      },
+      {
+        "value": "ID / EN",
+        "label": {
+          "en": "locales",
+          "id": "bahasa"
+        }
+      }
+    ],
+    "analysis": {
+      "en": [
+        {
+          "title": "Feature modules",
+          "text": "extension.js enables self-contained features under features/: quickSettings (panel, slider, tiles, media, animation, ripple, themes, backends), dock (dock, appMenu, categories, contextMenu, preview), dateMenu, osd, switcher, displayConfirm and settings. Each feature can be toggled on its own."
+        },
+        {
+          "title": "Backends with inert fallback",
+          "text": "features/quickSettings/backends/ wraps real system APIs: brightness via Main.brightnessManager, volume via Gvc.MixerControl, Wi-Fi via NetworkManager, Bluetooth via GnomeBluetooth/rfkill, power profiles via UPower, media via MprisSource and toggles via GSettings. A backend that cannot start is replaced by an inert one and its tile is dimmed instead of breaking the panel."
+        },
+        {
+          "title": "Spring & bounce engine",
+          "text": "St cannot overshoot or interpolate corner radius, so features/quickSettings/animation.js evaluates cubic-bezier spring/bounce curves itself: slider radius 16 to 22, thumb bar 4x22 to 3x28, icon bounce, tile radius 28 to 18 and press scales 0.93 to 1.03 to 1."
+        },
+        {
+          "title": "Real-time state binding",
+          "text": "GSettings and D-Bus signals are connected on startup, so changes made elsewhere (brightness keys, media keys, another settings app) update the panel live. Color-scheme changes apply without restarting GNOME Shell."
+        },
+        {
+          "title": "Settings app and localization",
+          "text": "app/ implements a GTK 4 replacement for GNOME Settings with pages for display, network, bluetooth, power, appearance, sound, mouse, keyboard and more, backed by Gettext catalogs (po/, locale/id), a compiled GSettings schema in schemas/ and helper scripts in tools/ for running a nested shell."
+        }
+      ],
+      "id": [
+        {
+          "title": "Modul fitur",
+          "text": "extension.js mengaktifkan fitur-fitur mandiri di bawah features/: quickSettings (panel, slider, tiles, media, animation, ripple, themes, backends), dock (dock, appMenu, categories, contextMenu, preview), dateMenu, osd, switcher, displayConfirm, dan settings. Tiap fitur bisa dinyalakan sendiri."
+        },
+        {
+          "title": "Backend dengan fallback inert",
+          "text": "features/quickSettings/backends/ membungkus API sistem nyata: brightness lewat Main.brightnessManager, volume lewat Gvc.MixerControl, Wi-Fi lewat NetworkManager, Bluetooth lewat GnomeBluetooth/rfkill, power profile lewat UPower, media lewat MprisSource, dan toggle lewat GSettings. Backend yang gagal mulai diganti versi inert dan tile-nya diredupkan alih-alih merusak panel."
+        },
+        {
+          "title": "Mesin spring & bounce",
+          "text": "St tidak bisa overshoot atau menginterpolasi radius sudut, jadi features/quickSettings/animation.js mengevaluasi kurva cubic-bezier spring/bounce sendiri: radius slider 16 ke 22, thumb bar 4x22 ke 3x28, pantulan ikon, radius tile 28 ke 18, dan skala tekan 0.93 ke 1.03 ke 1."
+        },
+        {
+          "title": "Binding state real-time",
+          "text": "Sinyal GSettings dan D-Bus dihubungkan saat startup, jadi perubahan dari tempat lain (tombol brightness, tombol media, aplikasi settings lain) langsung memperbarui panel. Perubahan color-scheme berlaku tanpa restart GNOME Shell."
+        },
+        {
+          "title": "Aplikasi Settings dan lokalisasi",
+          "text": "app/ mengimplementasikan pengganti GNOME Settings berbasis GTK 4 dengan halaman display, network, bluetooth, power, appearance, sound, mouse, keyboard, dan lainnya; didukung katalog Gettext (po/, locale/id), skema GSettings terkompilasi di schemas/, serta skrip pembantu di tools/ untuk menjalankan shell bersarang."
+        }
+      ]
+    },
+    "workflow": {
+      "title": {
+        "en": "Everyday Quick Settings journey",
+        "id": "Alur pemakaian Quick Settings sehari-hari"
+      },
+      "intro": {
+        "en": "The universal user flow: open the panel, change a control, let the system accept it, and see the tile update live — with a graceful fallback if a backend is unavailable.",
+        "id": "Alur pengguna universal: buka panel, ubah kontrol, biarkan sistem menerapkannya, dan lihat tile diperbarui live — dengan fallback yang aman bila backend tidak tersedia."
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "col": 0,
+          "row": 0,
+          "label": {
+            "en": "Enable the extension",
+            "id": "Aktifkan extension"
+          }
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "col": 0,
+          "row": 1,
+          "label": {
+            "en": "Open Quick Settings from the top bar",
+            "id": "Buka Quick Settings dari top bar"
+          }
+        },
+        {
+          "id": "n3",
+          "type": "process",
+          "col": 0,
+          "row": 2,
+          "label": {
+            "en": "Load live system controls",
+            "id": "Muat kontrol sistem secara live"
+          }
+        },
+        {
+          "id": "n4",
+          "type": "input",
+          "col": 0,
+          "row": 3,
+          "label": {
+            "en": "Tap a tile or drag a slider",
+            "id": "Ketuk tile atau geser slider"
+          }
+        },
+        {
+          "id": "n5",
+          "type": "process",
+          "col": 0,
+          "row": 4,
+          "label": {
+            "en": "Apply change with smooth animation",
+            "id": "Terapkan perubahan dengan animasi halus"
+          }
+        },
+        {
+          "id": "n6",
+          "type": "decision",
+          "col": 0,
+          "row": 5,
+          "label": {
+            "en": "Change accepted?",
+            "id": "Perubahan diterima?"
+          }
+        },
+        {
+          "id": "n7",
+          "type": "end",
+          "col": 0,
+          "row": 6,
+          "label": {
+            "en": "Tile updates live, keep working",
+            "id": "Tile diperbarui live, lanjut bekerja"
+          }
+        },
+        {
+          "id": "n8",
+          "type": "output",
+          "col": 1,
+          "row": 5,
+          "label": {
+            "en": "Dim tile & show fallback state",
+            "id": "Redupkan tile & tampilkan status fallback"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        },
+        {
+          "from": "n4",
+          "to": "n5"
+        },
+        {
+          "from": "n5",
+          "to": "n6"
+        },
+        {
+          "from": "n6",
+          "to": "n7",
+          "label": {
+            "en": "yes",
+            "id": "ya"
+          }
+        },
+        {
+          "from": "n6",
+          "to": "n8",
+          "label": {
+            "en": "no",
+            "id": "tidak"
+          }
+        },
+        {
+          "from": "n8",
+          "to": "n4",
+          "fromPort": "right",
+          "toPort": "right",
+          "via": "outerRight",
+          "label": {
+            "en": "try again",
+            "id": "coba lagi"
+          }
+        }
+      ],
+      "usecases": {
+        "en": [
+          "Adjust Wi-Fi, Bluetooth, sound and brightness from one panel.",
+          "Control media playback without opening a separate app.",
+          "Switch system dark/light appearance instantly.",
+          "Replace GNOME Settings pages with a consistent Material You look."
+        ],
+        "id": [
+          "Mengatur Wi-Fi, Bluetooth, suara, dan kecerahan dari satu panel.",
+          "Mengontrol pemutaran media tanpa membuka aplikasi terpisah.",
+          "Mengganti mode terang/gelap sistem secara instan.",
+          "Mengganti halaman Settings GNOME dengan tampilan Material You yang konsisten."
+        ]
+      },
+      "steps": {
+        "en": [
+          "GNOME Shell enables the extension and loads the enabled feature modules such as quickSettings, dock, OSD, date menu and settings.",
+          "The user opens Quick Settings; each control connects to its system backend, and any backend that fails becomes inert while its tile is dimmed.",
+          "The panel renders capsule sliders, expressive tiles and the media card using live GSettings, UPower, NetworkManager, Bluetooth and MPRIS state.",
+          "When the user taps a tile or drags a slider, spring/bounce curves animate the change as the backend applies it.",
+          "A GObject/D-Bus signal confirms the new state so the tile updates live; if the change is rejected the tile stays dimmed and the user can try another control."
+        ],
+        "id": [
+          "GNOME Shell mengaktifkan extension dan memuat modul fitur yang aktif seperti quickSettings, dock, OSD, date menu, dan settings.",
+          "Pengguna membuka Quick Settings; setiap kontrol terhubung ke backend sistemnya, dan backend yang gagal menjadi inert sementara tile-nya diredupkan.",
+          "Panel merender slider kapsul, tile ekspresif, dan kartu media memakai state live dari GSettings, UPower, NetworkManager, Bluetooth, dan MPRIS.",
+          "Saat pengguna mengetuk tile atau menggeser slider, kurva spring/bounce menganimasikan perubahan sembari backend menerapkannya.",
+          "Sinyal GObject/D-Bus mengonfirmasi state baru sehingga tile diperbarui live; bila perubahan ditolak, tile tetap redup dan pengguna bisa mencoba kontrol lain."
+        ]
+      }
+    },
+    "links": [
+      {
+        "label": {
+          "en": "View repository",
+          "id": "Lihat repositori"
+        },
+        "url": "https://github.com/naufalalamsyah453/material3",
+        "primary": true
       }
     ]
   }
