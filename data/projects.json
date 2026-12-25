@@ -649,6 +649,347 @@
     ]
   },
   {
+    "slug": "dokulens",
+    "name": "DokuLens",
+    "repo": "dokulens",
+    "repoUrl": "https://github.com/naufalalamsyah453/dokulens",
+    "parent": "Dokulens/dokulens.github.io",
+    "parentUrl": "https://github.com/Dokulens/dokulens.github.io",
+    "liveUrl": "https://naufalalamsyah453.github.io/dokulens/",
+    "language": "JavaScript",
+    "license": null,
+    "pushed": "2026-11-16",
+    "badge_en": "Fork preview · PWA",
+    "badge_id": "Fork preview · PWA",
+    "blurb_en": "Client-side document & image studio with 21 tools — PDF, Word, spreadsheet and image pipelines that run fully in the browser: no uploads, no accounts, offline-ready PWA.",
+    "blurb_id": "Studio dokumen & gambar client-side dengan 21 alat — pipeline PDF, Word, spreadsheet, dan gambar yang berjalan penuh di browser: tanpa unggah, tanpa akun, PWA siap offline.",
+    "tagline_en": "A browser-first studio for PDFs, Word files and images — 21 tools, zero uploads.",
+    "tagline_id": "Studio browser-first untuk PDF, file Word, dan gambar — 21 alat, tanpa unggah sama sekali.",
+    "about_en": "DokuLens is a client-side document and image studio built with React 19, Vite 8, Tailwind CSS 4 and vite-plugin-pwa. Its 21 registered tools cover PDF editing, merging, splitting, compressing, watermarking and password protection; Word to Markdown, page numbers and CSV to XLSX; plus image conversion, cropping, collage, watermarks (add and remove), background/object removal, upscaling and signatures.\n\nEvery pipeline runs inside the browser tab. Files never leave the device: heavy engines are split into lazy chunks and cached by a service worker, and the build prerenders one static route per tool for SEO. This repository is a fork preview of Dokulens/dokulens.github.io.",
+    "about_id": "DokuLens adalah studio dokumen dan gambar client-side yang dibangun dengan React 19, Vite 8, Tailwind CSS 4, dan vite-plugin-pwa. Ke-21 alat terdaftarnya mencakup edit, merge, split, compress, watermark, dan proteksi password PDF; Word ke Markdown, nomor halaman, dan CSV ke XLSX; serta konversi gambar, crop, kolase, watermark (tambah dan hapus), hapus background/objek, upscale, dan tanda tangan.\n\nSemua pipeline berjalan di dalam tab browser. File tidak pernah meninggalkan perangkat: engine berat dipecah ke chunk lazy dan di-cache service worker, sementara build melakukan prerender satu rute statis per alat untuk SEO. Repositori ini adalah fork preview dari Dokulens/dokulens.github.io.",
+    "tech": [
+      "React 19",
+      "Vite 8",
+      "Tailwind CSS 4",
+      "pdf-lib",
+      "pdf.js",
+      "Tesseract.js",
+      "mammoth",
+      "@imgly/background-removal",
+      "vite-plugin-pwa",
+      "Workbox"
+    ],
+    "cardChips": [
+      "React 19",
+      "Vite 8",
+      "pdf-lib",
+      "Tesseract.js",
+      "PWA"
+    ],
+    "facts": [
+      {
+        "value": "21",
+        "label": {
+          "en": "registered tools",
+          "id": "alat terdaftar"
+        }
+      },
+      {
+        "value": "0",
+        "label": {
+          "en": "files uploaded",
+          "id": "file diunggah"
+        }
+      },
+      {
+        "value": "40 MB",
+        "label": {
+          "en": "PWA precache budget",
+          "id": "anggaran precache PWA"
+        }
+      },
+      {
+        "value": "React 19",
+        "label": {
+          "en": "UI runtime",
+          "id": "runtime UI"
+        }
+      }
+    ],
+    "analysis": {
+      "en": [
+        {
+          "title": "Registry-driven tools",
+          "text": "utils/toolRegistry.js declares every tool with id, route, label, icon and accepted MIME types; navConfig.js groups them into PDF Tools, Word & Dokumen and Gambar & Media, and App.jsx derives routes from the registry. Adding a tool is mostly data plus one page component."
+        },
+        {
+          "title": "Shared upload, process, result shell",
+          "text": "components/ provides the common flow — DropZone (with dnd-kit sorting), FilePreview, ResultCard, SendToDropdown, DownloadButton, ProgressBar, Sidebar and TopBar — while pages/tools/* holds dedicated pages such as MergePDF (71 KB), AddPageNumber (68 KB), DocxToPDF (54 KB), WatermarkRemover and Signature."
+        },
+        {
+          "title": "Local engines, lazily split",
+          "text": "pdf-lib/@cantoo/pdf-lib + fontkit handle PDF writing and pdfjs-dist renders pages; mammoth parses DOCX; Tesseract.js runs OCR; read-excel-file/write-excel-file handle spreadsheets; @imgly/background-removal runs ONNX models in WASM. vite.config.js puts pdf-lib, pdfjs, jszip, docx, mammoth and xlsx into separate manual chunks."
+        },
+        {
+          "title": "Offline PWA",
+          "text": "VitePWA with autoUpdate precaches js, mjs, css, html, ico, png, svg, woff2 and wasm up to 40 MB per file to cover the ONNX/WASM engines, and adds a 30-day CacheFirst runtime cache for staticimgly.com model files. The manifest makes the app installable as a standalone window."
+        },
+        {
+          "title": "Prerendered for SEO",
+          "text": "npm run build runs vite build followed by scripts/prerender.mjs, which emits static HTML for each tool route. utils/seoConfig.js and utils/seo.js drive per-tool metadata, and useUnloadGuard warns before losing unsaved work."
+        }
+      ],
+      "id": [
+        {
+          "title": "Tool digerakkan registry",
+          "text": "utils/toolRegistry.js mendeklarasikan setiap alat dengan id, route, label, ikon, dan tipe MIME yang diterima; navConfig.js mengelompokkannya menjadi PDF Tools, Word & Dokumen, dan Gambar & Media, lalu App.jsx menurunkan rute dari registry. Menambah alat biasanya cukup data plus satu komponen halaman."
+        },
+        {
+          "title": "Shell upload, proses, hasil yang sama",
+          "text": "components/ menyediakan alur bersama — DropZone (dengan pengurutan dnd-kit), FilePreview, ResultCard, SendToDropdown, DownloadButton, ProgressBar, Sidebar, dan TopBar — sedangkan pages/tools/* berisi halaman khusus seperti MergePDF (71 KB), AddPageNumber (68 KB), DocxToPDF (54 KB), WatermarkRemover, dan Signature."
+        },
+        {
+          "title": "Engine lokal, dipecah lazy",
+          "text": "pdf-lib/@cantoo/pdf-lib + fontkit menangani penulisan PDF dan pdfjs-dist merender halaman; mammoth mem-parse DOCX; Tesseract.js menjalankan OCR; read-excel-file/write-excel-file menangani spreadsheet; @imgly/background-removal menjalankan model ONNX dalam WASM. vite.config.js memisahkan pdf-lib, pdfjs, jszip, docx, mammoth, dan xlsx ke manual chunk terpisah."
+        },
+        {
+          "title": "PWA offline",
+          "text": "VitePWA dengan autoUpdate mem-precache js, mjs, css, html, ico, png, svg, woff2, dan wasm hingga 40 MB per file untuk mencakup engine ONNX/WASM, serta menambah runtime cache CacheFirst 30 hari untuk file model staticimgly.com. Manifest-nya membuat aplikasi bisa dipasang sebagai jendela standalone."
+        },
+        {
+          "title": "Prerender untuk SEO",
+          "text": "npm run build menjalankan vite build lalu scripts/prerender.mjs yang menghasilkan HTML statis untuk tiap rute alat. utils/seoConfig.js dan utils/seo.js mengatur metadata per alat, dan useUnloadGuard memperingatkan sebelum pekerjaan yang belum disimpan hilang."
+        }
+      ]
+    },
+    "workflow": {
+      "title": {
+        "en": "Client-side processing flow",
+        "id": "Alur pemrosesan client-side"
+      },
+      "intro": {
+        "en": "A file goes from tool picker to download without ever leaving the browser: choose a tool, add files, process locally, check the result and save it — while the service worker keeps engines available offline.",
+        "id": "File berjalan dari pemilih alat sampai unduhan tanpa pernah meninggalkan browser: pilih alat, tambahkan file, proses secara lokal, cek hasilnya, lalu simpan — sementara service worker menjaga engine tetap tersedia offline."
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "col": 0,
+          "row": 0,
+          "label": {
+            "en": "Open DokuLens (PWA)",
+            "id": "Buka DokuLens (PWA)"
+          }
+        },
+        {
+          "id": "n2",
+          "type": "input",
+          "col": 0,
+          "row": 1,
+          "label": {
+            "en": "Pick a tool & add files",
+            "id": "Pilih alat & tambahkan file"
+          }
+        },
+        {
+          "id": "n3",
+          "type": "process",
+          "col": 0,
+          "row": 2,
+          "label": {
+            "en": "Load only the engine the tool needs",
+            "id": "Muat hanya engine yang dibutuhkan alat"
+          }
+        },
+        {
+          "id": "n4",
+          "type": "process",
+          "col": 0,
+          "row": 3,
+          "label": {
+            "en": "Process the file inside the browser",
+            "id": "Proses file di dalam browser"
+          }
+        },
+        {
+          "id": "n5",
+          "type": "decision",
+          "col": 0,
+          "row": 4,
+          "label": {
+            "en": "Output looks right?",
+            "id": "Hasilnya sudah sesuai?"
+          }
+        },
+        {
+          "id": "n6",
+          "type": "output",
+          "col": 0,
+          "row": 5,
+          "label": {
+            "en": "Preview & download the result",
+            "id": "Pratinjau & unduh hasilnya"
+          }
+        },
+        {
+          "id": "n7",
+          "type": "end",
+          "col": 0,
+          "row": 6,
+          "label": {
+            "en": "Done — file never left the device",
+            "id": "Selesai — file tidak pernah keluar dari perangkat"
+          }
+        },
+        {
+          "id": "n8",
+          "type": "process",
+          "col": 1,
+          "row": 4,
+          "label": {
+            "en": "Adjust options & process again",
+            "id": "Ubah opsi & proses lagi"
+          }
+        },
+        {
+          "id": "n9",
+          "type": "output",
+          "col": 1,
+          "row": 1,
+          "label": {
+            "en": "Service Worker caches app & engines",
+            "id": "Service Worker cache app & engine"
+          }
+        },
+        {
+          "id": "n10",
+          "type": "process",
+          "col": 1,
+          "row": 2,
+          "label": {
+            "en": "Tools keep working offline",
+            "id": "Alat tetap berjalan offline"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        },
+        {
+          "from": "n4",
+          "to": "n5"
+        },
+        {
+          "from": "n5",
+          "to": "n6",
+          "label": {
+            "en": "yes",
+            "id": "ya"
+          }
+        },
+        {
+          "from": "n6",
+          "to": "n7"
+        },
+        {
+          "from": "n5",
+          "to": "n8",
+          "label": {
+            "en": "no",
+            "id": "tidak"
+          }
+        },
+        {
+          "from": "n8",
+          "to": "n4",
+          "fromPort": "right",
+          "toPort": "right",
+          "via": "outerRight",
+          "label": {
+            "en": "reprocess",
+            "id": "proses ulang"
+          }
+        },
+        {
+          "from": "n1",
+          "to": "n9",
+          "fromPort": "right",
+          "toPort": "left"
+        },
+        {
+          "from": "n9",
+          "to": "n10"
+        }
+      ],
+      "usecases": {
+        "en": [
+          "Merge, split, compress or password-protect a PDF without uploading it anywhere.",
+          "Convert Word documents to PDF or Markdown and add page numbers to a PDF.",
+          "Remove image backgrounds, upscale photos or build a collage straight from the browser.",
+          "Sign and prepare sensitive documents on a shared or offline device where files must stay local."
+        ],
+        "id": [
+          "Gabung, pisah, kompres, atau beri password PDF tanpa mengunggahnya ke mana pun.",
+          "Konversi dokumen Word ke PDF atau Markdown dan tambahkan nomor halaman ke PDF.",
+          "Hapus background gambar, upscale foto, atau buat kolase langsung dari browser.",
+          "Tanda tangani dan siapkan dokumen sensitif di perangkat bersama atau offline yang filenya wajib tetap lokal."
+        ]
+      },
+      "steps": {
+        "en": [
+          "The user opens the installable PWA; the service worker precaches the app shell, WASM engines and model files so tools keep working offline.",
+          "A tool is chosen from the registry and files are added to DropZone; files are read with the browser File API and stay on the device — nothing is uploaded.",
+          "The tool page loads lazily along with only the engines it needs: pdf-lib/pdf.js, mammoth, Tesseract.js, spreadsheet helpers or ONNX/WASM models.",
+          "The file is processed locally in the tab; ResultCard previews the output and the user either downloads it via Blob URL or adjusts options and reprocesses.",
+          "The download finishes with the file still on the device, and cached engines keep offline tools working on later visits."
+        ],
+        "id": [
+          "Pengguna membuka PWA yang bisa dipasang; service worker mem-precache app shell, engine WASM, dan file model agar alat tetap berjalan offline.",
+          "Alat dipilih dari registry dan file ditambahkan ke DropZone; file dibaca dengan File API browser dan tetap di perangkat — tidak ada yang diunggah.",
+          "Halaman alat dimuat lazy bersama hanya engine yang dibutuhkannya: pdf-lib/pdf.js, mammoth, Tesseract.js, pembantu spreadsheet, atau model ONNX/WASM.",
+          "File diproses lokal di tab; ResultCard menampilkan pratinjau hasil dan pengguna bisa mengunduhnya via Blob URL atau mengubah opsi lalu memproses ulang.",
+          "Unduhan selesai dengan file tetap di perangkat, dan engine yang ter-cache membuat alat offline tetap berjalan pada kunjungan berikutnya."
+        ]
+      }
+    },
+    "links": [
+      {
+        "label": {
+          "en": "View repository",
+          "id": "Lihat repositori"
+        },
+        "url": "https://github.com/naufalalamsyah453/dokulens",
+        "primary": true
+      },
+      {
+        "label": {
+          "en": "Live preview",
+          "id": "Pratinjau live"
+        },
+        "url": "https://naufalalamsyah453.github.io/dokulens/",
+        "primary": false
+      },
+      {
+        "label": {
+          "en": "Upstream: dokulens.github.io",
+          "id": "Upstream: dokulens.github.io"
+        },
+        "url": "https://github.com/Dokulens/dokulens.github.io"
+      }
+    ]
+  },
+  {
     "slug": "appimage-manager",
     "name": "appimage-manager",
     "repo": "appimage-manager",
@@ -1064,347 +1405,6 @@
         },
         "url": "https://github.com/naufalalamsyah453/appimage-manager",
         "primary": true
-      }
-    ]
-  },
-  {
-    "slug": "dokulens",
-    "name": "DokuLens",
-    "repo": "dokulens",
-    "repoUrl": "https://github.com/naufalalamsyah453/dokulens",
-    "parent": "Dokulens/dokulens.github.io",
-    "parentUrl": "https://github.com/Dokulens/dokulens.github.io",
-    "liveUrl": "https://naufalalamsyah453.github.io/dokulens/",
-    "language": "JavaScript",
-    "license": null,
-    "pushed": "2026-11-16",
-    "badge_en": "Fork preview · PWA",
-    "badge_id": "Fork preview · PWA",
-    "blurb_en": "Client-side document & image studio with 21 tools — PDF, Word, spreadsheet and image pipelines that run fully in the browser: no uploads, no accounts, offline-ready PWA.",
-    "blurb_id": "Studio dokumen & gambar client-side dengan 21 alat — pipeline PDF, Word, spreadsheet, dan gambar yang berjalan penuh di browser: tanpa unggah, tanpa akun, PWA siap offline.",
-    "tagline_en": "A browser-first studio for PDFs, Word files and images — 21 tools, zero uploads.",
-    "tagline_id": "Studio browser-first untuk PDF, file Word, dan gambar — 21 alat, tanpa unggah sama sekali.",
-    "about_en": "DokuLens is a client-side document and image studio built with React 19, Vite 8, Tailwind CSS 4 and vite-plugin-pwa. Its 21 registered tools cover PDF editing, merging, splitting, compressing, watermarking and password protection; Word to Markdown, page numbers and CSV to XLSX; plus image conversion, cropping, collage, watermarks (add and remove), background/object removal, upscaling and signatures.\n\nEvery pipeline runs inside the browser tab. Files never leave the device: heavy engines are split into lazy chunks and cached by a service worker, and the build prerenders one static route per tool for SEO. This repository is a fork preview of Dokulens/dokulens.github.io.",
-    "about_id": "DokuLens adalah studio dokumen dan gambar client-side yang dibangun dengan React 19, Vite 8, Tailwind CSS 4, dan vite-plugin-pwa. Ke-21 alat terdaftarnya mencakup edit, merge, split, compress, watermark, dan proteksi password PDF; Word ke Markdown, nomor halaman, dan CSV ke XLSX; serta konversi gambar, crop, kolase, watermark (tambah dan hapus), hapus background/objek, upscale, dan tanda tangan.\n\nSemua pipeline berjalan di dalam tab browser. File tidak pernah meninggalkan perangkat: engine berat dipecah ke chunk lazy dan di-cache service worker, sementara build melakukan prerender satu rute statis per alat untuk SEO. Repositori ini adalah fork preview dari Dokulens/dokulens.github.io.",
-    "tech": [
-      "React 19",
-      "Vite 8",
-      "Tailwind CSS 4",
-      "pdf-lib",
-      "pdf.js",
-      "Tesseract.js",
-      "mammoth",
-      "@imgly/background-removal",
-      "vite-plugin-pwa",
-      "Workbox"
-    ],
-    "cardChips": [
-      "React 19",
-      "Vite 8",
-      "pdf-lib",
-      "Tesseract.js",
-      "PWA"
-    ],
-    "facts": [
-      {
-        "value": "21",
-        "label": {
-          "en": "registered tools",
-          "id": "alat terdaftar"
-        }
-      },
-      {
-        "value": "0",
-        "label": {
-          "en": "files uploaded",
-          "id": "file diunggah"
-        }
-      },
-      {
-        "value": "40 MB",
-        "label": {
-          "en": "PWA precache budget",
-          "id": "anggaran precache PWA"
-        }
-      },
-      {
-        "value": "React 19",
-        "label": {
-          "en": "UI runtime",
-          "id": "runtime UI"
-        }
-      }
-    ],
-    "analysis": {
-      "en": [
-        {
-          "title": "Registry-driven tools",
-          "text": "utils/toolRegistry.js declares every tool with id, route, label, icon and accepted MIME types; navConfig.js groups them into PDF Tools, Word & Dokumen and Gambar & Media, and App.jsx derives routes from the registry. Adding a tool is mostly data plus one page component."
-        },
-        {
-          "title": "Shared upload, process, result shell",
-          "text": "components/ provides the common flow — DropZone (with dnd-kit sorting), FilePreview, ResultCard, SendToDropdown, DownloadButton, ProgressBar, Sidebar and TopBar — while pages/tools/* holds dedicated pages such as MergePDF (71 KB), AddPageNumber (68 KB), DocxToPDF (54 KB), WatermarkRemover and Signature."
-        },
-        {
-          "title": "Local engines, lazily split",
-          "text": "pdf-lib/@cantoo/pdf-lib + fontkit handle PDF writing and pdfjs-dist renders pages; mammoth parses DOCX; Tesseract.js runs OCR; read-excel-file/write-excel-file handle spreadsheets; @imgly/background-removal runs ONNX models in WASM. vite.config.js puts pdf-lib, pdfjs, jszip, docx, mammoth and xlsx into separate manual chunks."
-        },
-        {
-          "title": "Offline PWA",
-          "text": "VitePWA with autoUpdate precaches js, mjs, css, html, ico, png, svg, woff2 and wasm up to 40 MB per file to cover the ONNX/WASM engines, and adds a 30-day CacheFirst runtime cache for staticimgly.com model files. The manifest makes the app installable as a standalone window."
-        },
-        {
-          "title": "Prerendered for SEO",
-          "text": "npm run build runs vite build followed by scripts/prerender.mjs, which emits static HTML for each tool route. utils/seoConfig.js and utils/seo.js drive per-tool metadata, and useUnloadGuard warns before losing unsaved work."
-        }
-      ],
-      "id": [
-        {
-          "title": "Tool digerakkan registry",
-          "text": "utils/toolRegistry.js mendeklarasikan setiap alat dengan id, route, label, ikon, dan tipe MIME yang diterima; navConfig.js mengelompokkannya menjadi PDF Tools, Word & Dokumen, dan Gambar & Media, lalu App.jsx menurunkan rute dari registry. Menambah alat biasanya cukup data plus satu komponen halaman."
-        },
-        {
-          "title": "Shell upload, proses, hasil yang sama",
-          "text": "components/ menyediakan alur bersama — DropZone (dengan pengurutan dnd-kit), FilePreview, ResultCard, SendToDropdown, DownloadButton, ProgressBar, Sidebar, dan TopBar — sedangkan pages/tools/* berisi halaman khusus seperti MergePDF (71 KB), AddPageNumber (68 KB), DocxToPDF (54 KB), WatermarkRemover, dan Signature."
-        },
-        {
-          "title": "Engine lokal, dipecah lazy",
-          "text": "pdf-lib/@cantoo/pdf-lib + fontkit menangani penulisan PDF dan pdfjs-dist merender halaman; mammoth mem-parse DOCX; Tesseract.js menjalankan OCR; read-excel-file/write-excel-file menangani spreadsheet; @imgly/background-removal menjalankan model ONNX dalam WASM. vite.config.js memisahkan pdf-lib, pdfjs, jszip, docx, mammoth, dan xlsx ke manual chunk terpisah."
-        },
-        {
-          "title": "PWA offline",
-          "text": "VitePWA dengan autoUpdate mem-precache js, mjs, css, html, ico, png, svg, woff2, dan wasm hingga 40 MB per file untuk mencakup engine ONNX/WASM, serta menambah runtime cache CacheFirst 30 hari untuk file model staticimgly.com. Manifest-nya membuat aplikasi bisa dipasang sebagai jendela standalone."
-        },
-        {
-          "title": "Prerender untuk SEO",
-          "text": "npm run build menjalankan vite build lalu scripts/prerender.mjs yang menghasilkan HTML statis untuk tiap rute alat. utils/seoConfig.js dan utils/seo.js mengatur metadata per alat, dan useUnloadGuard memperingatkan sebelum pekerjaan yang belum disimpan hilang."
-        }
-      ]
-    },
-    "workflow": {
-      "title": {
-        "en": "Client-side processing flow",
-        "id": "Alur pemrosesan client-side"
-      },
-      "intro": {
-        "en": "A file goes from tool picker to download without ever leaving the browser: choose a tool, add files, process locally, check the result and save it — while the service worker keeps engines available offline.",
-        "id": "File berjalan dari pemilih alat sampai unduhan tanpa pernah meninggalkan browser: pilih alat, tambahkan file, proses secara lokal, cek hasilnya, lalu simpan — sementara service worker menjaga engine tetap tersedia offline."
-      },
-      "nodes": [
-        {
-          "id": "n1",
-          "type": "start",
-          "col": 0,
-          "row": 0,
-          "label": {
-            "en": "Open DokuLens (PWA)",
-            "id": "Buka DokuLens (PWA)"
-          }
-        },
-        {
-          "id": "n2",
-          "type": "input",
-          "col": 0,
-          "row": 1,
-          "label": {
-            "en": "Pick a tool & add files",
-            "id": "Pilih alat & tambahkan file"
-          }
-        },
-        {
-          "id": "n3",
-          "type": "process",
-          "col": 0,
-          "row": 2,
-          "label": {
-            "en": "Load only the engine the tool needs",
-            "id": "Muat hanya engine yang dibutuhkan alat"
-          }
-        },
-        {
-          "id": "n4",
-          "type": "process",
-          "col": 0,
-          "row": 3,
-          "label": {
-            "en": "Process the file inside the browser",
-            "id": "Proses file di dalam browser"
-          }
-        },
-        {
-          "id": "n5",
-          "type": "decision",
-          "col": 0,
-          "row": 4,
-          "label": {
-            "en": "Output looks right?",
-            "id": "Hasilnya sudah sesuai?"
-          }
-        },
-        {
-          "id": "n6",
-          "type": "output",
-          "col": 0,
-          "row": 5,
-          "label": {
-            "en": "Preview & download the result",
-            "id": "Pratinjau & unduh hasilnya"
-          }
-        },
-        {
-          "id": "n7",
-          "type": "end",
-          "col": 0,
-          "row": 6,
-          "label": {
-            "en": "Done — file never left the device",
-            "id": "Selesai — file tidak pernah keluar dari perangkat"
-          }
-        },
-        {
-          "id": "n8",
-          "type": "process",
-          "col": 1,
-          "row": 4,
-          "label": {
-            "en": "Adjust options & process again",
-            "id": "Ubah opsi & proses lagi"
-          }
-        },
-        {
-          "id": "n9",
-          "type": "output",
-          "col": 1,
-          "row": 1,
-          "label": {
-            "en": "Service Worker caches app & engines",
-            "id": "Service Worker cache app & engine"
-          }
-        },
-        {
-          "id": "n10",
-          "type": "process",
-          "col": 1,
-          "row": 2,
-          "label": {
-            "en": "Tools keep working offline",
-            "id": "Alat tetap berjalan offline"
-          }
-        }
-      ],
-      "edges": [
-        {
-          "from": "n1",
-          "to": "n2"
-        },
-        {
-          "from": "n2",
-          "to": "n3"
-        },
-        {
-          "from": "n3",
-          "to": "n4"
-        },
-        {
-          "from": "n4",
-          "to": "n5"
-        },
-        {
-          "from": "n5",
-          "to": "n6",
-          "label": {
-            "en": "yes",
-            "id": "ya"
-          }
-        },
-        {
-          "from": "n6",
-          "to": "n7"
-        },
-        {
-          "from": "n5",
-          "to": "n8",
-          "label": {
-            "en": "no",
-            "id": "tidak"
-          }
-        },
-        {
-          "from": "n8",
-          "to": "n4",
-          "fromPort": "right",
-          "toPort": "right",
-          "via": "outerRight",
-          "label": {
-            "en": "reprocess",
-            "id": "proses ulang"
-          }
-        },
-        {
-          "from": "n1",
-          "to": "n9",
-          "fromPort": "right",
-          "toPort": "left"
-        },
-        {
-          "from": "n9",
-          "to": "n10"
-        }
-      ],
-      "usecases": {
-        "en": [
-          "Merge, split, compress or password-protect a PDF without uploading it anywhere.",
-          "Convert Word documents to PDF or Markdown and add page numbers to a PDF.",
-          "Remove image backgrounds, upscale photos or build a collage straight from the browser.",
-          "Sign and prepare sensitive documents on a shared or offline device where files must stay local."
-        ],
-        "id": [
-          "Gabung, pisah, kompres, atau beri password PDF tanpa mengunggahnya ke mana pun.",
-          "Konversi dokumen Word ke PDF atau Markdown dan tambahkan nomor halaman ke PDF.",
-          "Hapus background gambar, upscale foto, atau buat kolase langsung dari browser.",
-          "Tanda tangani dan siapkan dokumen sensitif di perangkat bersama atau offline yang filenya wajib tetap lokal."
-        ]
-      },
-      "steps": {
-        "en": [
-          "The user opens the installable PWA; the service worker precaches the app shell, WASM engines and model files so tools keep working offline.",
-          "A tool is chosen from the registry and files are added to DropZone; files are read with the browser File API and stay on the device — nothing is uploaded.",
-          "The tool page loads lazily along with only the engines it needs: pdf-lib/pdf.js, mammoth, Tesseract.js, spreadsheet helpers or ONNX/WASM models.",
-          "The file is processed locally in the tab; ResultCard previews the output and the user either downloads it via Blob URL or adjusts options and reprocesses.",
-          "The download finishes with the file still on the device, and cached engines keep offline tools working on later visits."
-        ],
-        "id": [
-          "Pengguna membuka PWA yang bisa dipasang; service worker mem-precache app shell, engine WASM, dan file model agar alat tetap berjalan offline.",
-          "Alat dipilih dari registry dan file ditambahkan ke DropZone; file dibaca dengan File API browser dan tetap di perangkat — tidak ada yang diunggah.",
-          "Halaman alat dimuat lazy bersama hanya engine yang dibutuhkannya: pdf-lib/pdf.js, mammoth, Tesseract.js, pembantu spreadsheet, atau model ONNX/WASM.",
-          "File diproses lokal di tab; ResultCard menampilkan pratinjau hasil dan pengguna bisa mengunduhnya via Blob URL atau mengubah opsi lalu memproses ulang.",
-          "Unduhan selesai dengan file tetap di perangkat, dan engine yang ter-cache membuat alat offline tetap berjalan pada kunjungan berikutnya."
-        ]
-      }
-    },
-    "links": [
-      {
-        "label": {
-          "en": "View repository",
-          "id": "Lihat repositori"
-        },
-        "url": "https://github.com/naufalalamsyah453/dokulens",
-        "primary": true
-      },
-      {
-        "label": {
-          "en": "Live preview",
-          "id": "Pratinjau live"
-        },
-        "url": "https://naufalalamsyah453.github.io/dokulens/",
-        "primary": false
-      },
-      {
-        "label": {
-          "en": "Upstream: dokulens.github.io",
-          "id": "Upstream: dokulens.github.io"
-        },
-        "url": "https://github.com/Dokulens/dokulens.github.io"
       }
     ]
   },
