@@ -1486,6 +1486,7 @@
     if (!deck.active) return;
     var narrow = window.innerWidth < 900;
     var avail = Math.max(200, deck.vh - deck.top - 58);
+    var heroAvail = Math.max(120, deck.vh - deck.top - 68);
     var i, j;
     for (i = 0; i < deck.scenes.length; i++) {
       deck.scenes[i].style.removeProperty("--fit-scale");
@@ -1508,7 +1509,21 @@
       }
       if (!found) continue;
       var need = scene.classList.contains("hero") ? total : maxPart;
-      var fit = need > avail ? Math.max(0.45, avail / need) : 1;
+      if (scene.classList.contains("hero")) {
+        /* Include the margin between the portrait and copy so the hero does
+           not tuck under the header or ticker after scaling. */
+        var minTop = Infinity;
+        var maxBottom = -Infinity;
+        for (j = 0; j < parts.length; j++) {
+          if (!parts[j].offsetHeight) continue;
+          if (parts[j].offsetTop < minTop) minTop = parts[j].offsetTop;
+          var partBottom = parts[j].offsetTop + parts[j].offsetHeight;
+          if (partBottom > maxBottom) maxBottom = partBottom;
+        }
+        if (maxBottom > minTop) need = maxBottom - minTop;
+      }
+      var target = scene.classList.contains("hero") ? heroAvail : avail;
+      var fit = need > target ? Math.max(0.45, target / need) : 1;
       scene.style.setProperty("--fit-scale", fit.toFixed(3));
     }
   }

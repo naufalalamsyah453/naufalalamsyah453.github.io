@@ -4695,28 +4695,85 @@ body.konami {
     justify-content: center;
     padding-left: var(--gutter);
     padding-right: var(--gutter);
-    padding-bottom: 4.2rem;
+    padding-bottom: 3.2rem;
   }
 
   .deck-mode .hero-copy {
     translate: none;
   }
 
+  /* Keep the portrait as a fixed square above the copy instead of letting
+     flex shrink the frame into a thin strip over the typewriter pill. */
   .deck-mode main > .hero .hero-art {
+    flex: 0 0 auto;
     position: relative;
     right: auto;
     bottom: auto;
-    width: min(100%, 190px);
-    margin: 0 auto 1rem;
+    width: min(100%, clamp(142px, 36vw, 190px));
+    margin: 0 auto 0.8rem;
+    padding: 8px;
+    border-radius: 24px;
+    box-shadow: 7px 7px 0 var(--edge);
     translate: none;
     rotate: none;
   }
 
+  .deck-mode .hero .eyebrow {
+    min-height: 1.85rem;
+    margin-bottom: 0.65rem;
+    padding: 0.28rem 0.8rem 0.28rem 1.8rem;
+  }
+
+  .deck-mode .hero .eyebrow::before {
+    left: 10px;
+  }
+
   .deck-mode .hero-name {
-    font-size: clamp(1.55rem, 7.4vw, 2.3rem);
+    font-size: clamp(1.45rem, 6.4vw, 2.05rem);
+    margin-bottom: 0.6rem;
     line-height: 1.05;
     white-space: normal;
     text-wrap: balance;
+  }
+
+  .deck-mode .hero .lead {
+    margin-bottom: 0.45rem;
+    font-size: 0.87rem;
+    line-height: 1.55;
+  }
+
+  .deck-mode .hero .meta {
+    font-size: 0.6rem;
+    line-height: 1.5;
+  }
+
+  .deck-mode .hero-actions {
+    margin-top: 0.9rem;
+    gap: 0.45rem;
+  }
+
+  .deck-mode .hero-actions .btn {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.78rem;
+  }
+
+  .deck-mode .hero-facts {
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    gap: 0.55rem 1.2rem;
+  }
+
+  .deck-mode .hero-facts strong {
+    font-size: 0.98rem;
+  }
+
+  .deck-mode .hero-facts li:first-child strong {
+    font-size: 1.22rem;
+  }
+
+  .deck-mode .hero-facts span {
+    font-size: 0.56rem;
+    line-height: 1.45;
   }
 
   .deck-mode .pin-section.is-pinned:not(#contact) .pin-stage > .container {
@@ -4757,6 +4814,181 @@ body.konami {
     gap: 0.3rem;
     font-size: 0.8rem;
     line-height: 1.55;
+  }
+}
+
+/* Extra-narrow phones: keep the whole hero scene inside the viewport even at
+   320px wide without needing to clip the portrait or bottom facts. */
+@media (max-width: 359px) {
+  .deck-mode main > .hero .hero-art {
+    width: min(100%, 104px);
+    margin-bottom: 0.55rem;
+    padding: 6px;
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 var(--edge);
+  }
+
+  .deck-mode .hero .eyebrow {
+    min-height: 1.65rem;
+    margin-bottom: 0.5rem;
+    padding: 0.22rem 0.65rem 0.22rem 1.65rem;
+    font-size: 0.56rem;
+  }
+
+  .deck-mode .hero .eyebrow::before {
+    left: 9px;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+  }
+
+  .deck-mode .hero-name {
+    font-size: 1.22rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .deck-mode .hero .lead {
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+    line-height: 1.48;
+  }
+
+  .deck-mode .hero .meta {
+    font-size: 0.54rem;
+  }
+
+  .deck-mode .hero-actions {
+    margin-top: 0.65rem;
+    gap: 0.35rem;
+  }
+
+  .deck-mode .hero-actions .btn {
+    padding: 0.44rem 0.65rem;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+  }
+
+  .deck-mode .hero-facts {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    gap: 0.4rem 0.8rem;
+  }
+
+  .deck-mode .hero-facts strong {
+    font-size: 0.88rem;
+  }
+
+  .deck-mode .hero-facts li:first-child strong {
+    font-size: 1.08rem;
+  }
+
+  .deck-mode .hero-facts span {
+    font-size: 0.5rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* Phone landscape: switch the hero to a compact two-column composition so the
+   portrait stays intact and the facts do not get clipped on short viewports. */
+@media (max-width: 980px) and (orientation: landscape) and (max-height: 500px) {
+  .deck-mode main > .hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 600px);
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    column-gap: clamp(1rem, 3vw, 1.8rem);
+    padding-bottom: 2.8rem;
+  }
+
+  .deck-mode main > .hero .hero-art {
+    grid-column: 1;
+    grid-row: 1;
+    flex: 0 0 auto;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    justify-self: end;
+    width: clamp(96px, 32vh, 150px);
+    margin: 0;
+    padding: 7px;
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--edge);
+    translate: none;
+    rotate: none;
+  }
+
+  .deck-mode .hero-copy {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    max-width: 600px;
+    translate: none;
+  }
+
+  .deck-mode .hero .eyebrow {
+    min-height: 1.5rem;
+    margin-bottom: 0.45rem;
+    padding: 0.18rem 0.7rem 0.18rem 1.65rem;
+    font-size: 0.56rem;
+  }
+
+  .deck-mode .hero .eyebrow::before {
+    left: 9px;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+  }
+
+  .deck-mode .hero-name {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.15rem, 3.2vw, 1.65rem);
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .deck-mode .hero .lead {
+    margin-bottom: 0.3rem;
+    max-width: 68ch;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .deck-mode .hero .meta {
+    font-size: 0.54rem;
+    line-height: 1.45;
+  }
+
+  .deck-mode .hero-actions {
+    margin-top: 0.55rem;
+    gap: 0.35rem;
+  }
+
+  .deck-mode .hero-actions .btn {
+    padding: 0.4rem 0.7rem;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+  }
+
+  .deck-mode .hero-facts {
+    margin-top: 0.55rem;
+    padding-top: 0.5rem;
+    gap: 0.35rem 1rem;
+  }
+
+  .deck-mode .hero-facts strong {
+    font-size: 0.82rem;
+  }
+
+  .deck-mode .hero-facts li:first-child strong {
+    font-size: 0.98rem;
+  }
+
+  .deck-mode .hero-facts span {
+    font-size: 0.49rem;
+    line-height: 1.35;
+    letter-spacing: 0.04em;
   }
 }
 
