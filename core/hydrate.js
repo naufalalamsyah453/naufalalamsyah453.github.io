@@ -3,6 +3,18 @@
    in data/ are fetched, values are hydrated in place and repeating sections are
    re-rendered from cloned copies of their original DOM elements. */
 
+import { marked, purifier } from "./markdown.js";
+
+// Preserve the two existing paragraph elements and the language switcher's HTML cache.
+function setAboutMarkdown(el, profile, key) {
+  const render = value => purifier.sanitize(marked.parseInline(String(value ?? ""), { breaks: true }), {
+    ALLOWED_TAGS: ["strong", "em", "a", "code", "del", "br"],
+    ALLOWED_ATTR: ["href", "title"], ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false
+  });
+  if (profile[key + "_en"] === undefined && profile[key + "_id"] === undefined && profile[key] === undefined) return;
+  setBilingualValues(el, render(profile[key + "_en"] ?? profile[key]), render(profile[key + "_id"] ?? profile[key]));
+}
+
 function currentLang() {
   var i18n = window.PortfolioI18n;
   if (i18n && i18n.lang) return i18n.lang;
@@ -45,6 +57,7 @@ function setBilingual(el, obj, base) {
 
 function setStaticText(el, value) {
   if (!el || value === undefined || value === null) return;
+  if (el.isContentEditable && el.dataset.gitara) return;
   el.textContent = String(value);
 }
 
@@ -201,9 +214,9 @@ function applyProfile(profile) {
   );
   var aboutParagraphs = document.querySelectorAll("#about .prose p");
   if (aboutParagraphs.length) {
-    setBilingual(aboutParagraphs[0], profile, "about_lead");
+    setAboutMarkdown(aboutParagraphs[0], profile, "about_lead");
     if (aboutParagraphs.length > 1) {
-      setBilingual(aboutParagraphs[1], profile, "about_body");
+      setAboutMarkdown(aboutParagraphs[1], profile, "about_body");
     }
   }
   setBilingual(document.querySelector(".cv-show"), profile, "cv_preview");
@@ -214,17 +227,6 @@ function applyProfile(profile) {
     if (profile.cv_file !== undefined) cvDownload.setAttribute("href", profile.cv_file);
     setBilingual(cvDownload, profile, "cv_download");
   }
-  var cvPreviewImg = document.querySelector("#cv-preview img");
-  if (cvPreviewImg && profile.cv_preview_image !== undefined) {
-    cvPreviewImg.setAttribute("src", profile.cv_preview_image);
-  }
-  if (cvPreviewImg && profile.full_name !== undefined) {
-    cvPreviewImg.setAttribute(
-      "alt",
-      "Curriculum vitae of " + profile.full_name
-    );
-  }
-
   setBilingual(
     document.querySelector("#skills .section-title [data-id]"),
     profile,

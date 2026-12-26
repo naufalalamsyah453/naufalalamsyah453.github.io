@@ -62,7 +62,7 @@
       <div class="container nav">
         <a class="brand" href="index.html">
           <span class="brand-mark" aria-hidden="true">NA</span>
-          <span class="brand-text">Naufal Alamsyah</span>
+          <span class="brand-text" data-gitara="profile.site_name">Naufal Alamsyah</span>
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href="#about" data-id="Tentang">About</a>
@@ -97,7 +97,7 @@
               data-words-id="Pengembang Frontend &amp; Full-Stack|React · Next.js · Laravel|Asisten Pengajar di PeTIK II"
             ></span><span class="caret" aria-hidden="true"></span>
           </p>
-          <h1 class="hero-name">Naufal Gastiadirrijal Fawwaz Alamsyah</h1>
+          <h1 class="hero-name" data-gitara="profile.full_name">Naufal Gastiadirrijal Fawwaz Alamsyah</h1>
           <p
             class="lead"
             data-id="Lulusan baru Teknik Informatika dari Telkom University Surabaya. Aku membangun aplikasi web responsif dan rapi dengan React.js, Next.js, dan Laravel — dan saat ini mendampingi mahasiswa sebagai Asisten Pengajar di PeTIK II."
@@ -124,7 +124,7 @@
             </li>
             <li>
               <strong data-id="Asisten Pengajar">Teaching Assistant</strong>
-              <span>PeTIK II</span>
+              <span data-gitara="profile.currently_detail">PeTIK II</span>
             </li>
             <li>
               <strong data-id="Terbuka untuk Bekerja">Open to Work</strong>
@@ -596,10 +596,13 @@
     <script src="app.js" defer></script>
     <script src="projects.js" defer></script>
     <script type="module">
-      import { GitCMS } from "./core/git-cms.js";
+      import { Gitara } from "./core/git-cms.js";
       import { hydratePortfolio } from "./core/hydrate.js";
 
-      const cms = new GitCMS({
+      import { enableGitaraPreview } from "./core/preview.js";
+      enableGitaraPreview();
+
+      const cms = new Gitara({
         owner: "naufalalamsyah453",
         repo: "naufalalamsyah453.github.io",
         branch: "main",

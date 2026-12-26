@@ -3,6 +3,7 @@
   "collections": [
     {
       "id": "profile",
+      "preview": true,
       "label": "Profil, Hero & Kontak",
       "file": "data/profile.json",
       "type": "single",
@@ -33,10 +34,10 @@
         { "key": "portrait_image", "label": "Foto Profil Hero", "type": "image" },
         { "key": "about_title_en", "label": "Judul Section About (EN)", "type": "text" },
         { "key": "about_title_id", "label": "Judul Section About (ID)", "type": "text" },
-        { "key": "about_lead_en", "label": "Paragraf About 1 (EN)", "type": "textarea" },
-        { "key": "about_lead_id", "label": "Paragraf About 1 (ID)", "type": "textarea" },
-        { "key": "about_body_en", "label": "Paragraf About 2 (EN)", "type": "textarea" },
-        { "key": "about_body_id", "label": "Paragraf About 2 (ID)", "type": "textarea" },
+        { "key": "about_lead_en", "label": "Paragraf About 1 (EN)", "type": "markdown" },
+        { "key": "about_lead_id", "label": "Paragraf About 1 (ID)", "type": "markdown" },
+        { "key": "about_body_en", "label": "Paragraf About 2 (EN)", "type": "markdown" },
+        { "key": "about_body_id", "label": "Paragraf About 2 (ID)", "type": "markdown" },
         { "key": "cv_preview_en", "label": "Tombol Preview CV (EN)", "type": "text" },
         { "key": "cv_preview_id", "label": "Tombol Preview CV (ID)", "type": "text" },
         { "key": "cv_hide_en", "label": "Tombol Tutup CV (EN)", "type": "text" },
