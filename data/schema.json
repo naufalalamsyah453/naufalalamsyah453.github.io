@@ -44,7 +44,6 @@
         { "key": "cv_download_en", "label": "Tombol Download CV (EN)", "type": "text" },
         { "key": "cv_download_id", "label": "Tombol Download CV (ID)", "type": "text" },
         { "key": "cv_file", "label": "File CV (PDF)", "type": "file", "accept": ".pdf,application/pdf" },
-        { "key": "cv_preview_image", "label": "Gambar Preview CV", "type": "image" },
         { "key": "nav_about_en", "label": "Nav About (EN)", "type": "text" },
         { "key": "nav_about_id", "label": "Nav About (ID)", "type": "text" },
         { "key": "nav_skills_en", "label": "Nav Skills (EN)", "type": "text" },
