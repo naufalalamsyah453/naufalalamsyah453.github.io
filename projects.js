@@ -1,3 +1,4 @@
+import { inline, paragraphs, plain } from './core/rich.js';
 /* Renders the featured project cards on index.html from projects.json.
    The JSON file is the single source of truth shared with project.js
    (detail pages). Cards follow the active language (EN / ID) and are
@@ -97,7 +98,7 @@
         '<h3 class="project-title">' +
           '<a class="project-link" href="project.html?p=' + slug + '">' + esc(project.name) + "</a>" +
         "</h3>" +
-        '<p class="project-blurb" data-card="blurb">' + esc(localized(project, "blurb")) + "</p>" +
+        '<p class="project-blurb" data-card="blurb">' + inline(localized(project, "blurb")) + "</p>" +
         '<ul class="chips chips-sm">' + chips + "</ul>" +
         '<div class="project-foot">' +
           '<span class="project-meta" data-card="meta">' + esc(metaText(project)) + "</span>" +
@@ -124,7 +125,7 @@
       var meta = card.querySelector('[data-card="meta"]');
       var cta = card.querySelector('[data-card="cta"]');
       if (badge) badge.textContent = localized(project, "badge");
-      if (blurb) blurb.textContent = localized(project, "blurb");
+      if (blurb) blurb.innerHTML = inline(localized(project, "blurb"));
       if (meta) meta.textContent = metaText(project);
       if (cta) cta.textContent = ctaText();
     });

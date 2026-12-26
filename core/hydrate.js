@@ -3,16 +3,9 @@
    in data/ are fetched, values are hydrated in place and repeating sections are
    re-rendered from cloned copies of their original DOM elements. */
 
-import { marked, purifier } from "./markdown.js";
-
-// Preserve the two existing paragraph elements and the language switcher's HTML cache.
-function setAboutMarkdown(el, profile, key) {
-  const render = value => purifier.sanitize(marked.parseInline(String(value ?? ""), { breaks: true }), {
-    ALLOWED_TAGS: ["strong", "em", "a", "code", "del", "br"],
-    ALLOWED_ATTR: ["href", "title"], ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false
-  });
-  if (profile[key + "_en"] === undefined && profile[key + "_id"] === undefined && profile[key] === undefined) return;
-  setBilingualValues(el, render(profile[key + "_en"] ?? profile[key]), render(profile[key + "_id"] ?? profile[key]));
+import {inline} from './rich.js';
+function setRich(el,profile,key) {
+  setBilingualValues(el,inline(profile[key+'_en'] ?? profile[key]),inline(profile[key+'_id'] ?? profile[key]));
 }
 
 function currentLang() {
@@ -167,7 +160,7 @@ function applyProfile(profile) {
   }
 
   setStaticText(document.querySelector(".hero-name"), profile.full_name);
-  setBilingual(document.querySelector(".hero-copy .lead"), profile, "tagline");
+  setRich(document.querySelector(".hero-copy .lead"), profile, "tagline");
   setBilingual(document.querySelector(".hero-copy .meta"), profile, "location");
   setBilingual(
     document.querySelector(".hero-actions .btn-primary span"),
@@ -214,9 +207,9 @@ function applyProfile(profile) {
   );
   var aboutParagraphs = document.querySelectorAll("#about .prose p");
   if (aboutParagraphs.length) {
-    setAboutMarkdown(aboutParagraphs[0], profile, "about_lead");
+    setRich(aboutParagraphs[0], profile, "about_lead");
     if (aboutParagraphs.length > 1) {
-      setAboutMarkdown(aboutParagraphs[1], profile, "about_body");
+      setRich(aboutParagraphs[1], profile, "about_body");
     }
   }
   setBilingual(document.querySelector(".cv-show"), profile, "cv_preview");
@@ -242,7 +235,7 @@ function applyProfile(profile) {
     profile,
     "projects_title"
   );
-  setBilingual(document.querySelector("#projects .section-sub"), profile, "projects_sub");
+  setRich(document.querySelector("#projects .section-sub"), profile, "projects_sub");
 
   var projectsMore = document.querySelector("#projects .projects-more a");
   if (projectsMore && profile.projects_repo_url !== undefined) {
@@ -271,7 +264,7 @@ function applyProfile(profile) {
     profile,
     "contact_title"
   );
-  setBilingual(document.querySelector(".contact-card .lead"), profile, "contact_lead");
+  setRich(document.querySelector(".contact-card .lead"), profile, "contact_lead");
 
   var contactFieldLabels = document.querySelectorAll(".contact-form .contact-field span[data-id]");
   if (contactFieldLabels.length) {

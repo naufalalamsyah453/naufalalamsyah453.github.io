@@ -594,10 +594,10 @@
     </div>
 
     <script src="app.js" defer></script>
-    <script src="projects.js" defer></script>
+    <script type="module" src="projects.js?v=rich1"></script>
     <script type="module">
       import { Gitara } from "./core/git-cms.js?v=fc4fed5";
-      import { hydratePortfolio } from "./core/hydrate.js?v=fc4fed5";
+      import { hydratePortfolio } from "./core/hydrate.js?v=rich1";
 
       import { enableGitaraPreview } from "./core/preview.js?v=fc4fed5";
       enableGitaraPreview();

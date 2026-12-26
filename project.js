@@ -1,3 +1,4 @@
+import { inline, paragraphs, plain } from './core/rich.js';
 /* Renders the per-project detail page (project.html?p=<slug>):
    description, source-code analysis, an SVG software-workflow flowchart,
    tech stack and prev/next navigation. Bilingual (EN / ID). */
@@ -408,7 +409,7 @@
 
     document.title = project.name + " — Naufal Alamsyah";
     var metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute("content", localized(project, "blurb"));
+    if (metaDesc) metaDesc.setAttribute("content", plain(localized(project, "blurb")));
 
     var facts = (project.facts || [])
       .map(function (f) {
@@ -433,11 +434,7 @@
       })
       .join("");
 
-    var about = localizedList(project, "about")
-      .map(function (p) {
-        return "<p>" + esc(p) + "</p>";
-      })
-      .join("");
+    var about = paragraphs(localized(project, "about"));
 
     var analysisList = (project.analysis && (project.analysis[I18N.lang] || project.analysis.en)) || [];
     var analysis = analysisList
@@ -514,7 +511,7 @@
       esc(t(UI.all)) + "</a></nav>" +
       '<span class="badge" data-reveal>' + esc(localized(project, "badge")) + "</span>" +
       '<h1 data-reveal style="--reveal-delay:60ms">' + esc(project.name) + "</h1>" +
-      '<p class="pd-tagline" data-reveal style="--reveal-delay:120ms">' + esc(localized(project, "tagline")) + "</p>" +
+      '<p class="pd-tagline" data-reveal style="--reveal-delay:120ms">' + inline(localized(project, "tagline")) + "</p>" +
       '<div class="pd-meta" data-reveal style="--reveal-delay:160ms">' + metaBits + "</div>" +
       '<ul class="pd-facts" data-reveal style="--reveal-delay:200ms">' + facts + "</ul>" +
       '<div class="pd-actions" data-reveal style="--reveal-delay:240ms">' + actions + "</div>" +
