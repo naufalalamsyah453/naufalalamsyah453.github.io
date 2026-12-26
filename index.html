@@ -209,7 +209,8 @@
         </div>
         </div>
         <div class="cv-preview" id="cv-preview" role="region" aria-label="CV preview" tabindex="0" data-native-scroll hidden>
-          <img src="cv-preview.jpg" width="1530" height="1980" loading="lazy" draggable="false" alt="Curriculum vitae of Naufal Gastiadirrijal Fawwaz Alamsyah" />
+          <div role="status" style="padding:1rem;color:#202124"></div>
+          <canvas hidden role="img" aria-label="CV" style="width:100%;height:auto;vertical-align:top"></canvas>
         </div>
         </div>
         </div>
@@ -606,6 +607,50 @@
       });
 
       window.PortfolioHydration = hydratePortfolio(cms);
+
+      // Use the hydrated download URL as the single source for the preview.
+      const panel = document.getElementById("cv-preview");
+      const download = document.querySelector(".cv-actions a[download]");
+      const status = panel.querySelector('[role="status"]');
+      const canvas = panel.querySelector("canvas");
+      let rendering = false;
+      async function previewCV() {
+        if (panel.hidden || rendering || !canvas.hidden) return;
+        rendering = true;
+        const id = document.documentElement.lang === "id";
+        status.textContent = id ? "Memuat CV…" : "Loading CV…";
+        let task;
+        try {
+          await window.PortfolioHydration;
+          if (!download.getAttribute("href")?.trim()) throw new Error("Missing CV");
+          const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+          const pdfjs = await import(base + "legacy/build/pdf.min.mjs");
+          pdfjs.GlobalWorkerOptions.workerSrc = base + "legacy/build/pdf.worker.min.mjs";
+          task = pdfjs.getDocument({
+            url: download.href, isEvalSupported: false, standardFontDataUrl: base + "standard_fonts/",
+            cMapUrl: base + "cmaps/", cMapPacked: true
+          });
+          task.onPassword = () => task.destroy();
+          const pdf = await task.promise;
+          const page = await pdf.getPage(1);
+          const size = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: 1800 / Math.max(size.width, size.height) });
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          status.hidden = true;
+          canvas.hidden = false;
+          window.dispatchEvent(new Event("resize"));
+        } catch {
+          status.textContent = id ? "Pratinjau tidak tersedia. Pilih Unduh CV untuk membuka PDF." :
+            "Preview unavailable. Choose Download CV to open the PDF.";
+        } finally {
+          rendering = false;
+          if (task) task.destroy().catch(() => {});
+        }
+      }
+      new MutationObserver(previewCV).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+      previewCV();
     </script>
   </body>
 </html>
