@@ -3,6 +3,7 @@
    in data/ are fetched, values are hydrated in place and repeating sections are
    re-rendered from cloned copies of their original DOM elements. */
 
+import { purifier } from "./markdown.js";
 import {inline} from './rich.js';
 function setRich(el,profile,key) {
   setBilingualValues(el,inline(profile[key+'_en'] ?? profile[key]),inline(profile[key+'_id'] ?? profile[key]));
@@ -384,37 +385,35 @@ function hydrateSkills(items) {
 
 /* ------------------------------ experience ----------------------------- */
 
-function buildBullets(ul, tplBullet, item, key) {
+function bulletMarkup(value) {
+  const raw = Array.isArray(value) ? value.join("\n") : String(value ?? "");
+  if (!raw.trim()) return "";
+  const markup = /<(?:ol|ul|p|h2|blockquote)\b/i.test(raw)
+    ? raw
+    : "<ul>" + parseLines(raw).map(line => "<li>" + line + "</li>").join("") + "</ul>";
+  const box = document.createElement("div");
+  box.append(purifier.sanitize(markup, {
+    RETURN_DOM_FRAGMENT: true,
+    ALLOWED_TAGS: "ul ol li p br strong b em i a code s del blockquote h2 span".split(" "),
+    ALLOWED_ATTR: ["href", "title", "start", "data-count"],
+    ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false
+  }));
+  for (const node of box.querySelectorAll("[data-count]")) {
+    if (node.tagName === "SPAN" && /^\d{1,8}$/.test(node.dataset.count)) node.className = "count";
+    else node.removeAttribute("data-count");
+  }
+  return box.textContent.trim() ? box.innerHTML : "";
+}
+
+function buildBullets(ul, item, key) {
   if (!ul || !item) return;
-  var enValue = item[key + "_en"];
-  var idValue = item[key + "_id"];
-  if (enValue === undefined && idValue === undefined) {
-    var legacy = item[key];
-    if (legacy === undefined) {
-      clearNode(ul);
-      ul.hidden = true;
-      return;
-    }
-    enValue = legacy;
-    idValue = legacy;
-  }
-  var enList = parseLines(enValue);
-  var idList = parseLines(idValue);
-  var count = Math.max(enList.length, idList.length);
-  clearNode(ul);
-  if (!count) {
-    ul.hidden = true;
-    return;
-  }
-  ul.hidden = false;
-  for (var i = 0; i < count; i++) {
-    if (!hasText(enList[i]) && !hasText(idList[i])) continue;
-    var li = tplBullet ? tplBullet.cloneNode(true) : document.createElement("li");
-    li.classList.remove("will-reveal", "is-visible");
-    setBilingualValues(li, enList[i], idList[i]);
-    ul.appendChild(li);
-  }
-  if (!ul.children.length) ul.hidden = true;
+  const box = document.createElement("div");
+  box.className = ul.className;
+  const en = bulletMarkup(item[key + "_en"] ?? item[key]);
+  const id = bulletMarkup(item[key + "_id"] ?? item[key]);
+  setBilingualValues(box, en, id);
+  box.hidden = !en && !id;
+  ul.replaceWith(box);
 }
 
 function experienceHasContent(item) {
@@ -437,8 +436,6 @@ function hydrateExperience(items) {
   var template = track.querySelector(".entry");
   if (!template) return;
   var tplEntry = template.cloneNode(true);
-  var tplBullet = template.querySelector(".bullets li");
-  tplBullet = tplBullet ? tplBullet.cloneNode(true) : null;
   var frag = document.createDocumentFragment();
 
   validItems.forEach(function (item, index) {
@@ -474,7 +471,7 @@ function hydrateExperience(items) {
     }
 
     setBilingual(entry.querySelector(".entry-tech"), item, "tech");
-    buildBullets(entry.querySelector(".bullets"), tplBullet, item, "bullets");
+    buildBullets(entry.querySelector(".bullets"), item, "bullets");
     frag.appendChild(entry);
   });
 
@@ -506,8 +503,6 @@ function hydrateEntries(sectionSelector, items) {
   var template = container.querySelector("article.entry");
   if (!template) return;
   var tplEntry = template.cloneNode(true);
-  var tplBullet = template.querySelector(".bullets li");
-  tplBullet = tplBullet ? tplBullet.cloneNode(true) : null;
   var frag = document.createDocumentFragment();
 
   validItems.forEach(function (item, index) {
@@ -516,7 +511,7 @@ function hydrateEntries(sectionSelector, items) {
     setBilingual(article.querySelector(".entry-period"), item, "period");
     setBilingual(article.querySelector(".entry-org"), item, "org");
     setBilingual(article.querySelector(".entry-tech"), item, "tech");
-    buildBullets(article.querySelector(".bullets"), tplBullet, item, "bullets");
+    buildBullets(article.querySelector(".bullets"), item, "bullets");
     frag.appendChild(article);
   });
 

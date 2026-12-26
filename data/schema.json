@@ -155,8 +155,8 @@
         { "key": "tag_id", "label": "Tag Kerja (ID)", "type": "text" },
         { "key": "tech_en", "label": "Info Lokasi & Teknologi (EN)", "type": "text" },
         { "key": "tech_id", "label": "Info Lokasi & Teknologi (ID)", "type": "text" },
-        { "key": "bullets_en", "label": "Detail Pekerjaan (EN, satu baris satu poin; HTML diperbolehkan)", "type": "textarea" },
-        { "key": "bullets_id", "label": "Detail Pekerjaan (ID, satu baris satu poin; HTML diperbolehkan)", "type": "textarea" }
+        { "key": "bullets_en", "label": "Detail Pekerjaan (EN)", "type": "richtext" },
+        { "key": "bullets_id", "label": "Detail Pekerjaan (ID)", "type": "richtext" }
       ]
     },
     {
@@ -174,8 +174,8 @@
         { "key": "org_id", "label": "Deskripsi Organisasi (ID)", "type": "text" },
         { "key": "tech_en", "label": "Fokus / Bidang (EN)", "type": "text" },
         { "key": "tech_id", "label": "Fokus / Bidang (ID)", "type": "text" },
-        { "key": "bullets_en", "label": "Detail Organisasi (EN, satu baris satu poin; HTML diperbolehkan)", "type": "textarea" },
-        { "key": "bullets_id", "label": "Detail Organisasi (ID, satu baris satu poin; HTML diperbolehkan)", "type": "textarea" }
+        { "key": "bullets_en", "label": "Detail Organisasi (EN)", "type": "richtext" },
+        { "key": "bullets_id", "label": "Detail Organisasi (ID)", "type": "richtext" }
       ]
     },
     {
@@ -193,8 +193,8 @@
         { "key": "org_id", "label": "Institusi & Lokasi (ID)", "type": "text" },
         { "key": "tech_en", "label": "Status / Keterangan (EN)", "type": "text" },
         { "key": "tech_id", "label": "Status / Keterangan (ID)", "type": "text" },
-        { "key": "bullets_en", "label": "Detail Pendidikan (EN, satu baris satu poin; HTML diperbolehkan)", "type": "textarea" },
-        { "key": "bullets_id", "label": "Detail Pendidikan (ID, satu baris satu poin; HTML diperbolehkan)", "type": "textarea" }
+        { "key": "bullets_en", "label": "Detail Pendidikan (EN)", "type": "richtext" },
+        { "key": "bullets_id", "label": "Detail Pendidikan (ID)", "type": "richtext" }
       ]
     }
   ]

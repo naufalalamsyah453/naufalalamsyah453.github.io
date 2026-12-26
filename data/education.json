@@ -8,8 +8,8 @@
     "org_id": "Telkom University Surabaya · Surabaya, Indonesia",
     "tech_en": "Graduated · Class of 2026",
     "tech_id": "Lulus · Angkatan 2026",
-    "bullets_en": "Relevant coursework: Object-Oriented Programming, Database Management, Web Development, Game Development.",
-    "bullets_id": "Mata kuliah relevan: Pemrograman Berorientasi Objek, Manajemen Basis Data, Pengembangan Web, Pengembangan Game."
+    "bullets_en": "<ul><li>Relevant coursework: Object-Oriented Programming, Database Management, Web Development, Game Development.</li></ul>",
+    "bullets_id": "<ul><li>Mata kuliah relevan: Pemrograman Berorientasi Objek, Manajemen Basis Data, Pengembangan Web, Pengembangan Game.</li></ul>"
   },
   {
     "title_en": "Senior High School",
@@ -21,6 +21,6 @@
     "tech_en": "Graduated",
     "tech_id": "Lulus",
     "bullets_en": "",
-    "bullets_id": "Jurusan Ilmu Pengetahuan Sosial"
+    "bullets_id": "<ul><li>Jurusan Ilmu Pengetahuan Sosial</li></ul>"
   }
 ]
