@@ -1,5 +1,251 @@
 [
   {
+    "slug": "gitara",
+    "name": "Gitara",
+    "repo": "gitaracms.github.io",
+    "repoUrl": "https://github.com/gitaracms/gitaracms.github.io",
+    "parent": null,
+    "parentUrl": null,
+    "liveUrl": "https://gitaracms.github.io/",
+    "language": "JavaScript",
+    "license": null,
+    "pushed": "2026-12-27",
+    "badge_en": "Org project · Live",
+    "badge_id": "Proyek org · Live",
+    "blurb_en": "A Git-based CMS for static sites. Gitara Studio turns a site’s content schema into an editor and saves changes as GitHub commits.",
+    "blurb_id": "CMS berbasis Git untuk situs statis. Gitara Studio menyusun editor dari skema tiap situs dan menyimpan perubahan sebagai commit di GitHub.",
+    "tagline_en": "Update a portfolio, publish an article or change a product price from one browser-based editor.",
+    "tagline_id": "Perbarui portofolio, terbitkan artikel, atau ubah harga produk dari satu editor di browser.",
+    "about_en": "I built Gitara to update my portfolio without editing HTML every time I shipped a project. It grew into a framework with nine site presets and a shared editor. A portfolio can expose a PDF résumé and project gallery, while a restaurant can offer menu options and send orders to WhatsApp. Content and media stay in the site’s repository.",
+    "about_id": "Aku membuat Gitara agar bisa memperbarui portofolio tanpa mengedit HTML setiap kali merilis proyek. Gitara kemudian berkembang menjadi framework dengan sembilan preset situs dan satu editor bersama. Portofolio bisa menyediakan unggahan CV PDF dan galeri proyek, sedangkan restoran bisa menampilkan pilihan menu dan mengarahkan pesanan ke WhatsApp. Konten dan media tetap tersimpan di repositori situs.",
+    "tech": [
+      "JavaScript",
+      "Node.js",
+      "GitHub REST API",
+      "GitHub Pages",
+      "JSON",
+      "Markdown",
+      "GitHub Actions"
+    ],
+    "cardChips": [
+      "JavaScript",
+      "Node.js",
+      "GitHub REST API",
+      "GitHub Pages",
+      "JSON"
+    ],
+    "facts": [
+      {
+        "value": "9",
+        "label": {
+          "en": "site presets",
+          "id": "preset situs"
+        }
+      },
+      {
+        "value": "2",
+        "label": {
+          "en": "content formats",
+          "id": "format konten"
+        }
+      },
+      {
+        "value": "1",
+        "label": {
+          "en": "shared editor",
+          "id": "editor bersama"
+        }
+      },
+      {
+        "value": "0",
+        "label": {
+          "en": "database servers required",
+          "id": "server basis data wajib"
+        }
+      }
+    ],
+    "analysis": {
+      "en": [
+        {
+          "title": "Schema-driven editing",
+          "text": "Studio reads data/schema.json to build navigation and input controls. Conditional fields keep the editor focused on the options a site uses."
+        },
+        {
+          "title": "Editing without data loss",
+          "text": "The editor merges changes into the original record so it can preserve fields outside the form, such as the workflow diagram on this page."
+        },
+        {
+          "title": "Publishing through Git",
+          "text": "The GitHub Contents API writes content to the selected branch. The file SHA helps detect conflicting edits, and the repository retains the revision history."
+        }
+      ],
+      "id": [
+        {
+          "title": "Editor mengikuti skema situs",
+          "text": "Studio membaca data/schema.json untuk menyusun navigasi dan kontrol input. Field bersyarat muncul sesuai pilihan yang aktif di situs."
+        },
+        {
+          "title": "Menjaga data di luar formulir",
+          "text": "Editor menggabungkan perubahan dengan data asli sehingga field di luar formulir, seperti diagram alur di halaman ini, tetap tersimpan."
+        },
+        {
+          "title": "Publikasi melalui Git",
+          "text": "GitHub Contents API menyimpan konten ke cabang yang dipilih. SHA file membantu mendeteksi konflik edit, dan riwayat perubahan tersimpan di repositori."
+        }
+      ]
+    },
+    "workflow": {
+      "title": {
+        "en": "From edit to publication",
+        "id": "Dari edit hingga publikasi"
+      },
+      "intro": {
+        "en": "A project update on this portfolio follows the same flow as a content change on other Gitara sites.",
+        "id": "Penambahan proyek di portofolio ini mengikuti alur yang sama dengan pembaruan konten di situs Gitara lainnya."
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "type": "start",
+          "col": 0,
+          "row": 0,
+          "label": {
+            "en": "Connect repository",
+            "id": "Hubungkan repo"
+          }
+        },
+        {
+          "id": "n2",
+          "type": "process",
+          "col": 0,
+          "row": 1,
+          "label": {
+            "en": "Read content schema",
+            "id": "Baca skema konten"
+          }
+        },
+        {
+          "id": "n3",
+          "type": "process",
+          "col": 0,
+          "row": 2,
+          "label": {
+            "en": "Build editor",
+            "id": "Susun editor"
+          }
+        },
+        {
+          "id": "n4",
+          "type": "input",
+          "col": 0,
+          "row": 3,
+          "label": {
+            "en": "Edit and validate",
+            "id": "Edit dan validasi"
+          }
+        },
+        {
+          "id": "n5",
+          "type": "output",
+          "col": 0,
+          "row": 4,
+          "label": {
+            "en": "Commit changes",
+            "id": "Simpan commit"
+          }
+        },
+        {
+          "id": "n6",
+          "type": "end",
+          "col": 0,
+          "row": 5,
+          "label": {
+            "en": "Publish site",
+            "id": "Terbitkan situs"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        },
+        {
+          "from": "n4",
+          "to": "n5"
+        },
+        {
+          "from": "n5",
+          "to": "n6"
+        }
+      ],
+      "usecases": {
+        "en": [
+          "Add a project and replace a PDF résumé.",
+          "Schedule a blog post for display.",
+          "Set quantity discounts in a catalog."
+        ],
+        "id": [
+          "Menambah proyek dan mengganti CV PDF.",
+          "Menjadwalkan penayangan artikel blog.",
+          "Mengatur harga bertingkat di katalog."
+        ]
+      },
+      "steps": {
+        "en": [
+          "Connect Studio to the site repository and select a branch.",
+          "Studio reads the collections and fields declared by the site.",
+          "The editor builds the sidebar and forms for those collections.",
+          "Edit a record, choose media and check required fields.",
+          "Save the changes as a commit on the selected branch.",
+          "GitHub Pages deploys the updated site according to the repository settings."
+        ],
+        "id": [
+          "Hubungkan Studio ke repositori situs dan pilih cabang.",
+          "Studio membaca daftar koleksi dan field yang dideklarasikan situs.",
+          "Editor menyusun sidebar dan formulir untuk tiap koleksi.",
+          "Edit konten, pilih media, dan periksa isian wajib.",
+          "Simpan perubahan sebagai commit di cabang pilihan.",
+          "GitHub Pages menerbitkan pembaruan sesuai pengaturan repositori."
+        ]
+      }
+    },
+    "links": [
+      {
+        "label": {
+          "en": "Open Gitara Studio",
+          "id": "Buka Gitara Studio"
+        },
+        "url": "https://gitaracms.github.io/",
+        "primary": true
+      },
+      {
+        "label": {
+          "en": "Try the presets",
+          "id": "Coba preset"
+        },
+        "url": "https://gitaracms.github.io/forms-demo.html",
+        "primary": false
+      },
+      {
+        "label": {
+          "en": "View repository",
+          "id": "Lihat repositori"
+        },
+        "url": "https://github.com/gitaracms/gitaracms.github.io",
+        "primary": false
+      }
+    ]
+  },
+  {
     "slug": "winrust-refork",
     "name": "WinRust REfork",
     "repo": "winrust-refork",
