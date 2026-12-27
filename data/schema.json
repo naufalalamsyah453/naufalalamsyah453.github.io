@@ -1,5 +1,18 @@
 {
   "version": "1.0",
+  "features": {
+    "profile.cv_alt_label": true,
+    "profile.cv_alt_file": true,
+    "profile.resumes": true,
+    "profile.testimonials": true,
+    "profile.certificates": true,
+    "projects.facts": true,
+    "projects.links": true,
+    "projects.githubStats": true,
+    "projects.timeline": true,
+    "projects.before": true,
+    "projects.after": true
+  },
   "collections": [
     {
       "id": "profile",
@@ -45,6 +58,11 @@
         { "key": "cv_download_en", "label": "Tombol Download CV (EN)", "type": "text" },
         { "key": "cv_download_id", "label": "Tombol Download CV (ID)", "type": "text" },
         { "key": "cv_file", "label": "File CV (PDF)", "type": "file", "accept": ".pdf,application/pdf" },
+        {"key": "cv_alt_label", "label": "Nama CV alternatif", "type": "text", "section": "Pilihan CV"},
+        {"key": "cv_alt_file", "label": "CV alternatif (PDF)", "type": "file", "accept": ".pdf,application/pdf"},
+        {"key": "resumes", "label": "CV tambahan", "type": "repeater", "fields": [{"key": "label", "label": "Bahasa atau posisi", "type": "text"}, {"key": "file", "label": "Path PDF dari pustaka media", "type": "text"}]},
+        {"key": "testimonials", "label": "Testimoni", "type": "repeater", "fields": [{"key": "name", "label": "Nama", "type": "text"}, {"key": "role", "label": "Jabatan", "type": "text"}, {"key": "quote_id", "label": "Testimoni (ID)", "type": "textarea"}, {"key": "quote_en", "label": "Testimoni (EN)", "type": "textarea"}]},
+        {"key": "certificates", "label": "Sertifikat", "type": "repeater", "fields": [{"key": "title", "label": "Nama sertifikat", "type": "text"}, {"key": "issuer", "label": "Penerbit", "type": "text"}, {"key": "date", "label": "Tanggal terbit", "type": "date"}, {"key": "expires", "label": "Berlaku hingga", "type": "date"}, {"key": "link", "label": "Tautan verifikasi", "type": "url"}]},
         { "key": "nav_about_en", "label": "Nav About (EN)", "type": "text" },
         { "key": "nav_about_id", "label": "Nav About (ID)", "type": "text" },
         { "key": "nav_skills_en", "label": "Nav Skills (EN)", "type": "text" },
@@ -123,7 +141,13 @@
         { "key": "parentUrl", "label": "URL Repo Asal", "type": "url" },
         { "key": "license", "label": "Lisensi", "type": "text" },
         { "key": "tech", "label": "Tech Stack (pisahkan koma)", "type": "tags" },
-        { "key": "cardChips", "label": "Chip Kartu Proyek (pisahkan koma)", "type": "tags" }
+        { "key": "cardChips", "label": "Chip Kartu Proyek (pisahkan koma)", "type": "tags" },
+        {"key": "facts", "label": "Metrik proyek", "type": "repeater", "fields": [{"key": "value", "label": "Nilai", "type": "text"}, {"key": "label_id", "label": "Label (ID)", "type": "text"}, {"key": "label_en", "label": "Label (EN)", "type": "text"}]},
+        {"key": "links", "label": "Tombol proyek", "type": "repeater", "fields": [{"key": "label_id", "label": "Teks tombol (ID)", "type": "text"}, {"key": "label_en", "label": "Teks tombol (EN)", "type": "text"}, {"key": "url", "label": "URL", "type": "url"}, {"key": "primary", "label": "Tombol utama", "type": "boolean"}]},
+        {"key": "githubStats", "label": "Tampilkan tombol statistik GitHub", "type": "boolean", "when": "repoUrl"},
+        {"key": "timeline", "label": "Tahapan proyek", "type": "repeater", "fields": [{"key": "date", "label": "Tanggal", "type": "date"}, {"key": "title_id", "label": "Tahap (ID)", "type": "text"}, {"key": "title_en", "label": "Tahap (EN)", "type": "text"}, {"key": "body_id", "label": "Ringkasan (ID)", "type": "textarea"}, {"key": "body_en", "label": "Ringkasan (EN)", "type": "textarea"}]},
+        {"key": "before", "label": "Gambar sebelum", "type": "image"},
+        {"key": "after", "label": "Gambar sesudah", "type": "image", "when": "before"}
       ]
     },
     {

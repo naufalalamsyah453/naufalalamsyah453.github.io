@@ -40,28 +40,36 @@
         "label": {
           "en": "site presets",
           "id": "preset situs"
-        }
+        },
+        "label_id": "preset situs",
+        "label_en": "site presets"
       },
       {
         "value": "2",
         "label": {
           "en": "content formats",
           "id": "format konten"
-        }
+        },
+        "label_id": "format konten",
+        "label_en": "content formats"
       },
       {
         "value": "1",
         "label": {
           "en": "shared editor",
           "id": "editor bersama"
-        }
+        },
+        "label_id": "editor bersama",
+        "label_en": "shared editor"
       },
       {
         "value": "0",
         "label": {
           "en": "database servers required",
           "id": "server basis data wajib"
-        }
+        },
+        "label_id": "server basis data wajib",
+        "label_en": "database servers required"
       }
     ],
     "analysis": {
@@ -225,7 +233,9 @@
           "id": "Buka Gitara Studio"
         },
         "url": "https://gitaracms.github.io/",
-        "primary": true
+        "primary": true,
+        "label_id": "Buka Gitara Studio",
+        "label_en": "Open Gitara Studio"
       },
       {
         "label": {
@@ -233,7 +243,9 @@
           "id": "Coba preset"
         },
         "url": "https://gitaracms.github.io/forms-demo.html",
-        "primary": false
+        "primary": false,
+        "label_id": "Coba preset",
+        "label_en": "Try the presets"
       },
       {
         "label": {
@@ -241,7 +253,24 @@
           "id": "Lihat repositori"
         },
         "url": "https://github.com/gitaracms/gitaracms.github.io",
-        "primary": false
+        "primary": false,
+        "label_id": "Lihat repositori",
+        "label_en": "View repository"
+      }
+    ],
+    "githubStats": true,
+    "timeline": [
+      {
+        "title_id": "Editor struktur dan pustaka media",
+        "title_en": "Schema editor and media library",
+        "body_id": "Studio bisa menambahkan koleksi dan menggunakan ulang media dari repositori.",
+        "body_en": "Studio can add collections and reuse media from the repository."
+      },
+      {
+        "title_id": "Riwayat dan input dinamis",
+        "title_en": "History and dynamic inputs",
+        "body_id": "Menambahkan pemulihan versi, rumus sederhana, dan relasi ke beberapa item.",
+        "body_en": "Added revision recovery, simple formulas and references to multiple items."
       }
     ]
   },
@@ -284,28 +313,36 @@
         "label": {
           "en": "current release",
           "id": "rilis saat ini"
-        }
+        },
+        "label_id": "rilis saat ini",
+        "label_en": "current release"
       },
       {
         "value": "20",
         "label": {
           "en": "plugin crates",
           "id": "crate plugin"
-        }
+        },
+        "label_id": "crate plugin",
+        "label_en": "plugin crates"
       },
       {
         "value": "2024",
         "label": {
           "en": "Rust edition",
           "id": "edisi Rust"
-        }
+        },
+        "label_id": "edisi Rust",
+        "label_en": "Rust edition"
       },
       {
         "value": "1 exe",
         "label": {
           "en": "installer",
           "id": "installer"
-        }
+        },
+        "label_id": "installer",
+        "label_en": "installer"
       }
     ],
     "analysis": {
@@ -552,14 +589,18 @@
           "id": "Lihat repositori"
         },
         "url": "https://github.com/naufalalamsyah453/winrust-refork",
-        "primary": true
+        "primary": true,
+        "label_id": "Lihat repositori",
+        "label_en": "View repository"
       },
       {
         "label": {
           "en": "Upstream: winrust-re",
           "id": "Upstream: winrust-re"
         },
-        "url": "https://github.com/limeflash/winrust-re"
+        "url": "https://github.com/limeflash/winrust-re",
+        "label_id": "Upstream: winrust-re",
+        "label_en": "Upstream: winrust-re"
       }
     ]
   },
@@ -606,28 +647,36 @@
         "label": {
           "en": "languages",
           "id": "bahasa"
-        }
+        },
+        "label_id": "bahasa",
+        "label_en": "languages"
       },
       {
         "value": "30",
         "label": {
           "en": "lessons",
           "id": "pelajaran"
-        }
+        },
+        "label_id": "pelajaran",
+        "label_en": "lessons"
       },
       {
         "value": "240",
         "label": {
           "en": "questions",
           "id": "soal"
-        }
+        },
+        "label_id": "soal",
+        "label_en": "questions"
       },
       {
         "value": "4",
         "label": {
           "en": "question formats",
           "id": "format soal"
-        }
+        },
+        "label_id": "format soal",
+        "label_en": "question formats"
       }
     ],
     "analysis": {
@@ -882,7 +931,9 @@
           "id": "Buka KodeQuest"
         },
         "url": "https://kodequest.github.io",
-        "primary": true
+        "primary": true,
+        "label_id": "Buka KodeQuest",
+        "label_en": "Open KodeQuest"
       },
       {
         "label": {
@@ -890,7 +941,9 @@
           "id": "Lihat repositori"
         },
         "url": "https://github.com/KodeQuest/KodeQuest.github.io",
-        "primary": false
+        "primary": false,
+        "label_id": "Lihat repositori",
+        "label_en": "View repository"
       }
     ]
   },
@@ -938,28 +991,36 @@
         "label": {
           "en": "registered tools",
           "id": "alat terdaftar"
-        }
+        },
+        "label_id": "alat terdaftar",
+        "label_en": "registered tools"
       },
       {
         "value": "0",
         "label": {
           "en": "files uploaded",
           "id": "file diunggah"
-        }
+        },
+        "label_id": "file diunggah",
+        "label_en": "files uploaded"
       },
       {
         "value": "40 MB",
         "label": {
           "en": "PWA precache budget",
           "id": "anggaran precache PWA"
-        }
+        },
+        "label_id": "anggaran precache PWA",
+        "label_en": "PWA precache budget"
       },
       {
         "value": "React 19",
         "label": {
           "en": "UI runtime",
           "id": "runtime UI"
-        }
+        },
+        "label_id": "runtime UI",
+        "label_en": "UI runtime"
       }
     ],
     "analysis": {
@@ -1216,7 +1277,9 @@
           "id": "Lihat repositori"
         },
         "url": "https://github.com/naufalalamsyah453/dokulens",
-        "primary": true
+        "primary": true,
+        "label_id": "Lihat repositori",
+        "label_en": "View repository"
       },
       {
         "label": {
@@ -1224,14 +1287,18 @@
           "id": "Pratinjau live"
         },
         "url": "https://naufalalamsyah453.github.io/dokulens/",
-        "primary": false
+        "primary": false,
+        "label_id": "Pratinjau live",
+        "label_en": "Live preview"
       },
       {
         "label": {
           "en": "Upstream: dokulens.github.io",
           "id": "Upstream: dokulens.github.io"
         },
-        "url": "https://github.com/Dokulens/dokulens.github.io"
+        "url": "https://github.com/Dokulens/dokulens.github.io",
+        "label_id": "Upstream: dokulens.github.io",
+        "label_en": "Upstream: dokulens.github.io"
       }
     ]
   },
@@ -1274,28 +1341,36 @@
         "label": {
           "en": "CLI tools",
           "id": "tool CLI"
-        }
+        },
+        "label_id": "tool CLI",
+        "label_en": "CLI tools"
       },
       {
         "value": "~60 KB",
         "label": {
           "en": "pure Bash",
           "id": "Bash murni"
-        }
+        },
+        "label_id": "Bash murni",
+        "label_en": "pure Bash"
       },
       {
         "value": "0",
         "label": {
           "en": "runtime deps",
           "id": "dependensi runtime"
-        }
+        },
+        "label_id": "dependensi runtime",
+        "label_en": "runtime deps"
       },
       {
         "value": "MIT",
         "label": {
           "en": "license",
           "id": "lisensi"
-        }
+        },
+        "label_id": "lisensi",
+        "label_en": "license"
       }
     ],
     "analysis": {
@@ -1650,7 +1725,9 @@
           "id": "Lihat repositori"
         },
         "url": "https://github.com/naufalalamsyah453/appimage-manager",
-        "primary": true
+        "primary": true,
+        "label_id": "Lihat repositori",
+        "label_en": "View repository"
       }
     ]
   },
@@ -1694,28 +1771,36 @@
         "label": {
           "en": "target shell",
           "id": "shell target"
-        }
+        },
+        "label_id": "shell target",
+        "label_en": "target shell"
       },
       {
         "value": "8",
         "label": {
           "en": "system backends",
           "id": "backend sistem"
-        }
+        },
+        "label_id": "backend sistem",
+        "label_en": "system backends"
       },
       {
         "value": "360 px",
         "label": {
           "en": "Quick Settings panel",
           "id": "panel Quick Settings"
-        }
+        },
+        "label_id": "panel Quick Settings",
+        "label_en": "Quick Settings panel"
       },
       {
         "value": "ID / EN",
         "label": {
           "en": "locales",
           "id": "bahasa"
-        }
+        },
+        "label_id": "bahasa",
+        "label_en": "locales"
       }
     ],
     "analysis": {
@@ -1942,7 +2027,9 @@
           "id": "Lihat repositori"
         },
         "url": "https://github.com/naufalalamsyah453/material3",
-        "primary": true
+        "primary": true,
+        "label_id": "Lihat repositori",
+        "label_en": "View repository"
       }
     ]
   }

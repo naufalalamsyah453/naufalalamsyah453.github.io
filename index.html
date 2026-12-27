@@ -34,7 +34,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap"
     />
     <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=lists2" />
+    <link rel="stylesheet" href="styles.css?v=studio1" />
 
     <script>
       (function () {
@@ -403,8 +403,8 @@
                 <span class="section-num">04</span>
                 <span data-id="Proyek">Projects</span>
               </h2>
-              <p class="section-sub" data-reveal="right" data-id="Lima proyek unggulan - gulir untuk menjelajah kartunya, lalu klik kartu untuk melihat deskripsi, analisis source code, flowchart alur kerja, dan contoh penggunaannya.">
-                Five featured projects - scroll to travel through the cards, then click one for the
+              <p class="section-sub" data-reveal="right" data-id="Proyek unggulan - gulir untuk menjelajah kartunya, lalu klik kartu untuk melihat deskripsi, analisis source code, flowchart alur kerja, dan contoh penggunaannya.">
+                Featured projects - scroll to travel through the cards, then click one for the
                 description, source-code analysis, workflow flowchart and use cases.
               </p>
             </div>
@@ -420,7 +420,7 @@
             <div class="projects-pin-status" aria-hidden="true">
               <span class="projects-pin-label" data-id="Gulir untuk menjelajah">Scroll to explore</span>
               <span class="projects-pin-rail"><span class="projects-pin-bar" data-projects-pin-bar></span></span>
-              <span class="projects-pin-count"><span data-projects-pin-index>01</span> / <span data-projects-pin-total>05</span></span>
+              <span class="projects-pin-count"><span data-projects-pin-index>01</span> / <span data-projects-pin-total>06</span></span>
             </div>
 
             <div class="projects-more" data-reveal="scale">
@@ -616,9 +616,12 @@
       const download = document.querySelector(".cv-actions a[download]");
       const status = panel.querySelector('[role="status"]');
       const canvas = panel.querySelector("canvas");
+      const { setupProfile } = await import('./core/portfolio.js?v=studio1');
+      let generation = 0;
       let rendering = false;
       async function previewCV() {
         if (panel.hidden || rendering || !canvas.hidden) return;
+        const current = generation;
         rendering = true;
         const id = document.documentElement.lang === "id";
         status.textContent = id ? "Memuat CV…" : "Loading CV…";
@@ -638,20 +641,30 @@
           const page = await pdf.getPage(1);
           const size = page.getViewport({ scale: 1 });
           const viewport = page.getViewport({ scale: 1800 / Math.max(size.width, size.height) });
-          canvas.width = Math.ceil(viewport.width);
-          canvas.height = Math.ceil(viewport.height);
-          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          if(current !== generation)return;
+          const output = document.createElement('canvas');
+          output.width = Math.ceil(viewport.width);
+          output.height = Math.ceil(viewport.height);
+          await page.render({ canvasContext: output.getContext("2d"), viewport }).promise;
+          if(current !== generation)return;
+          canvas.width=output.width;canvas.height=output.height;
+          canvas.getContext('2d').drawImage(output,0,0);
           status.hidden = true;
           canvas.hidden = false;
           window.dispatchEvent(new Event("resize"));
         } catch {
+          if(current !== generation)return;
           status.textContent = id ? "Pratinjau tidak tersedia. Pilih Unduh CV untuk membuka PDF." :
             "Preview unavailable. Choose Download CV to open the PDF.";
         } finally {
           rendering = false;
+          if(current !== generation)previewCV();
           if (task) task.destroy().catch(() => {});
         }
       }
+      window.PortfolioHydration.then(() => setupProfile(window.PortfolioCMSData?.profile,download,()=>{
+        generation++;canvas.hidden=true;status.hidden=false;previewCV();
+      }));
       new MutationObserver(previewCV).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
       previewCV();
     </script>

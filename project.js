@@ -1,3 +1,4 @@
+import { setupProject, feature, settings, webURL } from './core/portfolio.js?v=studio1';
 import { inline, paragraphs, plain } from './core/rich.js';
 /* Renders the per-project detail page (project.html?p=<slug>):
    description, source-code analysis, an SVG software-workflow flowchart,
@@ -411,9 +412,9 @@ import { inline, paragraphs, plain } from './core/rich.js';
     var metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) metaDesc.setAttribute("content", plain(localized(project, "blurb")));
 
-    var facts = (project.facts || [])
+    var facts = (feature('projects','facts') ? project.facts || [] : [])
       .map(function (f) {
-        return '<li><strong>' + esc(f.value) + "</strong><span>" + esc(t(f.label)) + "</span></li>";
+        return '<li><strong>' + esc(f.value) + "</strong><span>" + esc(localized(f,"label")) + "</span></li>";
       })
       .join("");
 
@@ -424,11 +425,11 @@ import { inline, paragraphs, plain } from './core/rich.js';
       })
       .join("");
 
-    var actions = (project.links || [])
+    var actions = (feature('projects','links') ? project.links || [] : []).filter(link=>webURL(link.url))
       .map(function (link) {
         return (
           '<a class="btn ' + (link.primary ? "btn-primary" : "btn-ghost") + '" href="' + esc(link.url) +
-          '" target="_blank" rel="noopener">' + esc(t(link.label)) +
+          '" target="_blank" rel="noopener">' + esc(localized(link,"label")) +
           " " + ICONS.upRight + "</a>"
         );
       })
@@ -642,6 +643,7 @@ import { inline, paragraphs, plain } from './core/rich.js';
       }
       if (index !== -1) {
         renderProject(projects[index], index);
+        setupProject(root,projects[index],I18N.lang);
       } else {
         /* Unknown or missing ?p= shows an explicit 404 for bad slugs. */
         renderNotFound();
@@ -656,9 +658,8 @@ import { inline, paragraphs, plain } from './core/rich.js';
 
   var projectData = window.PortfolioData;
   if (projectData && projectData.load) {
-    projectData
-      .load()
-      .then(function (list) {
+    Promise.all([projectData.load(),settings])
+      .then(function ([list]) {
         projects = Array.isArray(list) ? list : [];
         loaded = true;
         render();

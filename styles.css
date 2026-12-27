@@ -3244,6 +3244,8 @@ html.has-cursor *::after {
 }
 
 .pd-point {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 1.4rem 1.5rem;
 }
 
@@ -5146,3 +5148,8 @@ textarea {
 @media (min-width: 981px) {
   #about.cv-open .about-body { grid-template-columns: minmax(230px, 1fr) minmax(0, 2.6fr); }
 }
+
+.cv-actions [hidden] { display: none !important; }
+.cv-actions select option { color: var(--text); background: var(--bg); }
+.pd-actions button { font-family: inherit; }
+dialog[data-native-scroll]::backdrop { background: rgba(12, 16, 8, .55); }
