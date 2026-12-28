@@ -1,6 +1,6 @@
 {
   "site_name": "Naufal Alamsyah",
-  "full_name": "Naufal Gastiadirrijal Fawwaz Alamsyah",
+  "full_name": "Naufal Gastiadirrijal Fawwaz Alamsyahgggg",
   "role_en": "Frontend & Full-Stack Developer",
   "role_id": "Pengembang Frontend & Full-Stack",
   "typewriter_en": [
@@ -107,5 +107,10 @@
     "Kotlin",
     "Bash",
     "Git"
-  ]
+  ],
+  "cv_alt_label": "",
+  "cv_alt_file": "",
+  "resumes": "",
+  "testimonials": "",
+  "certificates": ""
 }
