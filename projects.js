@@ -169,9 +169,14 @@ import { inline, paragraphs, plain } from './core/rich.js';
 
   I18N.on(refreshLanguage);
 
+  if (window.parent !== window) {
+    window.addEventListener('gitara:projects', function () {
+      if (window.__gitaraProjects) render(window.__gitaraProjects);
+    });
+  }
   var data = window.PortfolioData;
   if (data && data.load) {
-    data.load().then(render).catch(renderError);
+    data.load().then(function (rows) { render(window.__gitaraProjects || rows); }).catch(renderError);
   } else {
     renderError();
   }

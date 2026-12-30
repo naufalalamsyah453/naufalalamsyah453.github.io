@@ -1,3 +1,5 @@
+import {enableGitaraPreview} from './core/preview.js';
+enableGitaraPreview();
 import { setupProject, feature, settings, webURL } from './core/portfolio.js?v=studio1';
 import { inline, paragraphs, plain } from './core/rich.js';
 /* Renders the per-project detail page (project.html?p=<slug>):

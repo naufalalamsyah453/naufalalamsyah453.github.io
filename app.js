@@ -13,7 +13,7 @@
         cb(Date.now());
       }, 16);
     };
-  var reduceMotion = mq("(prefers-reduced-motion: reduce)");
+  var reduceMotion = (window.parent !== window && new URLSearchParams(location.search).get("gitara-mode") === "edit") || mq("(prefers-reduced-motion: reduce)");
   var finePointer = mq("(pointer: fine)");
   var hasHover = mq("(hover: hover)");
 

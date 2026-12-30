@@ -1,6 +1,7 @@
 // Include on the public site. No access token or storage required.
 export function enableGitaraPreview(studio='https://gitaracms.github.io') {
   if(window.parent===window)return;
+  enableGitaraVisual(studio,portfolioAdapter())
   const origin=new URL(studio).origin;
   const send=data=>window.parent.postMessage({gitara:1,...data},origin);
   const bound=new Map();
@@ -77,4 +78,216 @@ export function attachPreview(form,collection,liveUrl) {
     });
     frame.src=url.href;host.append(note,frame);
   };
+}
+
+
+// Studio v2. Only the trusted parent can start an editing session.
+export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter={}) {
+  if (parent===window || window.__gitaraBridge2) return
+  window.__gitaraBridge2=true
+  const origin=new URL(studio).origin
+  const send=(action,detail={})=>parent.postMessage({gitara:2,action,...detail},origin)
+  const all=(selector,root=document)=>Array.from(root.querySelectorAll(selector))
+  let model,editing=false,bindings=new Map(),cards=new Map(),started=false
+  let layer,menu,changeTimer,observer
+  const style=document.createElement('style')
+  style.textContent=`
+    *,*::before,*::after { transition:none!important;animation:none!important;scroll-behavior:auto!important }
+    [data-reveal],[data-gitara-reveal],.aos-init,[data-aos] {opacity:1!important;visibility:visible!important;transform:none!important}
+    [data-gitara-preloader]{display:none!important}
+    [data-g-edit]{cursor:pointer!important;outline-offset:3px!important}
+    [data-g-edit]:hover,[data-g-edit]:focus{outline:2px dashed #f2b500!important}
+    [data-g-edit][contenteditable]{cursor:text!important;user-select:text!important}
+    ${adapter.css||''}`
+  function control(label,title,handler) {
+    const b=document.createElement('button')
+    b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title)
+    b.style.cssText='all:initial;box-sizing:border-box;pointer-events:auto;cursor:pointer;color:#17181a;background:#ffda60;font:700 16px/1.2 system-ui;border:1px solid #17181a;border-radius:10px;padding:9px 12px;box-shadow:0 2px 6px #0003;min-height:40px'
+    b.onclick=ev=>{ev.stopPropagation();handler(b)}
+    return b
+  }
+  function popup(button,index){
+    menu?.remove()
+    menu=document.createElement('div')
+    menu.style.cssText='position:fixed;display:grid;gap:3px;pointer-events:auto;min-width:155px;background:#222;padding:6px;border-radius:12px;max-height:85vh;overflow:auto'
+    const entries=[['edit','Edit'],['duplicate','Duplikat'],['up','Naik'],['down','Turun'],['delete','Hapus']]
+    for(const [action,label] of entries){
+      if(action==='up'&&!index || action==='down'&&index===model.rows.length-1)continue
+      const b=control(label,label,()=>{menu.remove();send(action,{index})})
+      b.style.background=action==='delete'?'#ffaca1':'#fff';menu.append(b)
+    }
+    layer.append(menu)
+    const r=button.getBoundingClientRect()
+    menu.style.left=Math.max(3,Math.min(innerWidth-menu.offsetWidth-5,r.right-menu.offsetWidth))+'px'
+    menu.style.top=Math.max(4,Math.min(innerHeight-menu.offsetHeight-4,r.bottom+4))+'px'
+  }
+  let plus, grid
+  function position(){
+    if(grid){
+      const r=grid.getBoundingClientRect()
+      plus.style.display=r.top<innerHeight+40&&r.bottom>=0?'block':'none'
+      plus.style.transform='translate('+Math.max(0,r.left)+'px,'+Math.max(0,r.top-44)+'px)'
+    }
+    for(const [node,b] of cards){
+      const r=node.getBoundingClientRect()
+      b.style.display=r.width>0&&r.height>0&&r.top<innerHeight&&r.top>-40&&r.right>36&&r.right<innerWidth+36?'block':'none'
+      b.style.transform='translate('+Math.max(0,r.right-48)+'px,'+Math.max(0,r.top+5)+'px)'
+    }
+  }
+  function bind(node,index,key){
+    const row=model.rows[index],type=model.fields[key]
+    if(!row||!Object.hasOwn(model.fields,key)||!node||bindings.has(node))return
+    const value=row[key]
+    if(type==='image' && node.tagName==='IMG'){
+      if(typeof value==='string' && value ){
+        const src=adapter.image?.(value)||value
+        try{
+          const url=new URL(src,document.baseURI)
+          if(['http:','https:','blob:'].includes(url.protocol)){
+            node.removeAttribute('srcset');node.src=url.href
+          }
+        }catch{}
+      }
+    }else if(['text','textarea'].includes(type)&&!node.children.length){
+      if(typeof value==='string'&&node.textContent!==value)node.textContent=value
+      if(editing)node.contentEditable='plaintext-only'
+    }else if(!['richtext','markdown','image','url','file','text','textarea'].includes(type))return
+    bindings.set(node,{index,key})
+    if(editing)node.dataset.gEdit=key
+  }
+  function scan(){
+    if(!model)return
+    const {key,rows,list}=model
+    adapter.prepare?.(model)
+    for(const el of all('[data-gitara-collection]')){
+      if(el.dataset.gitaraCollection!==key||!list)continue
+      if(editing&&(!grid||!grid.isConnected)){
+        grid=el
+        if(!plus){
+          plus=control('＋','Tambah item',()=>send('add'))
+          Object.assign(plus.style,{position:'absolute',top:'0',left:'0'})
+          layer.append(plus)
+        }
+      }
+      for(const [n,item] of all('[data-gitara-item]',el).entries()){
+        const id=item.dataset.gitaraItem
+        const index=id?rows.findIndex(row=>String(row.slug??row.id)===id):n
+        if(!rows[index])continue
+        if(editing&&!cards.has(item)){
+          const b=control('⋮','Menu item '+(index+1),button=>popup(button,index))
+          Object.assign(b.style,{position:'absolute',top:'0',left:'0',width:'40px',fontSize:'23px',padding:'0',textAlign:'center'})
+          cards.set(item,b);layer.append(b)
+        }
+        for(const field of all('[data-gitara]',item))bind(field,index,field.dataset.gitara.replace(key+'.',''))
+      }
+    }
+    if(!list)for(const node of all('[data-gitara]')){
+      if(node.dataset.gitara.startsWith(key+'.'))bind(node,0,node.dataset.gitara.slice(key.length+1))
+    }
+    if(editing){
+      for(const video of all('video'))video.pause()
+      for(const [node,b] of cards)if(!node.isConnected){b.remove();cards.delete(node)}
+      for(const node of bindings.keys())if(!node.isConnected)bindings.delete(node)
+      position()
+    }
+    const first=cards.keys().next().value||bindings.keys().next().value
+    if(first&&!started){
+      started=true
+      first.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})
+      position()
+    }
+    send('count',{count:bindings.size,items:cards.size})
+  }
+  function activate(){
+    document.head.append(style)
+    layer=document.createElement('div')
+    layer.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2147483646'
+    document.body.append(layer)
+    addEventListener('scroll',position,{capture:true,passive:true})
+    addEventListener('resize',position)
+    new ResizeObserver(position).observe(document.body)
+    document.addEventListener('pointerdown',e=>{if(!layer.contains(e.target))menu?.remove()},true)
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape')menu?.remove()
+      if((e.ctrlKey||e.metaKey)&&e.key==='s')e.preventDefault()
+      if(e.target.isContentEditable&&e.key==='Enter'&&model.fields[e.target.dataset.gEdit]==='text'){e.preventDefault();e.target.blur()}
+    },true)
+    document.addEventListener('click',e=>{
+      if(layer.contains(e.target))return
+      const target=e.target.closest('[data-g-edit]')
+      if(target||e.target.closest('a,button')){
+        e.preventDefault();e.stopImmediatePropagation()
+      }
+      if(target?.isContentEditable)target.focus()
+      else if(bindings.has(target))send('field',bindings.get(target))
+    },true)
+    document.addEventListener('input',e=>{
+      if(bindings.has(e.target)&&e.target.isContentEditable)send('change',{...bindings.get(e.target),value:e.target.innerText})
+    },true)
+    document.addEventListener('submit',e=>e.preventDefault(),true)
+  }
+  addEventListener('message',e=>{
+    if(e.source!==parent||e.origin!==origin||e.data?.gitara!==2)return
+    if(e.data.action==='hello'){send('ready');return}
+    if(e.data.action!=='start'||model)return
+    model=e.data
+    editing=model.mode==='edit'
+    for(const row of model.rows)for(const [key,value] of Object.entries(row)){
+      if(value instanceof Blob&&model.fields[key]==='image')row[key]=URL.createObjectURL(value)
+    }
+    if(editing)activate()
+    adapter.render?.(model)
+    scan()
+    observer=new MutationObserver(records=>{
+      if(records.every(r=>layer?.contains(r.target)||bindings.has(r.target)))return
+      clearTimeout(changeTimer);changeTimer=setTimeout(scan,100)
+    })
+    observer.observe(document.body,{subtree:true,childList:true})
+    setTimeout(scan,800)
+  })
+  send('ready')
+}
+function portfolioAdapter(){
+  const lang=document.documentElement.lang==='id'?'id':'en'
+  const mark=(selector,key)=>{const n=document.querySelector(selector);if(n)n.dataset.gitara=key}
+  return {
+    css:`
+      body,html{scroll-behavior:auto!important}
+      .hero-copy,.hero-art,[data-parallax],.deck-mode main>section{opacity:1!important;visibility:visible!important;transform:none!important}
+      .has-cursor,.has-cursor *{cursor:auto!important}
+      .cursor,.cursor-dot,.cursor-ring{display:none!important}
+      [data-projects-grid] .project-link::after{pointer-events:none!important}
+    `,
+    prepare({key,rows}){
+      if(key==='profile'){
+        mark('.hero-photo','profile.portrait_image')
+        mark('.hero-copy .lead','profile.tagline_'+lang)
+        mark('.hero-copy .meta','profile.location_'+lang)
+      }
+      if(key!=='projects')return
+      const grid=document.querySelector('[data-projects-grid]')
+      if(grid){
+        grid.dataset.gitaraCollection=key
+        for(const card of grid.querySelectorAll('.project')){
+          card.dataset.gitaraItem=card.dataset.slug
+          for(const [sel,name] of [['.project-link','name'],['.badge','badge_'+lang],['.project-blurb','blurb_'+lang]]){
+            const n=card.querySelector(sel)
+            if(n)n.dataset.gitara=name
+          }
+        }
+      }
+      const root=document.querySelector('#project-root')
+      if(root?.querySelector('h1')&&rows.some(x=>x.slug===new URLSearchParams(location.search).get('p'))){
+        root.dataset.gitaraCollection=key
+        root.querySelector('h1').parentElement.dataset.gitaraItem=new URLSearchParams(location.search).get('p')
+        mark('#project-root h1','name')
+      }
+    },
+    render({key,rows}){
+      if(key==='projects'){
+        window.__gitaraProjects=rows
+        window.dispatchEvent(new CustomEvent('gitara:projects'))
+      }
+    }
+  }
 }
