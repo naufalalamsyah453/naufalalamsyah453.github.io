@@ -353,6 +353,8 @@ function portfolioAdapter(){
   return {
     css:`
       body,html{scroll-behavior:auto!important}
+      .hero-copy{pointer-events:none!important}.hero-copy>* , .hero-photo[data-g-edit]{pointer-events:auto!important}
+      .hero-art:has(.hero-photo[data-g-edit]){z-index:2!important;pointer-events:auto!important}
       .hero-copy,.hero-art,[data-parallax],.deck-mode main>section{opacity:1!important;visibility:visible!important;transform:none!important}
       .has-cursor,.has-cursor *{cursor:auto!important}
       .cursor,.cursor-dot,.cursor-ring{display:none!important}
