@@ -658,11 +658,20 @@ import { inline, paragraphs, plain } from './core/rich.js';
 
   I18N.on(render);
 
+  function applyDraft(){
+    if(!Array.isArray(window.__gitaraProjects))return
+    const original=new Map(projects.map(row=>[row.slug,row]))
+    projects=window.__gitaraProjects.map(row=>({...original.get(row.slug),...row}))
+  }
+  if(window.parent!==window)window.addEventListener('gitara:projects',()=>{
+    if(loaded){applyDraft();render()}
+  })
   var projectData = window.PortfolioData;
   if (projectData && projectData.load) {
     Promise.all([projectData.load(),settings])
       .then(function ([list]) {
         projects = Array.isArray(list) ? list : [];
+        applyDraft();
         loaded = true;
         render();
       })

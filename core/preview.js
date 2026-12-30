@@ -111,6 +111,9 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     menu=document.createElement('div')
     menu.style.cssText='position:fixed;display:grid;gap:3px;pointer-events:auto;min-width:155px;background:#222;padding:6px;border-radius:12px;max-height:85vh;overflow:auto'
     const entries=[['edit','Edit'],['duplicate','Duplikat'],['up','Naik'],['down','Turun'],['delete','Hapus']]
+    if(model.key==='projects'&&document.querySelector('[data-projects-grid]')&&model.rows[index]?.slug){
+      menu.append(control('Buka detail','Buka detail',()=>send('navigate',{href:new URL('project.html?p='+encodeURIComponent(model.rows[index].slug),document.baseURI).href})))
+    }
     for(const [action,label] of entries){
       if(action==='up'&&!index || action==='down'&&index===model.rows.length-1)continue
       const b=control(label,label,()=>{menu.remove();send(action,{index})})
@@ -161,7 +164,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     adapter.prepare?.(model)
     for(const el of all('[data-gitara-collection]')){
       if(el.dataset.gitaraCollection!==key||!list)continue
-      if(editing&&(!grid||!grid.isConnected)){
+      if(editing&&el.id!=='project-root'&&(!grid||!grid.isConnected)){
         grid=el
         if(!plus){
           plus=control('＋','Tambah item',()=>send('add'))
@@ -190,7 +193,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
       for(const node of bindings.keys())if(!node.isConnected)bindings.delete(node)
       position()
     }
-    const first=cards.keys().next().value||bindings.keys().next().value
+    const first=document.querySelector('#project-root h1')||cards.keys().next().value||bindings.keys().next().value
     if(first&&!started){
       started=true
       first.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})
@@ -235,6 +238,17 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     for(const row of model.rows)for(const [key,value] of Object.entries(row)){
       if(value instanceof Blob&&model.fields[key]==='image')row[key]=URL.createObjectURL(value)
     }
+    if(model.key==='projects')document.addEventListener('click',e=>{
+      const link=e.target.closest('a[href]')
+      if(!link||layer?.contains(link))return
+      const next=new URL(link.href,location.href)
+      if(next.origin!==location.origin)return
+      if(next.pathname.endsWith('/project.html')&&next.searchParams.has('p')||next.pathname.endsWith('/index.html')&&next.hash==='#projects'){
+        if(editing&&e.target.closest('[data-g-edit]'))return
+        e.preventDefault();e.stopImmediatePropagation()
+        send('navigate',{href:next.href})
+      }
+    },true)
     if(editing)activate()
     adapter.render?.(model)
     scan()
@@ -279,8 +293,12 @@ function portfolioAdapter(){
       const root=document.querySelector('#project-root')
       if(root?.querySelector('h1')&&rows.some(x=>x.slug===new URLSearchParams(location.search).get('p'))){
         root.dataset.gitaraCollection=key
-        root.querySelector('h1').parentElement.dataset.gitaraItem=new URLSearchParams(location.search).get('p')
+        root.querySelector('.pd').dataset.gitaraItem=new URLSearchParams(location.search).get('p')
+        const locale=window.PortfolioI18n?.lang==='id'?'id':'en'
         mark('#project-root h1','name')
+        mark('#project-root .pd-hero .badge','badge_'+locale)
+        mark('#project-root .pd-tagline','tagline_'+locale)
+        mark('#project-root .pd-about','about_'+locale)
       }
     },
     render({key,rows}){
