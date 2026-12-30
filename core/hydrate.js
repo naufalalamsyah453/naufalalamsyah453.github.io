@@ -346,14 +346,17 @@ function hydrateTicker(items, track) {
 
 /* -------------------------------- skills ------------------------------- */
 
-function hydrateSkills(items) {
+function hydrateSkills(items, edit=false) {
   var section = document.querySelector("#skills");
   if (!section || !Array.isArray(items) || !items.length) return;
-  var validItems = items.filter(function (item) {
+  var validItems = edit ? items : items.filter(function (item) {
     if (!item || typeof item !== "object") return false;
     return hasText(item.title_en) || hasText(item.title_id) || hasText(item.title) || parseTags(item.items).length > 0;
   });
-  if (!validItems.length) return;
+  if (!validItems.length) {
+    section.querySelectorAll('.grid .panel,article.entry').forEach(el=>el.remove());
+    return;
+  }
   var container = section.querySelector(".grid");
   if (!container) return;
   var template = container.querySelector(".panel");
@@ -426,11 +429,14 @@ function experienceHasContent(item) {
   return parseLines(item.bullets_en).length > 0 || parseLines(item.bullets_id).length > 0;
 }
 
-function hydrateExperience(items) {
+function hydrateExperience(items, edit=false) {
   var section = document.querySelector("#experience");
   if (!section || !Array.isArray(items) || !items.length) return;
-  var validItems = items.filter(experienceHasContent);
-  if (!validItems.length) return;
+  var validItems = edit ? items : items.filter(experienceHasContent);
+  if (!validItems.length) {
+    section.querySelectorAll('.grid .panel,article.entry').forEach(el=>el.remove());
+    return;
+  }
   var track = section.querySelector(".timeline-track");
   if (!track) return;
   var template = track.querySelector(".entry");
@@ -458,7 +464,7 @@ function hydrateExperience(items) {
       var tagEl = orgEl.querySelector(".entry-tag");
       var tagEn = item.tag_en || "";
       var tagId = item.tag_id !== undefined ? item.tag_id : tagEn;
-      if (tagEn || tagId) {
+      if (edit || tagEn || tagId) {
         if (!tagEl) {
           tagEl = document.createElement("span");
           tagEl.className = "entry-tag";
@@ -493,11 +499,14 @@ function entryHasContent(item) {
     parseLines(item.bullets).length > 0;
 }
 
-function hydrateEntries(sectionSelector, items) {
+function hydrateEntries(sectionSelector, items, edit=false) {
   var section = document.querySelector(sectionSelector);
   if (!section || !Array.isArray(items) || !items.length) return;
-  var validItems = items.filter(entryHasContent);
-  if (!validItems.length) return;
+  var validItems = edit ? items : items.filter(entryHasContent);
+  if (!validItems.length) {
+    section.querySelectorAll('.grid .panel,article.entry').forEach(el=>el.remove());
+    return;
+  }
   var container = section.querySelector(".container");
   if (!container) return;
   var template = container.querySelector("article.entry");
@@ -575,22 +584,42 @@ export async function hydratePortfolio(cms) {
     }
     touched = true;
   }
-  if (Array.isArray(skills) && skills.length) {
-    hydrateSkills(skills);
-    touched = true;
+  // Keep the original templates so an empty list can still accept a first draft item.
+  const lists = {
+    skills: ['.grid', '.panel', hydrateSkills],
+    experience: ['.timeline-track', 'article.entry', hydrateExperience],
+    organization: ['.container', 'article.entry', (rows,edit)=>hydrateEntries('#organization',rows,edit)],
+    education: ['.container', 'article.entry', (rows,edit)=>hydrateEntries('#education',rows,edit)]
+  };
+  const renderers = new Map();
+  for (const [key,[parentSelector,selector,render]] of Object.entries(lists)) {
+    const parent = document.querySelector('#'+key+' '+parentSelector);
+    const template = parent?.querySelector(selector)?.cloneNode(true);
+    if (!template) continue;
+    const draw = (rows,edit=false) => {
+      parent.querySelectorAll(selector).forEach(el=>el.remove());
+      if (!rows.length) return;
+      parent.append(template.cloneNode(true));
+      const normalized = rows.map(row=>{
+        const item={...row};
+        for(const field of ['title','role','period','org','tech','tag']){
+          for(const lang of ['en','id']){
+            const value=row[field+'_'+lang]??row[field]??'';
+            item[field+'_'+lang]=String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+          }
+        }
+        return item;
+      });
+      render(normalized,edit);
+    };
+    renderers.set(key,draw);
+    // Only a successful empty response should remove fallback HTML.
+    if(Array.isArray(window.PortfolioCMSData[key])){
+      draw(window.PortfolioCMSData[key]);
+      touched=true;
+    }
   }
-  if (Array.isArray(experience) && experience.length) {
-    hydrateExperience(experience);
-    touched = true;
-  }
-  if (Array.isArray(organization) && organization.length) {
-    hydrateEntries("#organization", organization);
-    touched = true;
-  }
-  if (Array.isArray(education) && education.length) {
-    hydrateEntries("#education", education);
-    touched = true;
-  }
+  if(window.parent!==window)window.renderGitaraList=(key,rows,edit)=>renderers.get(key)?.(rows,edit);
 
   if (touched && window.PortfolioApp && typeof window.PortfolioApp.mount === "function") {
     var main = document.querySelector("main");

@@ -96,6 +96,8 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     [data-reveal],[data-gitara-reveal],.aos-init,[data-aos] {opacity:1!important;visibility:visible!important;transform:none!important}
     [data-gitara-preloader]{display:none!important}
     [data-g-edit]{cursor:pointer!important;outline-offset:3px!important}
+    [data-g-edit][contenteditable]:empty{display:inline-block;min-width:5em;min-height:1.3em}
+    [data-g-edit][contenteditable][data-hint]:empty::before{content:attr(data-hint)}
     [data-g-edit][contenteditable]:empty::before{content:'Ketik di sini';opacity:.55}
     [data-g-edit]:hover,[data-g-edit]:focus{outline:2px dashed #f2b500!important}
     [data-g-edit][contenteditable]{cursor:text!important;user-select:text!important}
@@ -129,6 +131,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
   function position(){
     for(const [grid,plus] of grids){
       if(!grid.isConnected){plus.remove();grids.delete(grid);continue}
+      if(grid.hasAttribute('data-add-inline'))continue
       const r=grid.getBoundingClientRect()
       plus.style.display=r.width&&r.top<innerHeight+40&&r.top>=0?'block':'none'
       plus.style.transform='translate('+Math.max(0,r.left)+'px,'+Math.max(0,r.top-44)+'px)'
@@ -180,6 +183,38 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
           }
         }catch{}
       }
+    }else if(type==='tags'&&model.key==='skills'){
+      const binding={index,key,type,collection:model.key}
+      const chip=label=>{
+        const li=document.createElement('li')
+        li.className='chip'
+        li.textContent=label
+        if(editing){
+          li.contentEditable='plaintext-only'
+          li.dataset.gEdit=key
+          li.dataset.hint='Skill'
+          bindings.set(li,binding)
+          li.onkeydown=e=>{
+            if(e.key==='Enter'){e.preventDefault();insert()}
+            if(e.key==='Backspace'&&!li.textContent){e.preventDefault();li.remove();bindings.delete(li);update()}
+          }
+        }
+        return li
+      }
+      const update=()=>send('change',{...binding,value:Array.from(node.children,x=>x.innerText.trim()).filter(Boolean)})
+      function insert(){
+        const li=chip('')
+        node.append(li);li.focus()
+      }
+      node.replaceChildren(...(Array.isArray(value)?value:[]).map(chip))
+      if(editing){
+        const add=control('＋ Skill','Tambah skill '+(index+1),insert)
+        add.dataset.gitaraControl=''
+        add.style.marginTop='10px'
+        node.after(add)
+      }
+      bindings.set(node,binding)
+      return
     }else if(type==='tags'&&Array.isArray(value)){
       const template=node.firstElementChild
       if(!template)return
@@ -216,8 +251,18 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
       if(editing&&!grids.has(el)&&!el.hasAttribute('data-gitara-fixed')){
           const plus=control('＋','Tambah '+key,()=>send('add',{collection:key}))
           grids.set(el,plus)
-          Object.assign(plus.style,{position:'absolute',top:'0',left:'0'})
-          layer.append(plus)
+          if(el.hasAttribute('data-add-inline')){
+            plus.dataset.gitaraControl=''
+            plus.textContent='＋ '+el.dataset.addInline
+            plus.setAttribute('aria-label',el.dataset.addInline)
+            plus.style.margin='8px 0 16px'
+            const anchor=el.querySelector('.section-title')
+            if(anchor)anchor.after(plus)
+            else el.before(plus)
+          }else{
+            Object.assign(plus.style,{position:'absolute',top:'0',left:'0'})
+            layer.append(plus)
+          }
       }
       for(const [n,item] of all('[data-gitara-item]',el).entries()){
         const id=item.dataset.gitaraItem
@@ -283,7 +328,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
       if(e.target.isContentEditable&&e.key==='Enter'&&bindings.get(e.target)?.type==='text'){e.preventDefault();e.target.blur()}
     },true)
     document.addEventListener('click',e=>{
-      if(layer.contains(e.target))return
+      if(layer.contains(e.target)||e.target.closest('[data-gitara-control]'))return
       const target=e.target.closest('[data-g-edit]')
       if(target||e.target.closest('a,button')){
         e.preventDefault();e.stopImmediatePropagation()
@@ -299,7 +344,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     document.addEventListener('input',e=>{
       const binding=bindings.get(e.target)
       if(!binding||!e.target.isContentEditable)return
-      const value=binding.type==='tags'?Array.from(e.target.parentElement.children,x=>x.innerText):binding.type==='richtext'?rich(e.target.innerHTML).innerHTML:e.target.innerText
+      const value=binding.type==='tags'?Array.from(e.target.parentElement.children,x=>x.innerText.trim()).filter(Boolean):binding.type==='richtext'?rich(e.target.innerHTML).innerHTML:binding.type==='text'?e.target.textContent:e.target.innerText
       send('change',{...binding,value})
     },true)
     document.addEventListener('paste',e=>{
@@ -336,7 +381,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
       }
     },true)
     if(editing)activate()
-    for(const model of models)adapter.render?.(model)
+    for(const model of models)adapter.render?.(model,editing)
     scan()
     observer=new MutationObserver(records=>{
       if(records.every(r=>layer?.contains(r.target)||bindings.has(r.target)))return
@@ -353,6 +398,8 @@ function portfolioAdapter(){
   return {
     css:`
       body,html{scroll-behavior:auto!important}
+      #skills .panel h3,.entry-head{padding-right:40px}
+      .entry .bullets[data-g-edit]:empty{display:block}
       .hero-copy{pointer-events:none!important}.hero-copy>* , .hero-photo[data-g-edit]{pointer-events:auto!important}
       .hero-art:has(.hero-photo[data-g-edit]){z-index:2!important;pointer-events:auto!important}
       .hero-copy,.hero-art,[data-parallax],.deck-mode main>section{opacity:1!important;visibility:visible!important;transform:none!important}
@@ -386,14 +433,21 @@ function portfolioAdapter(){
         const items=section.querySelectorAll(key==='skills'?'.grid .panel':'article.entry')
         if(items.length!==rows.length)return
         section.dataset.gitaraCollection=key
-        section.dataset.gitaraFixed=''
-        items.forEach(item=>{
+        section.dataset.addInline={skills:'Tambah kategori skill',experience:'Tambah pengalaman',organization:'Tambah organisasi',education:'Tambah pendidikan'}[key]
+        items.forEach((item,i)=>{
           item.dataset.gitaraItem=''
           const map={'h3':key==='experience'?'role':'title','.entry-period':'period','.entry-tech':'tech','.entry-tag':'tag','.bullets':'bullets'}
           map[key==='experience'?'.entry-org span:not(.entry-tag)':'.entry-org']='org'
           for(const [selector,field] of Object.entries(map)){
             const n=item.querySelector(selector)
-            if(n)n.dataset.gitara=field+'_'+lang
+            if(n){
+              const locale=window.PortfolioI18n?.lang||lang
+              n.dataset.gitara=field+'_'+locale
+              n.dataset.hint={title:'Judul',role:'Posisi',period:'Periode',org:'Institusi',tech:'Detail',tag:'Tipe',bullets:'Deskripsi'}[field]
+              if(field==='bullets'&&location.search.includes('gitara-mode=edit'))n.hidden=false
+              const value=rows[i][n.dataset.gitara]??rows[i][field+'_'+(locale==='en'?'id':'en')]??''
+              if(field!=='bullets'&&!n.hasAttribute('data-g-edit')&&n.textContent!==value)n.textContent=value
+            }
           }
           if(key==='skills'&&item.querySelector('.chips'))item.querySelector('.chips').dataset.gitara='items'
         })
@@ -430,7 +484,8 @@ function portfolioAdapter(){
         mark('#project-root .pd-about','about_'+locale)
       }
     },
-    render({key,rows}){
+    render({key,rows},editing){
+      window.renderGitaraList?.(key,rows,editing)
       if(key==='projects'){
         window.__gitaraProjects=rows
         window.dispatchEvent(new CustomEvent('gitara:projects'))
