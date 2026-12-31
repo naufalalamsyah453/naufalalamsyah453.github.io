@@ -245,7 +245,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     if(!models)return
     for(const model of models){
     const {key,rows,list}=model
-    adapter.prepare?.(model)
+    adapter.prepare?.(model,editing)
     for(const el of all('[data-gitara-collection]')){
       if(el.dataset.gitaraCollection!==key||!list)continue
       if(editing&&!grids.has(el)&&!el.hasAttribute('data-gitara-fixed')){
@@ -393,6 +393,35 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
   send('ready')
 }
 function portfolioAdapter(){
+  // Show populated dialog content inline in Studio, retaining the source array indices.
+  function extras(host,row,group,title,keys,prefix){
+    if(!host||!row||host.querySelector('[data-extra-list="'+group+'"]'))return
+    const indices=new Set(Object.keys(row).filter(k=>k.startsWith(group+'.')).map(k=>k.split('.')[1]))
+    if(!indices.size)return
+    const section=document.createElement('section')
+    section.dataset.extraList=group
+    section.style.cssText='grid-column:1/-1;flex-basis:100%;min-width:0;margin:1rem 0;overflow-wrap:anywhere'
+    const heading=document.createElement('h3')
+    heading.textContent=title
+    section.append(heading)
+    for(const i of indices){
+      const card=document.createElement('article')
+      card.className='panel'
+      card.style.cssText='margin:10px 0;padding:16px;line-height:1.6'
+      for(const key of keys){
+        const path=group+'.'+i+'.'+key
+        if(typeof row[path]!=='string')continue
+        const field=document.createElement(key.startsWith('title')||key==='name'?'h4':'p')
+        field.dataset.gitara=prefix+path
+        field.dataset.hint=key
+        field.textContent=row[path]
+        card.append(field)
+      }
+      if(card.childElementCount)section.append(card)
+    }
+    if(section.childElementCount>1)host.append(section)
+  }
+
   const lang=document.documentElement.lang==='id'?'id':'en'
   const mark=(selector,key)=>{const n=document.querySelector(selector);if(n)n.dataset.gitara=key}
   return {
@@ -407,7 +436,13 @@ function portfolioAdapter(){
       .cursor,.cursor-dot,.cursor-ring{display:none!important}
       [data-projects-grid] .project-link::after{pointer-events:none!important}
     `,
-    prepare({key,rows}){
+    prepare({key,rows},editing){
+      const locale=window.PortfolioI18n?.lang||lang
+      if(editing&&key==='profile'){
+        const host=document.querySelector('.cv-actions')?.parentElement
+        extras(host,rows[0],'certificates',locale==='id'?'Sertifikat':'Certificates',['title','issuer','date','expires','link'],'profile.')
+        extras(host,rows[0],'testimonials',locale==='id'?'Testimoni':'Testimonials',['quote_'+locale,'name','role'],'profile.')
+      }
       if(key==='profile'){
         const labels={
           '.hero-actions .btn-primary span':'hero_cta','.hero-facts li:first-child strong':'identity_fact',
@@ -478,6 +513,10 @@ function portfolioAdapter(){
         root.dataset.gitaraFixed="";root.dataset.gitaraCollection=key
         root.querySelector('.pd').dataset.gitaraItem=new URLSearchParams(location.search).get('p')
         const locale=window.PortfolioI18n?.lang==='id'?'id':'en'
+        if(editing){
+          const project=rows.find(x=>x.slug===root.querySelector('.pd').dataset.gitaraItem)
+          extras(root.querySelector('.pd-hero'),project,'timeline',locale==='id'?'Tahapan proyek':'Project timeline',['date','title_'+locale,'body_'+locale],'')
+        }
         mark('#project-root h1','name')
         mark('#project-root .pd-hero .badge','badge_'+locale)
         mark('#project-root .pd-tagline','tagline_'+locale)
