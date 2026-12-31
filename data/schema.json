@@ -16,6 +16,17 @@
   "collections": [
     {
       "id": "profile",
+      "visualPaths": {
+        "certificates.*.title": "text",
+        "certificates.*.issuer": "text",
+        "certificates.*.date": "text",
+        "certificates.*.expires": "text",
+        "certificates.*.link": "url",
+        "testimonials.*.name": "text",
+        "testimonials.*.role": "text",
+        "testimonials.*.quote_id": "textarea",
+        "testimonials.*.quote_en": "textarea"
+      },
       "preview": true,
       "label": "Profil, Hero & Kontak",
       "file": "data/profile.json",
@@ -118,6 +129,11 @@
     {
       "id": "projects",
       "visualPaths": {
+        "timeline.*.date": "text",
+        "timeline.*.title_id": "text",
+        "timeline.*.title_en": "text",
+        "timeline.*.body_id": "textarea",
+        "timeline.*.body_en": "textarea",
         "facts.*.value": "text",
         "links.*.url": "url",
         "tech.*": "text",
