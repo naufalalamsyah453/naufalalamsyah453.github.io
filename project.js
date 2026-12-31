@@ -318,7 +318,7 @@ import { inline, paragraphs, plain } from './core/rich.js';
       parts.push('<path class="fc-flow" style="--i:' + i + '" d="' + res.d + '" pathLength="100"/>');
       if (edge.label) {
         parts.push(
-          '<text class="fc-label" x="' + res.label.x + '" y="' + res.label.y +
+          '<text data-flow-key="workflow.edges.' + i + '" class="fc-label"  x="' + res.label.x + '" y="' + res.label.y +
             '" text-anchor="' + res.label.anchor + '">' + esc(t(edge.label)) + "</text>"
         );
       }
@@ -367,7 +367,7 @@ import { inline, paragraphs, plain } from './core/rich.js';
           .join("") +
         "</text>";
       parts.push(
-        '<g class="fc-node is-' + node.type + '" style="--i:' + i + '">' +
+        '<g data-flow-key="workflow.nodes.' + i + '" class="fc-node is-' + node.type + '" style="--i:' + i + '">' +
           shapeMarkup(node) +
           text +
         "</g>"
@@ -646,6 +646,7 @@ import { inline, paragraphs, plain } from './core/rich.js';
       if (index !== -1) {
         renderProject(projects[index], index);
         setupProject(root,projects[index],I18N.lang);
+        editDetail(projects[index],index);
       } else {
         /* Unknown or missing ?p= shows an explicit 404 for bad slugs. */
         renderNotFound();
@@ -658,10 +659,110 @@ import { inline, paragraphs, plain } from './core/rich.js';
 
   I18N.on(render);
 
+  // Apply Studio's flat edit keys without replacing sibling translations or layout metadata.
+  function setLeaf(project,path,value){
+    const parts=path.split('.');
+    if(parts.some(k=>['__proto__','prototype','constructor'].includes(k)))return;
+    const key=parts.pop();
+    let obj=project;
+    for(const part of parts){
+      if(!obj||!Object.hasOwn(obj,part))return;
+      obj=obj[part];
+    }
+    if(obj&&Object.hasOwn(obj,key)&&typeof obj[key]==='string')obj[key]=value;
+  }
+
+  function editDetail(project,index){
+    const row=window.__gitaraProjects?.[index];
+    if(!row||new URLSearchParams(location.search).get('gitara-mode')!=='edit')return;
+    const lang=I18N.lang==='id'?'id':'en';
+    function bind(el,path){
+      if(!el||typeof row[path]!=='string')return;
+      el.dataset.gitara=path;
+      el.addEventListener('input',()=>setLeaf(project,path,row[path]=el.innerText));
+    }
+    const meta=Array.from(root.querySelectorAll('.pd-meta span:not(.pd-dot)'));
+    for(const key of ['language','license','pushed']){
+      if(project[key]||key==='pushed')bind(meta.shift(),key);
+    }
+    root.querySelectorAll('.pd-facts li').forEach((li,i)=>{
+      bind(li.querySelector('strong'),'facts.'+i+'.value');
+      bind(li.querySelector('span'),'facts.'+i+'.label_'+lang);
+    });
+    const links=Array.from(root.querySelectorAll('.pd-actions a'));
+    (project.links||[]).forEach((link,i)=>{
+      if(!webURL(link.url))return;
+      const anchor=links.shift();
+      if(!anchor)return;
+      const label=document.createElement('span');
+      if(anchor.firstChild?.nodeType===Node.TEXT_NODE)anchor.firstChild.replaceWith(label);
+      else anchor.prepend(label);
+      label.textContent=localized(link,'label');
+      bind(label,'links.'+i+'.label_'+lang);
+      const path='links.'+i+'.url';
+      if(typeof row[path]!=='string')return;
+      const url=document.createElement('span');
+      url.style.cssText='flex-basis:100%;overflow-wrap:anywhere;font:14px monospace';
+      url.setAttribute('aria-label','URL · '+label.textContent);
+      url.textContent=link.url;
+      bind(url,path);
+      anchor.after(url);
+    });
+    root.querySelectorAll('.pd-point').forEach((card,i)=>{
+      const base='analysis.'+lang+'.'+i+'.';
+      bind(card.querySelector('h3'),base+'title');
+      bind(card.querySelector('p'),base+'text');
+    });
+    bind(root.querySelector('#workflow .pd-sub'),'workflow.intro.'+lang);
+    bind(root.querySelector('.flow-head h3'),'workflow.title.'+lang);
+    for(const [selector,base] of [['.flow-steps','workflow.steps.'+lang],['.flow-use-list','workflow.usecases.'+lang],['.pd-tech','tech']]){
+      root.querySelectorAll(selector+' li').forEach((li,i)=>bind(li,base+'.'+i));
+    }
+    // HTML overlay keeps SVG symbols and connectors intact while typing.
+    editChart();
+    function editChart(){
+      const chart=root.querySelector('.flowchart');
+      if(!chart)return;
+      chart.style.position='relative';
+      chart.querySelectorAll('[data-flow-key]').forEach(shape=>{
+        const path=shape.dataset.flowKey+'.label.'+lang;
+        if(typeof row[path]!=='string')return;
+        const editor=document.createElement('span');
+        editor.style.cssText='position:absolute;display:none;background:Canvas;color:CanvasText;padding:6px;overflow-wrap:anywhere;z-index:3';
+        chart.append(editor);
+        bind(editor,path);
+        shape.style.cssText+=';cursor:text;pointer-events:all';
+        shape.setAttribute('tabindex','0');
+        function edit(){
+          const rect=shape.getBoundingClientRect(),box=chart.getBoundingClientRect();
+          const width=Math.max(140,rect.width);
+          Object.assign(editor.style,{display:'block',width:width+'px',left:Math.max(0,Math.min(box.width-width,rect.left-box.left))+'px',top:(rect.top-box.top)+'px'});
+          editor.focus();
+        }
+        shape.onclick=edit;
+        shape.onkeydown=e=>{if(e.key==='Enter')edit()};
+        editor.onblur=()=>{
+          editor.style.display='none';
+          const scroll=chart.parentElement,offset=scroll.scrollLeft;
+          scroll.outerHTML=buildFlowchart(project);
+          root.querySelector('.flowchart-scroll').scrollLeft=offset;
+          editChart();
+        };
+      });
+    }
+  }
+
   function applyDraft(){
     if(!Array.isArray(window.__gitaraProjects))return
     const original=new Map(projects.map(row=>[row.slug,row]))
-    projects=window.__gitaraProjects.map(row=>({...original.get(row.slug),...row}))
+    projects=window.__gitaraProjects.map(row=>{
+      const project=structuredClone(original.get(row.slug)||{});
+      for(const [key,value] of Object.entries(row)){
+        if(key.includes('.'))setLeaf(project,key,value);
+        else project[key]=value;
+      }
+      return project;
+    })
   }
   if(window.parent!==window)window.addEventListener('gitara:projects',()=>{
     if(loaded){applyDraft();render()}
