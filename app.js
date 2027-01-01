@@ -13,7 +13,7 @@
         cb(Date.now());
       }, 16);
     };
-  var reduceMotion = (window.parent !== window && new URLSearchParams(location.search).get("gitara-mode") === "edit") || mq("(prefers-reduced-motion: reduce)");
+  var reduceMotion = (window.parent !== window && ["edit", "layout"].includes(new URLSearchParams(location.search).get("gitara-mode"))) || mq("(prefers-reduced-motion: reduce)");
   var finePointer = mq("(pointer: fine)");
   var hasHover = mq("(hover: hover)");
 
@@ -1737,6 +1737,60 @@
     deckQuery.addEventListener("change", deckSync);
   }
   deckSync();
+  // Only move complete home scenes. Keep the original nodes, IDs and animation hooks.
+  var home = document.querySelector('main > .hero')?.parentElement;
+  if (home && deckTicker && pinSection) {
+    const movable = ['about','skills','experience','projects','organization','education'];
+    const sceneById = new Map(movable.map(id => [id, document.getElementById(id)]));
+    let draftOrder = false;
+    function arrangeHome(order) {
+      const ids = order?.sections;
+      if (!Array.isArray(ids) || ids.length !== movable.length + 2 ||
+          ids[0] !== 'hero' || ids[1] !== 'ticker' || new Set(ids).size !== ids.length ||
+          !ids.slice(2).every(id => sceneById.get(id)?.parentElement === home) ||
+          home.children.length !== ids.length || home.children[1] !== deckTicker) {
+        throw Error('Susunan halaman tidak cocok dengan section yang tersedia.');
+      }
+      const list = ids.slice(2).map(id => sceneById.get(id));
+      if (list.every((node,i) => home.children[i+2] === node)) return;
+      const nav = document.querySelector('.nav-links');
+      const contact = nav?.querySelector('a[href="#contact"]');
+      list.forEach((node,i) => {
+        if (home.children[i+2] !== node) home.insertBefore(node,home.children[i+2]);
+        node.querySelectorAll('.section-num,.section-ghost').forEach(label => {
+          label.textContent = String(i+1).padStart(2,'0');
+        });
+        const link = nav?.querySelector('a[href="#'+node.id+'"]');
+        if (link && contact) nav.insertBefore(link,contact);
+      });
+      if (deck.active) {
+        deck.scenes = [home.children[0],...list];
+        deck.scenes.forEach((node,i) => node.dataset.deckScene = String(i));
+        deck.current = -1;
+        deckMeasure();
+        const anchor = document.getElementById(location.hash.slice(1));
+        const y = deckScrollTarget(anchor);
+        if (y !== null) window.scrollTo(0,y);
+        deckUpdate(true);
+      } else {
+        refreshPinnedSections();
+        refreshPinnedProjects();
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }
+      window.PortfolioParallax?.refresh();
+      refreshScrollbars();
+    }
+    if (window.parent !== window) {
+      window.applyPortfolioOrder = order => {
+        draftOrder = true;
+        arrangeHome(order);
+      };
+    }
+    fetch('./data/layout.json',{cache:'no-cache'}).then(r => r.ok ? r.json() : null)
+      .then(order => { if (order && !draftOrder) arrangeHome(order); })
+      .catch(() => {}); // Preserve the static fallback on offline or invalid layout.
+  }
+
   if (deck.active && location.hash) {
     var deepEl = null;
     try {

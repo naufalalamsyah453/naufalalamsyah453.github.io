@@ -1,0 +1,22 @@
+{
+  "sections": [
+    "hero",
+    "ticker",
+    "about",
+    "skills",
+    "experience",
+    "projects",
+    "organization",
+    "education"
+  ],
+  "items": {
+    "hero": [],
+    "ticker": [],
+    "about": [],
+    "skills": [],
+    "experience": [],
+    "projects": [],
+    "organization": [],
+    "education": []
+  }
+}

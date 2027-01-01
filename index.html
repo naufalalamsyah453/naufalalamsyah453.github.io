@@ -593,13 +593,13 @@
       </div>
     </div>
 
-    <script src="app.js" defer></script>
+    <script src="app.js?v=layout1" defer></script>
     <script type="module" src="projects.js?v=rich1"></script>
     <script type="module">
       import { Gitara } from "./core/git-cms.js?v=fc4fed5";
       import { hydratePortfolio } from "./core/hydrate.js?v=lists2";
 
-      import { enableGitaraPreview } from "./core/preview.js?v=fc4fed5";
+      import { enableGitaraPreview } from "./core/preview.js?v=layout1";
       enableGitaraPreview();
 
       const cms = new Gitara({

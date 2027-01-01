@@ -88,6 +88,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
   const origin=new URL(studio).origin
   const send=(action,detail={})=>parent.postMessage({gitara:2,action,...detail},origin)
   const all=(selector,root=document)=>Array.from(root.querySelectorAll(selector))
+  const announce=()=>send('ready',{bridgeVersion:2,capabilities:['inline','image','list',...(window.applyPortfolioOrder?['layout']:[])]})
   let models,editing=false,bindings=new Map(),cards=new Map(),started=false
   let layer,menu,changeTimer,observer
   const style=document.createElement('style')
@@ -356,7 +357,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
   }
   addEventListener('message',async e=>{
     if(e.source!==parent||e.origin!==origin||e.data?.gitara!==2)return
-    if(e.data.action==='hello'){send('ready');return}
+    if(e.data.action==='hello'){announce();return}
     if(e.data.action!=='start'||models)return
     models=e.data.models||[e.data]
     editing=e.data.mode==='edit'
@@ -380,6 +381,18 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
         e.preventDefault();e.stopImmediatePropagation();send('navigate',{href:next.href})
       }
     },true)
+    if(e.data.layout){
+      try{
+        if(typeof window.applyPortfolioOrder!=='function')throw Error('Layout tidak tersedia pada rute ini.')
+        if(e.data.mode==='layout'){
+          document.head.append(style)
+          document.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation()},true)
+          document.addEventListener('submit',event=>event.preventDefault(),true)
+        }
+        await window.applyPortfolioOrder(e.data.layout.order)
+        send('layoutReady')
+      }catch(error){send('layoutError',{message:error.message});return}
+    }
     if(editing)activate()
     for(const model of models)adapter.render?.(model,editing)
     scan()
@@ -390,7 +403,7 @@ export function enableGitaraVisual(studio='https://gitaracms.github.io', adapter
     observer.observe(document.body,{subtree:true,childList:true})
     setTimeout(scan,800)
   })
-  send('ready')
+  announce()
 }
 function portfolioAdapter(){
   // Show populated dialog content inline in Studio, retaining the source array indices.

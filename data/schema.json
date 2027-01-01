@@ -1,4 +1,56 @@
 {
+  "layout": {
+    "enabled": true,
+    "route": "./",
+    "sections": [
+      {
+        "id": "hero",
+        "label": "Hero",
+        "locked": true
+      },
+      {
+        "id": "ticker",
+        "label": "Ticker",
+        "locked": true
+      },
+      {
+        "id": "about",
+        "label": "Tentang",
+        "movable": true,
+        "zone": "main"
+      },
+      {
+        "id": "skills",
+        "label": "Keahlian",
+        "movable": true,
+        "zone": "main"
+      },
+      {
+        "id": "experience",
+        "label": "Pengalaman",
+        "movable": true,
+        "zone": "main"
+      },
+      {
+        "id": "projects",
+        "label": "Proyek",
+        "movable": true,
+        "zone": "main"
+      },
+      {
+        "id": "organization",
+        "label": "Organisasi",
+        "movable": true,
+        "zone": "main"
+      },
+      {
+        "id": "education",
+        "label": "Pendidikan",
+        "movable": true,
+        "zone": "main"
+      }
+    ]
+  },
   "version": "1.0",
   "features": {
     "profile.cv_alt_label": true,
